@@ -1,0 +1,7 @@
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+# Datasets have their own licences. Never commit them.
+data/
+runs/

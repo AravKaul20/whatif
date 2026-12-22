@@ -1,0 +1,104 @@
+"""Compare models on recordings of real people around a real robot.
+
+    python scripts/train_real.py --scenes data/thor_magni.npz
+
+The .npz file holds one row per scene:
+    root, body, robot   as described in src/whatif/data.py
+    day                 recording day. We test on whole days the model never saw
+    run                 which recording the scene came from
+    is_robot            True for the real robot, False for a person standing in
+"""
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from whatif.data import ever_sees_robot, robot_stops, to_person_frame
+from whatif.scores import crps_per_scene, imagined_change, paired_gain, path_error, spread_ratio
+from whatif.training import fit
+
+MODELS = {"dots, no plan": ("dots", False), "dots": ("dots", True),
+          "head, no plan": ("head", False), "head": ("head", True)}
+COMPARISONS = [("does the robot's plan help?", "dots, no plan", "dots"),
+               ("does the head help forecasting?", "dots, no plan", "head, no plan"),
+               ("does the head help once the plan is known?", "dots", "head")]
+
+
+@torch.no_grad()
+def predict(model, batch, samples=16, seed=0):
+    torch.manual_seed(seed)
+    z = torch.randn(samples, len(batch), model.noise)
+    parts = [model.imagine(batch[i], samples, z[:, i])[0] for i in torch.arange(len(batch)).split(500)]
+    return torch.cat(parts, 1)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--scenes", type=Path, required=True)
+    p.add_argument("--steps", type=int, default=1500)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    p.add_argument("--out", type=Path, default=Path("results/real.json"))
+    args = p.parse_args()
+
+    f = np.load(args.scenes)
+    data = to_person_frame(f["root"], f["body"], f["robot"])
+    moves = np.linalg.norm(f["robot"][:, -1] - f["robot"][:, 0], axis=-1) > 0.5
+    graded = f["is_robot"] & moves  # always grade on the real robot, while it moves
+    days = [d for d in np.unique(f["day"]) if graded[f["day"] == d].any()]
+    if len(days) < 2:
+        raise SystemExit("Need at least two recording days with a moving robot.")
+    print(f"{len(data)} scenes, {graded.sum()} with a moving robot, on {len(days)} days")
+
+    scores, detail = {name: [] for name in MODELS}, []
+    runs, sees = [], []
+    for day in days:
+        train_idx = torch.as_tensor(np.flatnonzero(f["day"] != day))
+        test_idx = torch.as_tensor(np.flatnonzero((f["day"] == day) & graded))
+        test = data[test_idx]
+        runs.append(np.unique(f["run"], return_inverse=True)[1][test_idx.numpy()])
+        sees.append(ever_sees_robot(test))
+        for name, (inputs, plan) in MODELS.items():
+            model = fit(data[train_idx], inputs, plan, steps=args.steps, seed=args.seed,
+                        device=args.device, log=None).cpu()
+            pred = predict(model, test)
+            scores[name].append(crps_per_scene(pred, test.future_path))
+            seen = data[train_idx[graded[train_idx.numpy()]][:1000]]  # memorising check
+            row = {"day": str(day), "model": name, "scenes": len(test),
+                   "path_error_m": path_error(pred, test.future_path),
+                   "crps": scores[name][-1].mean().item(),
+                   "crps_on_training_scenes": crps_per_scene(predict(model, seen), seen.future_path).mean().item(),
+                   "spread_ratio": spread_ratio(pred, test.future_path)}
+            if plan:  # placebo: someone far away should not care if the robot stops
+                change = imagined_change(pred, predict(model, robot_stops(test)))
+                gap = (test.robot[:, 9] - test.root[:, 9]).norm(dim=-1)
+                for label, mask in (("near", gap < 3), ("far", gap > 6)):
+                    row[f"change_if_robot_stops_{label}_m"] = change[mask].mean().item() if mask.any() else None
+            detail.append(row)
+            print(f"  day {day}  {name:14s} path error {row['path_error_m']:.3f} m  crps {row['crps']:.4f}"
+                  f"  (training scenes {row['crps_on_training_scenes']:.4f})", flush=True)
+
+    runs, sees = np.concatenate(runs), torch.cat(sees)
+    everyone = torch.ones_like(sees)
+    questions = [(q, w, b, everyone) for q, w, b in COMPARISONS]
+    # Someone who never sees the robot cannot react to it. If the plan "helps" for
+    # them too, the model is reading the driver, not predicting a reaction.
+    questions.append(("plan gain, robot never in view (want: about 0)", "dots, no plan", "dots", ~sees))
+    summary = []
+    for question, worse, better, who in questions:
+        if len(np.unique(runs[who.numpy()])) < 2:
+            print(f"{question:48s} too few scenes ({int(who.sum())})")
+            continue
+        gain, low, high = paired_gain(torch.cat(scores[worse])[who], torch.cat(scores[better])[who],
+                                      runs[who.numpy()])
+        summary.append({"question": question, "gain_percent": gain, "low": low, "high": high,
+                        "scenes": int(who.sum())})
+        print(f"{question:48s} {gain:+.1f}% (95% range {low:+.1f} to {high:+.1f})")
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps({"summary": summary, "detail": detail}, indent=1))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,17 @@
+# Decisions
+
+Add a row whenever a choice would be hard to guess from the code.
+
+| Date | Decision | Why |
+| --- | --- | --- |
+| 2026-12-22 | The question is about reactions to a changed plan, not whether bodies help forecasting | The second is already answered by several papers |
+| 2026-12-22 | Start with THÖR-MAGNI, not JRDB-Pose3D or InterHuman | It has a moving robot and head direction, and is open. JRDB's robot is often still, and InterHuman is not about walking |
+| 2026-12-22 | Predict stick figures, not video | Small enough for a laptop, and the head and body stay easy to test separately |
+| 2026-12-22 | Add a "face" point to the 22 joints | Joint positions alone do not show which way a head is turned |
+| 2026-12-22 | One causal transformer that predicts all 3 seconds at once | It cannot use the plan early, and there is no drift inside 3 seconds. Longer futures wait for Stage 4 |
+| 2026-12-22 | Train with CRPS and one shared random vector | Each future takes one pass, and spread is trained to match error. The idea comes from [weather forecasting](https://arxiv.org/abs/2506.10772) |
+| 2026-12-22 | Every model has the same size and the same training targets. Only the inputs differ | Otherwise a gain could come from a bigger model |
+| 2026-12-22 | In the toy world, nobody moves aside until 2 seconds before a near miss, and every scene starts earlier than that | Otherwise some people have already begun to dodge, so the path reveals who noticed the robot and the head has nothing to add |
+| 2026-12-22 | Rescale every body coordinate before the model sees it | The face moves about 10 cm and the robot is metres away. Without rescaling, the head model scored the same as dots |
+| 2026-12-22 | The body counts for 0.2 in the training loss | It has 69 numbers per frame and the path has 2. At equal weight, the body crowded out learning about reactions |
+| 2026-12-22 | Toy training gets new scenes every 150 steps | Repeating the same 20,000 scenes led to some memorising |

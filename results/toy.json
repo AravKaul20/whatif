@@ -1,0 +1,86 @@
+[
+ {
+  "run": "constant velocity",
+  "seed": 0,
+  "steps": 0,
+  "path_error_m": 0.08819382637739182,
+  "crps": null,
+  "spread_ratio": null,
+  "reaction_score": 0.0,
+  "imagined_change_attentive_m": 0.0,
+  "imagined_change_inattentive_m": 0.0,
+  "true_change_attentive_m": 0.1613987684249878
+ },
+ {
+  "run": "head",
+  "seed": 0,
+  "steps": 2000,
+  "path_error_m": 0.07709697633981705,
+  "crps": 0.031248509883880615,
+  "spread_ratio": 0.9551922678947449,
+  "reaction_score": 0.3229626417160034,
+  "imagined_change_attentive_m": 0.0921381488442421,
+  "imagined_change_inattentive_m": 0.03677860647439957,
+  "true_change_attentive_m": 0.1613987684249878
+ },
+ {
+  "run": "dots",
+  "seed": 0,
+  "steps": 2000,
+  "path_error_m": 0.08613531291484833,
+  "crps": 0.03558234125375748,
+  "spread_ratio": 0.9737511873245239,
+  "reaction_score": 0.2064722776412964,
+  "imagined_change_attentive_m": 0.06879968196153641,
+  "imagined_change_inattentive_m": 0.06793495267629623,
+  "true_change_attentive_m": 0.1613987684249878
+ },
+ {
+  "run": "body",
+  "seed": 0,
+  "steps": 2000,
+  "path_error_m": 0.07554450631141663,
+  "crps": 0.03137198090553284,
+  "spread_ratio": 0.9152055978775024,
+  "reaction_score": 0.29448938369750977,
+  "imagined_change_attentive_m": 0.0949339047074318,
+  "imagined_change_inattentive_m": 0.04120170325040817,
+  "true_change_attentive_m": 0.1613987684249878
+ },
+ {
+  "run": "dots, polite robot",
+  "seed": 0,
+  "steps": 2000,
+  "path_error_m": 0.09150602668523788,
+  "crps": 0.04343465715646744,
+  "spread_ratio": 0.7596514821052551,
+  "reaction_score": -0.007021188735961914,
+  "imagined_change_attentive_m": 0.09480519592761993,
+  "imagined_change_inattentive_m": 0.10280540585517883,
+  "true_change_attentive_m": 0.1613987684249878
+ },
+ {
+  "run": "head, polite robot",
+  "seed": 0,
+  "steps": 2000,
+  "path_error_m": 0.08436241000890732,
+  "crps": 0.037447210401296616,
+  "spread_ratio": 0.812339723110199,
+  "reaction_score": 0.10164159536361694,
+  "imagined_change_attentive_m": 0.10540580004453659,
+  "imagined_change_inattentive_m": 0.0841359868645668,
+  "true_change_attentive_m": 0.1613987684249878
+ },
+ {
+  "run": "dots, no plan",
+  "seed": 0,
+  "steps": 2000,
+  "path_error_m": 0.09847244620323181,
+  "crps": 0.04345858469605446,
+  "spread_ratio": 0.9142352938652039,
+  "reaction_score": 0.0,
+  "imagined_change_attentive_m": 0.0,
+  "imagined_change_inattentive_m": 0.0,
+  "true_change_attentive_m": 0.1613987684249878
+ }
+]
