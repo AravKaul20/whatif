@@ -63,6 +63,18 @@ Checked on 22 December 2026 by reading all 24 files of Scenarios 3 and 4, and th
 | 300922 | 4 | 32.6 min | 13.1 min | 49.4 min |
 | **All** | | 97.0 min | **57.2 min** | 211.5 min |
 
+**After cutting into scenes** (`scripts/make_thor_scenes.py`): 20,213 scenes of 4 seconds, 12,257 of them with a robot that moves more than 0.5 m.
+
+| | Scenario 3 | Scenario 4 |
+| --- | --- | --- |
+| Scenes with a moving robot | 8,146 | 4,111 |
+| Robot never in the person's view (placebo) | 1,236 | 615 |
+| Robot nearer than 3 m | 2,677 | 1,961 |
+| Robot further than 6 m | 952 | 555 |
+| Person walking the same way as the robot, within 3 m | 10% | 26% |
+
+Neighbouring scenes start half a second apart, so they overlap heavily. These are far fewer independent moments than the numbers suggest.
+
 **Oddities**
 
 - **People are often untracked:** about 44% of the time in Scenario 3 and 12% in Scenario 4. Most of that is in gaps longer than a second, so those stretches give no scenes.

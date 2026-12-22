@@ -20,7 +20,7 @@ One person and one robot in simulation. The same person can be replayed with a d
 
 Use THÖR-MAGNI: motion capture of people sharing a room with a moving robot, with head direction recorded.
 
-- [ ] Download the data and write its loader
+- [x] Download the data and write its loader
 - [ ] Run the four-model comparison, testing on days the model never saw
 - [ ] Run the placebo checks
 - [ ] If the gain is unclear, pretrain with other people standing in for the robot

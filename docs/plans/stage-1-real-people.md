@@ -64,7 +64,7 @@
   - `yaw_from_matrix(m) -> (T,)`, for `m` of shape `(T, 9)`.
   - `run_to_scenes(run, stand_ins=False) -> dict` with the six arrays described in `docs/DATA.md`.
 
-- [ ] **Step 1: Write the failing tests.** Build the test file's CSV from the real header found in Task 1, with 10 made-up rows.
+- [x] **Step 1: Write the failing tests.** Build the test file's CSV from the real header found in Task 1, with 10 made-up rows.
 
 ```python
 import numpy as np
@@ -107,8 +107,8 @@ def test_other_people_can_stand_in_for_the_robot():
     assert (~s["is_robot"]).any() and s["is_robot"].any()
 ```
 
-- [ ] **Step 2:** Run `pytest tests/test_thor_magni.py`. Expected: fails, because `whatif.thor_magni` does not exist.
-- [ ] **Step 3: Write the loader.** `read_run` depends on Task 1. The rest is:
+- [x] **Step 2:** Run `pytest tests/test_thor_magni.py`. Expected: fails, because `whatif.thor_magni` does not exist.
+- [x] **Step 3: Write the loader.** `read_run` depends on Task 1. The rest is:
 
 ```python
 """Read THÖR-MAGNI recordings. The file format is described in docs/DATA.md."""
@@ -161,11 +161,11 @@ def run_to_scenes(run, stand_ins=False):
                 day=np.full(len(root), run.day), run=np.full(len(root), run.name))
 ```
 
-- [ ] **Step 4:** The rotation matrix may be stored by column instead of by row. Check one person on real data: after `helmet_offset`, their yaw should mostly match their walking direction. If it runs backwards when they turn, use `np.arctan2(m[:, 1], m[:, 0])` and update the test's `spin` to match.
-- [ ] **Step 5:** Run `pytest`. Expected: all pass.
-- [ ] **Step 6:** Write `scripts/make_thor_scenes.py`. It reads every Scenario 3 and 4 file, calls `run_to_scenes`, joins the results, calls `check_scenes`, and saves `data/thor_magni.npz`. Print the number of scenes per day and per scenario. Give it a `--stand-ins` flag, which also adds Scenarios 1 and 2.
-- [ ] **Step 7: Look at it.** Draw 12 random scenes from above: the person's path, the direction of the face at each frame, and the robot's path. Check that faces point roughly along the path and that nobody jumps. Show Arav.
-- [ ] **Step 8:** Commit: `feat: load THÖR-MAGNI`
+- [x] **Step 4:** The rotation matrix may be stored by column instead of by row. Check one person on real data: after `helmet_offset`, their yaw should mostly match their walking direction. If it runs backwards when they turn, use `np.arctan2(m[:, 1], m[:, 0])` and update the test's `spin` to match.
+- [x] **Step 5:** Run `pytest`. Expected: all pass.
+- [x] **Step 6:** Write `scripts/make_thor_scenes.py`. It reads every Scenario 3 and 4 file, calls `run_to_scenes`, joins the results, calls `check_scenes`, and saves `data/thor_magni.npz`. Print the number of scenes per day and per scenario. Give it a `--stand-ins` flag, which also adds Scenarios 1 and 2.
+- [x] **Step 7: Look at it.** Draw 12 random scenes from above: the person's path, the direction of the face at each frame, and the robot's path. Check that faces point roughly along the path and that nobody jumps. Show Arav.
+- [x] **Step 8:** Commit: `feat: load THÖR-MAGNI`
 
 ### Task 3: The comparison
 
