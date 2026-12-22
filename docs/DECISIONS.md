@@ -15,3 +15,4 @@ Add a row whenever a choice would be hard to guess from the code.
 | 2026-12-22 | Rescale every body coordinate before the model sees it | The face moves about 10 cm and the robot is metres away. Without rescaling, the head model scored the same as dots |
 | 2026-12-22 | The body counts for 0.2 in the training loss | It has 69 numbers per frame and the path has 2. At equal weight, the body crowded out learning about reactions |
 | 2026-12-22 | Toy training gets new scenes every 150 steps | Repeating the same 20,000 scenes led to some memorising |
+| 2026-12-22 | THÖR-MAGNI is still split by day, although the same helmet numbers appear on several days | The numbers belong to helmets, not people. The four May days have 9, 7, 7 and 7 helmets, which is 30, and the dataset has 40 people over 5 days. That fits different people each day, though the authors never say so outright |

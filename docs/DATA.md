@@ -31,7 +31,45 @@ Checked on 22 December 2026. "Not confirmed" means I could not find it stated.
 - **The driver could see everyone.** This is H3. The placebo checks exist because of it.
 - **There is not much robot data.** All five scenarios add up to 52 runs of four minutes. The part where a robot drives among people is smaller.
 - **Helmets sit at odd angles.** `helmet_offset` in `src/whatif/recorded.py` corrects this for each person and run.
+- **In Scenario 4 some people were told to follow the robot.** People with the role "Visitors-Alone HRI" walk up to the robot, and it leads them to their next goal ([paper](https://arxiv.org/abs/2403.09285), section 4.3.4). For them the robot's plan gives away where they are going, which is not a reaction. Look at Scenario 3 on its own before believing a gain from the plan.
 - **Markers drop out.** Missing values are marked "N/A" or left empty. Treat them as gaps. Never fill them in using later frames.
+
+### THÖR-MAGNI file format
+
+Checked on 22 December 2026 by reading all 24 files of Scenarios 3 and 4, and the body names and roles of the other 28.
+
+| What | How it is stored |
+| --- | --- |
+| File name | `THOR-Magni_120522_SC3A_R1.csv`: day (12 May 2022), scenario 3, condition A, run 1 |
+| Header | 16 lines of facts about the recording. Line 17 holds the column names, and the data starts on line 18 |
+| Time | `Time`, in seconds, 100 rows a second |
+| Person's position | `Helmet_6 Centroid_X` and `Helmet_6 Centroid_Y`, in **millimetres** |
+| Person's head rotation | `Helmet_6 R0` to `Helmet_6 R8` |
+| Robot's position | `DARKO_Robot Centroid_X` and `DARKO_Robot Centroid_Y`, in millimetres |
+| Missing value | `N/A`. The dataset's guide says it can also be an empty cell |
+| Roles | Header lines `BODY_NAMES` and `BODY_ROLES`, in the same order |
+| Not a person | `LO1`, a large object that two people carry |
+
+**The rotation is stored by column.** The header says so: `[['R0', 'R3', 'R6'], ['R1', 'R4', 'R7'], ['R2', 'R5', 'R8']]`. So the heading is `arctan2(R1, R0)`. The data agrees. While people walk, the head is typically 11° from the walking direction when read by column, and 34° when read by row (156 person-runs).
+
+**How much there is.** "Moving" means faster than 0.1 m/s.
+
+| Day | Scenario | Recorded | Robot moving, someone within 8 m | Added up over people |
+| --- | --- | --- | --- | --- |
+| 120522 | 3 | 16.3 min | 8.7 min | 38.8 min |
+| 130522 | 3 | 16.2 min | 11.6 min | 43.2 min |
+| 170522 | 3 | 16.0 min | 11.4 min | 38.4 min |
+| 180522 | 3 | 15.9 min | 12.3 min | 41.8 min |
+| 300922 | 4 | 32.6 min | 13.1 min | 49.4 min |
+| **All** | | 97.0 min | **57.2 min** | 211.5 min |
+
+**Oddities**
+
+- **People are often untracked:** about 44% of the time in Scenario 3 and 12% in Scenario 4. Most of that is in gaps longer than a second, so those stretches give no scenes.
+- **The robot is untracked** for about a third of `120522_SC3B_R2`, `300922_SC4B_R3` and `300922_SC4B_R4`.
+- **The robot is parked** for all of `120522_SC3B_R2`, although the header calls it teleoperated.
+- **Two files repeat two rows each:** `130522_SC3B_R2` and `170522_SC3A_R2`. The repeats are exact copies, so the loader drops them.
+- **There are no person IDs.** `Helmet_6` is a helmet, and it is reused every day. See `docs/DECISIONS.md`.
 
 ## HARPER
 

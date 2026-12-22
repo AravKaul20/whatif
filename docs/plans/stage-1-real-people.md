@@ -30,8 +30,8 @@
 
 **Files:** Modify `docs/EXPERIMENTS.md`, `docs/ROADMAP.md`
 
-- [ ] **Step 1:** Run `nvidia-smi`. If there is an NVIDIA GPU, install PyTorch with the command from https://pytorch.org/get-started/locally/, then run `pip install -e ".[dev]"`.
-- [ ] **Step 2:** Run `pytest`. Expected: all pass.
+- [x] **Step 1:** Run `nvidia-smi`. If there is an NVIDIA GPU, install PyTorch with the command from https://pytorch.org/get-started/locally/, then run `pip install -e ".[dev]"`.
+- [x] **Step 2:** Run `pytest`. Expected: all pass.
 - [ ] **Step 3:** Run `python scripts/run_toy_grid.py --seeds 3 --steps 6000 --out results/toy_long.json`. Time the first run and tell Arav how long the rest will take.
 - [ ] **Step 4:** Check the Stage 0 gate: head beats dots on `reaction_score` with every seed. If it does not, stop and find out why. Nothing in Stage 1 can be trusted until it does.
 - [ ] **Step 5:** Add the results to `docs/EXPERIMENTS.md`, tick the last Stage 0 box, and commit: `results: finish stage 0`
@@ -40,17 +40,17 @@
 
 **Files:** Modify `docs/DATA.md`
 
-- [ ] **Step 1:** Download `THOR_MAGNI.zip` (1.1 GB) from https://zenodo.org/records/10407223 and unpack it into `data/thor_magni/`.
-- [ ] **Step 2:** Confirm git ignores it. Run `git status`. Expected: nothing under `data/` is listed.
-- [ ] **Step 3:** Open one Scenario 3 file by hand and record the following in `docs/DATA.md`, under a new heading "THÖR-MAGNI file format":
+- [x] **Step 1:** Download `THOR_MAGNI.zip` (1.1 GB) from https://zenodo.org/records/10407223 and unpack it into `data/thor_magni/`.
+- [x] **Step 2:** Confirm git ignores it. Run `git status`. Expected: nothing under `data/` is listed.
+- [x] **Step 3:** Open one Scenario 3 file by hand and record the following in `docs/DATA.md`, under a new heading "THÖR-MAGNI file format":
   - how many header lines come before the column names
   - the names of the time, person position, person rotation and robot position columns
   - the units: millimetres or metres
   - how a missing value is written
   - how a person's ID, the day and the scenario appear in the file name or header
-- [ ] **Step 4:** Count how many minutes have a moving robot and at least one person within 8 metres. Record the number. If it is under 20 minutes, tell Arav before going on, and do Task 4 before Task 3.
-- [ ] **Step 5:** Check whether the same person ID appears on more than one day. If so, split by person instead of by day, and add a row to `docs/DECISIONS.md`.
-- [ ] **Step 6:** Commit: `docs: record the THÖR-MAGNI file format`
+- [x] **Step 4:** Count how many minutes have a moving robot and at least one person within 8 metres. Record the number. If it is under 20 minutes, tell Arav before going on, and do Task 4 before Task 3.
+- [x] **Step 5:** Check whether the same person ID appears on more than one day. If so, split by person instead of by day, and add a row to `docs/DECISIONS.md`.
+- [x] **Step 6:** Commit: `docs: record the THÖR-MAGNI file format`
 
 ### Task 2: The loader
 
