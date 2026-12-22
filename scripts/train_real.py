@@ -7,6 +7,7 @@ The .npz file holds one row per scene:
     day                 recording day. We test on whole days the model never saw
     run                 which recording the scene came from
     is_robot            True for the real robot, False for a person standing in
+    scenario            optional. When there are several, each also gets its own results
 """
 import argparse
 import json
@@ -15,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from whatif.data import ever_sees_robot, robot_stops, to_person_frame
+from whatif.data import Batch, ever_sees_robot, robot_stops, to_person_frame
 from whatif.scores import crps_per_scene, imagined_change, paired_gain, path_error, spread_ratio
 from whatif.training import fit
 
@@ -30,7 +31,11 @@ COMPARISONS = [("does the robot's plan help?", "dots, no plan", "dots"),
 def predict(model, batch, samples=16, seed=0):
     torch.manual_seed(seed)
     z = torch.randn(samples, len(batch), model.noise)
-    parts = [model.imagine(batch[i], samples, z[:, i])[0] for i in torch.arange(len(batch)).split(500)]
+    device, parts = next(model.parameters()).device, []
+    for i in torch.arange(len(batch)).split(500):
+        part = batch[i]
+        part = Batch(part.root.to(device), part.body.to(device), part.robot.to(device))
+        parts.append(model.imagine(part, samples, z[:, i].to(device))[0].cpu())
     return torch.cat(parts, 1)
 
 
@@ -53,16 +58,17 @@ def main():
     print(f"{len(data)} scenes, {graded.sum()} with a moving robot, on {len(days)} days")
 
     scores, detail = {name: [] for name in MODELS}, []
-    runs, sees = [], []
+    runs, sees, scenarios = [], [], []
     for day in days:
         train_idx = torch.as_tensor(np.flatnonzero(f["day"] != day))
         test_idx = torch.as_tensor(np.flatnonzero((f["day"] == day) & graded))
         test = data[test_idx]
         runs.append(np.unique(f["run"], return_inverse=True)[1][test_idx.numpy()])
         sees.append(ever_sees_robot(test))
+        scenarios.append(f["scenario"][test_idx.numpy()] if "scenario" in f else np.full(len(test_idx), "all"))
         for name, (inputs, plan) in MODELS.items():
             model = fit(data[train_idx], inputs, plan, steps=args.steps, seed=args.seed,
-                        device=args.device, log=None).cpu()
+                        device=args.device, log=None)
             pred = predict(model, test)
             scores[name].append(crps_per_scene(pred, test.future_path))
             seen = data[train_idx[graded[train_idx.numpy()]][:1000]]  # memorising check
@@ -80,22 +86,28 @@ def main():
             print(f"  day {day}  {name:14s} path error {row['path_error_m']:.3f} m  crps {row['crps']:.4f}"
                   f"  (training scenes {row['crps_on_training_scenes']:.4f})", flush=True)
 
-    runs, sees = np.concatenate(runs), torch.cat(sees)
+    runs, sees, scenarios = np.concatenate(runs), torch.cat(sees), np.concatenate(scenarios)
     everyone = torch.ones_like(sees)
     questions = [(q, w, b, everyone) for q, w, b in COMPARISONS]
     # Someone who never sees the robot cannot react to it. If the plan "helps" for
     # them too, the model is reading the driver, not predicting a reaction.
     questions.append(("plan gain, robot never in view (want: about 0)", "dots, no plan", "dots", ~sees))
+    # The people in one scenario may have been told to follow the robot. Mixed together,
+    # that would look like a reaction, so show each scenario on its own as well.
+    kinds = np.unique(scenarios)
+    if len(kinds) > 1:
+        questions += [(f"scenario {k}: {q}", w, b, who & torch.as_tensor(scenarios == k))
+                      for k in kinds for q, w, b, who in questions]
     summary = []
     for question, worse, better, who in questions:
         if len(np.unique(runs[who.numpy()])) < 2:
-            print(f"{question:48s} too few scenes ({int(who.sum())})")
+            print(f"{question:60s} too few scenes ({int(who.sum())})")
             continue
         gain, low, high = paired_gain(torch.cat(scores[worse])[who], torch.cat(scores[better])[who],
                                       runs[who.numpy()])
         summary.append({"question": question, "gain_percent": gain, "low": low, "high": high,
                         "scenes": int(who.sum())})
-        print(f"{question:48s} {gain:+.1f}% (95% range {low:+.1f} to {high:+.1f})")
+        print(f"{question:60s} {gain:+.1f}% (95% range {low:+.1f} to {high:+.1f})")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps({"summary": summary, "detail": detail}, indent=1))
 

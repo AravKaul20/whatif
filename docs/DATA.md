@@ -111,5 +111,6 @@ A loader's job is to write one `.npz` file with these arrays. Everything after t
 | `day` | (N,) | Recording day. We test on whole days |
 | `run` | (N,) | Which recording it came from |
 | `is_robot` | (N,) | True for the real robot, False for a person standing in |
+| `scenario` | (N,) | Optional. Which part of the dataset it came from, so each can be graded on its own |
 
 Forty frames at 10 a second: one second of history, three of future.

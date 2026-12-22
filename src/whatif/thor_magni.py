@@ -76,4 +76,5 @@ def run_to_scenes(run, stand_ins=False):
         raise ValueError(f"{run.name}: nobody walked enough to use")
     root, body, other, is_robot = (np.concatenate(x) for x in zip(*parts))
     return dict(root=root, body=body, robot=other, is_robot=is_robot,
-                day=np.full(len(root), run.day), run=np.full(len(root), run.name))
+                day=np.full(len(root), run.day), run=np.full(len(root), run.name),
+                scenario=np.full(len(root), run.scenario))

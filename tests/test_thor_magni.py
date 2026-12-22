@@ -66,6 +66,7 @@ def test_scenes_have_the_agreed_shape():
     n = len(s["root"])
     assert n > 50 and s["root"].shape == (n, 40, 2) and s["body"].shape == (n, 40, 23, 3)
     assert s["is_robot"].all() and set(s["day"]) == {"d1"}
+    assert set(s["scenario"]) == {"3"} and len(s["scenario"]) == n
 
 
 def test_helmet_angle_is_removed():
