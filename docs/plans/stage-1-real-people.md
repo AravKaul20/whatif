@@ -190,7 +190,7 @@ Do this if Task 1 found under 20 minutes of robot data, or if a 95% range in Tas
 
 - Produces: `fit(..., model=None)`. When a model is given, training continues from it.
 
-- [ ] **Step 1: Write the failing test.**
+- [x] **Step 1: Write the failing test.**
 
 ```python
 def test_training_can_continue_from_an_earlier_model():
@@ -202,8 +202,8 @@ def test_training_can_continue_from_an_earlier_model():
     assert second is first and not torch.equal(before, second.person_in[0].weight)
 ```
 
-- [ ] **Step 2:** Run it. Expected: `TypeError: fit() got an unexpected keyword argument 'model'`.
-- [ ] **Step 3:** In `fit`, add the argument `model=None`. Replace the two lines that create the model with:
+- [x] **Step 2:** Run it. Expected: `TypeError: fit() got an unexpected keyword argument 'model'`.
+- [x] **Step 3:** In `fit`, add the argument `model=None`. Replace the two lines that create the model with:
 
 ```python
     if model is None:
@@ -211,12 +211,12 @@ def test_training_can_continue_from_an_earlier_model():
         model.learn_scale(data.body)
 ```
 
-- [ ] **Step 4:** In `train_real.py`, add `--pretrain`. When it is set, call `fit` on the training rows where `is_robot` is False, then `fit` again with `model=` on the rows where it is True, at a tenth of the learning rate. Never pretrain on rows from the test day.
-- [ ] **Step 5:** Build the scenes again with `--stand-ins`, repeat Task 3 with `--pretrain`, and record both sets of results.
-- [ ] **Step 6:** Commit: `feat: pretrain on people around people`
+- [x] **Step 4:** In `train_real.py`, add `--pretrain`. When it is set, call `fit` on the training rows where `is_robot` is False, then `fit` again with `model=` on the rows where it is True, at a tenth of the learning rate. Never pretrain on rows from the test day.
+- [x] **Step 5:** Build the scenes again with `--stand-ins`, repeat Task 3 with `--pretrain`, and record both sets of results.
+- [x] **Step 6:** Commit: `feat: pretrain on people around people`
 
 ### Task 5: The gate
 
-- [ ] **Step 1:** Compare the results with the Stage 1 gate in `docs/ROADMAP.md`.
-- [ ] **Step 2:** Write three sentences in `docs/EXPERIMENTS.md`: what H1 looks like now, what H2 looks like now, and the strongest reason to doubt both.
+- [x] **Step 1:** Compare the results with the Stage 1 gate in `docs/ROADMAP.md`.
+- [x] **Step 2:** Write three sentences in `docs/EXPERIMENTS.md`: what H1 looks like now, what H2 looks like now, and the strongest reason to doubt both.
 - [ ] **Step 3:** Stop and go through it with Arav before starting Stage 2.

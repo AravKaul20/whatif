@@ -23,9 +23,11 @@ Use THÖR-MAGNI: motion capture of people sharing a room with a moving robot, wi
 - [x] Download the data and write its loader
 - [x] Run the four-model comparison, testing on days the model never saw
 - [x] Run the placebo checks
-- [ ] If the gain is unclear, pretrain with other people standing in for the robot
+- [x] If the gain is unclear, pretrain with other people standing in for the robot
 
 **Gate:** seeing the robot's plan lowers the score, the 95% range stays above zero, and the gain is close to zero for people who never see the robot.
+
+**Result, 24 December 2026:** not passed. The head helps forecasting by about 6%. The robot's plan does not reliably help, with or without pretraining. Details are in [EXPERIMENTS.md](EXPERIMENTS.md). Decide what to do before starting Stage 2.
 
 **What you would have:** the first real answer to H1 and H2.
 **Build plan:** [plans/stage-1-real-people.md](plans/stage-1-real-people.md)

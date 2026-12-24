@@ -121,8 +121,49 @@ Each scenario on its own, averaged over the seeds:
 
 **Learning by heart.** The "training scenes" column in these files came from two recordings on a single day, because the script took the first 1,000 scenes. Days differ in difficulty, so that column cannot be compared with the test day. The script now spreads the sample over every training day. As a better test, we halved the steps to 750 and compared on 13 May only, with three seeds: every model got 1 to 6% worse on that unseen day. So 1,500 steps, the setting chosen beforehand, stays. No day had to be left out, because nothing was tuned.
 
-**Where H1 stands:**
+### After pretraining on people around people
 
-**Where H2 stands:**
+**Setup.** Each model first trains for 1,500 steps on 83,212 scenes where another person stands in for the robot, then for 1,500 more on the same robot scenes as before, at a tenth of the learning rate. The test day is left out of both. Pairs who walk together are left out too (see [DATA.md](DATA.md)). Grading is unchanged. Raw numbers are in `results/real_pretrained_seed0.json` to `seed2.json`.
 
-**Strongest reason to doubt both:**
+| Question | Seed 0 | Seed 1 | Seed 2 | Average | Average before |
+| --- | --- | --- | --- | --- | --- |
+| Does the robot's plan help? | −0.5% (−1.1 to +0.2) | +2.0% (+1.0 to +3.0) | −1.5% (−2.4 to −0.6) | **0.0%** | +1.0% |
+| Does the head help forecasting? | +5.9% (+4.4 to +7.2) | +5.7% (+4.0 to +7.3) | +6.2% (+4.7 to +7.7) | **+6.0%** | +6.2% |
+| Does the head help once the plan is known? | +6.0% (+4.4 to +7.4) | +4.9% (+3.4 to +6.2) | +6.8% (+5.3 to +8.1) | **+5.9%** | +6.0% |
+| Placebo: plan gain when the robot is never in view | −0.9% (−2.3 to +0.3) | +1.8% (−0.7 to +4.2) | −0.9% (−2.0 to +0.3) | 0.0% | +1.3% |
+
+| Question, averaged over the seeds | Scenario 3 | Scenario 4 |
+| --- | --- | --- |
+| Does the robot's plan help? | +0.8% (+0.2, +2.8, −0.6) | −1.6% (−1.8, +0.3, −3.3) |
+| Does the head help forecasting? | +7.4% | +3.0% |
+| Does the head help once the plan is known? | +6.7% | +4.3% |
+| Placebo: robot never in view | +0.9% (−0.9, +3.8, −0.3) | −1.7% |
+
+| Sees | Path error | CRPS | Spread ratio | Path change if the robot stops: under 3 m away / over 6 m away |
+| --- | --- | --- | --- | --- |
+| Path only, plan hidden | 0.421 m | 0.185 | 0.98 | |
+| Path only | 0.421 m | 0.185 | 0.97 | 1.8 cm / 2.0 cm |
+| Head, plan hidden | 0.397 m | 0.174 | 0.96 | |
+| Head | 0.397 m | 0.174 | 0.96 | 1.4 cm / 1.6 cm |
+
+**What this shows**
+
+- **Pretraining did not teach the models to react to the robot.** The plan's gain averages zero. One seed says it helps and another says it hurts, each with a 95% range that leaves out zero. So luck in training is bigger than any effect of the plan.
+- **The one good seed fails its placebo.** In seed 1, people who never see the robot gain as much as everyone else.
+- **Distance still makes no difference.** If the robot stops, far-away people move as much as near ones.
+- **The head result holds.** It is above zero on all five days with every seed, in both rounds.
+- **Predictions got slightly better overall,** by 0.5 to 4% for each model and seed. That may come from the extra 1,500 steps and not from the people scenes. We did not test which.
+
+### The Stage 1 gate: not passed
+
+| The gate asks for | Result |
+| --- | --- |
+| Seeing the robot's plan lowers the score | No. +1.0% at first, 0.0% after pretraining |
+| The 95% range stays above zero | No. It does with some seeds and not with others |
+| The gain is close to zero for people who never see the robot | No use on its own. Where the plan does help, these people gain about as much |
+
+**Where H1 stands:** not supported so far. Knowing the robot's plan does not reliably improve predictions of real people, and the small gains that appear fail the placebo checks.
+
+**Where H2 stands:** half answered. Seeing the head clearly improves forecasting, by about 6%, but there is no sign that it matters more for reactions, because no reaction has been detected.
+
+**Strongest reason to doubt both:** we may be averaging away the effect. Someone passes within 1 m of the robot in only 394 of the 12,257 graded scenes, and we never graded close encounters on their own. The head result also comes from one room and one dataset.
