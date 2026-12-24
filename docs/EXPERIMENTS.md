@@ -179,3 +179,23 @@ Each scenario on its own, averaged over the seeds:
 This is checked with and without pretraining. If only one of the two passes, that is a hint and not a result, because there were two chances to be lucky.
 
 **A limit we already know.** The placebo with people who never see the robot cannot be used here: only 5 of the 774 scenes qualify. So even a pass could not rule out that the plan gives away how the driver steered around people (H3).
+
+**The result: not met.** Each cell shows seeds 0, 1 and 2, for Scenario 3 and the path-only model. There are 774 close encounters and 7,372 other scenes, both from 15 recordings.
+
+| Part of the rule | Without pretraining | With pretraining |
+|---|---|---|
+| 1. Plan gain in close encounters | +2.6%, −0.1%, +0.7% | −2.5%, +1.7%, +0.1% |
+| 1. Seeds with a 95% range above zero | 0 of 3 | 0 of 3 (seed 1 sits on the line: −0.0 to +3.3%) |
+| 2. Plan gain in the other scenes | +1.8%, +0.8%, +1.3% | +0.5%, +3.0%, −0.7% |
+| 2. Seeds where close encounters gain more | 1 of 3 | 1 of 3 |
+| 3. How much further predictions move if the robot stops (needed: 2 times) | 0.97, 1.07, 1.01 times | 0.90, 0.89, 0.91 times |
+
+The third part is the plainest. When the robot stops instead of carrying on, the predicted path moves about 2 cm, and it moves no further for someone in the robot's way than for anyone else.
+
+**The head still helps in close encounters.** With the plan known, it improves predictions by 6.8%, 6.2% and 8.6%, or 7.3%, 7.3% and 7.7% with pretraining. In the other Scenario 3 scenes it gives about the same, 6 to 8%. So this is the ordinary forecasting gain, and not a sign that the head matters more for reactions (H2).
+
+**Scenario 4, reported beside the main test.** Without pretraining, the plan seemed to help in close encounters for two seeds (+3.5% and +3.2%) but not the third (+0.2%). With pretraining, the three seeds gave −2.5%, +2.4% and −2.4%. That is not a steady effect.
+
+**How big a reaction could this have missed?** Worked out after seeing the results, so it is a description and not a test. Averaging the three seeds, the plan's gain in close encounters is +1.1% (95% range −0.6 to +2.9%) without pretraining, and −0.2% (−1.5 to +0.9%) with it. Those ranges leave out the luck of training. A gain of a few percent could still be there, so this does not show that people ignore the robot. It shows that these models, on this data, do not find a reaction.
+
+**What we still cannot tell apart:** people hardly reacting in this room, and reactions that happen but that this setup is unable to learn from so few close scenes. One way to separate them is to plant a reaction of known size in the real recordings and see whether the same comparison finds it.
