@@ -26,7 +26,7 @@ for i, (run, label) in enumerate(order):
         ax.plot(vals, [y] * len(vals), "o", ms=4, color=INK)
     limit = best["has to guess who noticed" if "dots" in run else "knows who noticed the robot"]
     ax.plot([limit, limit], [y - 0.33, y + 0.33], color=INK, lw=1.5)
-    ax.text(max(mean, 0) + 0.012, y, f"{mean:.2f}".replace("-0.0", "\u22120.0"), va="center", color=INK, fontsize=10)
+    ax.text(max(mean, 0, *vals) + 0.015, y, f"{mean:.2f}".replace("-0.0", "\u22120.0"), va="center", color=INK, fontsize=10)
     ax.text(-0.03, y, label, va="center", ha="right", color=INK, fontsize=10)
 for y, text in ((-0.62, "Trained on a robot that moves at random"), (3.08, "Trained on a driver who makes way for people")):
     ax.text(-0.03, y, text, color=QUIET, fontsize=9, va="center", ha="left",

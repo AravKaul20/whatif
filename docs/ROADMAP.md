@@ -4,7 +4,7 @@ Five stages. Each ends with something finished that you could show someone, and 
 
 There are no dates here. Set them once Stage 1 shows how long training takes on your machine.
 
-## Stage 0: a toy world with a rewind button (one box left)
+## Stage 0: a toy world with a rewind button (done)
 
 One person and one robot in simulation. The same person can be replayed with a different robot plan, so the true reaction is known.
 
@@ -12,7 +12,7 @@ One person and one robot in simulation. The same person can be replayed with a d
 - [x] First comparison of dots, head and body, with one random seed
 - [x] Tools for cutting real recordings into scenes
 - [x] Comparison script for real data, tested on a stand-in file
-- [ ] Repeat the comparison with three seeds and longer training on a GPU
+- [x] Repeat the comparison with three seeds and longer training on a GPU
 
 **Gate:** the head model beats the dots model on reactions with every seed. We planted that clue, so a working setup has to find it. Results are in [EXPERIMENTS.md](EXPERIMENTS.md).
 

@@ -32,9 +32,9 @@
 
 - [x] **Step 1:** Run `nvidia-smi`. If there is an NVIDIA GPU, install PyTorch with the command from https://pytorch.org/get-started/locally/, then run `pip install -e ".[dev]"`.
 - [x] **Step 2:** Run `pytest`. Expected: all pass.
-- [ ] **Step 3:** Run `python scripts/run_toy_grid.py --seeds 3 --steps 6000 --out results/toy_long.json`. Time the first run and tell Arav how long the rest will take.
-- [ ] **Step 4:** Check the Stage 0 gate: head beats dots on `reaction_score` with every seed. If it does not, stop and find out why. Nothing in Stage 1 can be trusted until it does.
-- [ ] **Step 5:** Add the results to `docs/EXPERIMENTS.md`, tick the last Stage 0 box, and commit: `results: finish stage 0`
+- [x] **Step 3:** Run `python scripts/run_toy_grid.py --seeds 3 --steps 6000 --out results/toy_long.json`. Time the first run and tell Arav how long the rest will take.
+- [x] **Step 4:** Check the Stage 0 gate: head beats dots on `reaction_score` with every seed. If it does not, stop and find out why. Nothing in Stage 1 can be trusted until it does.
+- [x] **Step 5:** Add the results to `docs/EXPERIMENTS.md`, tick the last Stage 0 box, and commit: `results: finish stage 0`
 
 ### Task 1: Look at the files before writing any code
 
