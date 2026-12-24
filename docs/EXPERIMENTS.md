@@ -224,3 +224,25 @@ The third part is the plainest. When the robot stops instead of carrying on, the
 - **All three parts hold:** the test would have caught a reaction of that size, if everyone reacted.
 - **Only part 3 holds:** the test can see a reaction when we ask what happens if the robot stops, but not from the plan's gain. Then part 3 is the part of the real result to trust, and the gain on its own says little about H1.
 - **Part 3 fails at 0.6 m:** the test is too weak, and the real result says nothing about H1 either way.
+
+**The result: part 3 fails at 0.6 m, so the test is too weak.** By the rule above, the real result says nothing about H1 either way. Each cell shows seeds 0, 1 and 2, for Scenario 3 and the path-only model.
+
+| Part of the rule | Planted 0.3 m | Planted 0.6 m |
+|---|---|---|
+| 1. Plan gain in close encounters | −2.4%, −1.3%, +4.1% | +0.1%, −2.5%, +4.1% |
+| 1. Seeds with a 95% range above zero | 1 of 3 | 1 of 3 |
+| 2. Plan gain in the other scenes | −1.7%, 0.0%, +0.7% | −0.2%, −0.6%, +3.0% |
+| 2. Seeds where close encounters gain more | 1 of 3 | 2 of 3 |
+| 3. How much further predictions move if the robot stops (needed: 2 times) | 1.04, 1.17, 1.35 times | 1.17, 1.13, 1.18 times |
+| The same for the planted truth | 5.1 times | 6.1 times |
+| Reaction score in close encounters (1 = perfect) | −0.09, −0.14, −0.26 | −0.02, 0.00, −0.02 |
+
+At 0.6 m, everyone in the robot's way takes a full step aside. When the robot stops instead, the true path changes by 15.6 cm. The model's prediction changes by 3 to 4 cm, about as much as for people who are not in the way, and the reaction score of zero says that even this small change is not the right one. Seeing the head does not help: 0.78 to 0.85 times at 0.6 m.
+
+**Is the check itself broken?** We looked, and found no sign of it. A separate calculation from the saved scores gives the same numbers. A perfect predictor gets a reaction score of 1.0 and passes part 3. The history is identical in both versions of each scene, so the question we ask the model is fair.
+
+**What this changes.** The sections above say that the models found no reaction in the real recordings. That is still true, but it can no longer be read as a hint that people hardly reacted. The same models would also have found nothing if everybody had stepped 0.6 m aside. The forecasting gain from the head does not depend on this check.
+
+**A likely reason, not yet tested.** The robot nearly always does what its last second suggests, so a model can predict the reaction from that second and never learn to look at the plan. Of all 20,213 scenes, 4,292 contain more than 5 cm of planted movement at 0.6 m, but in only 1,098 of them does the plan change the reaction by more than 5 cm compared with assuming that the robot keeps going. For 10 cm, it is 577. (Counted after seeing the result.) The other possible reason is that the model or its training is not good enough on this amount of data.
+
+**How to tell these two apart:** keep the planted reaction, but give the training scenes varied robot plans, such as stopping or turning, and work out the planted reaction to each. If the model then finds the reaction, the recordings are the problem and not the model.
