@@ -199,3 +199,28 @@ The third part is the plainest. When the robot stops instead of carrying on, the
 **How big a reaction could this have missed?** Worked out after seeing the results, so it is a description and not a test. Averaging the three seeds, the plan's gain in close encounters is +1.1% (95% range −0.6 to +2.9%) without pretraining, and −0.2% (−1.5 to +0.9%) with it. Those ranges leave out the luck of training. A gain of a few percent could still be there, so this does not show that people ignore the robot. It shows that these models, on this data, do not find a reaction.
 
 **What we still cannot tell apart:** people hardly reacting in this room, and reactions that happen but that this setup is unable to learn from so few close scenes. One way to separate them is to plant a reaction of known size in the real recordings and see whether the same comparison finds it.
+
+### Would we have noticed a reaction? Planting one
+
+**Why.** Finding nothing can mean that nobody reacted, or that the test is too weak to notice. To tell these apart, we add a made-up reaction of known size to a copy of the real recordings and run the same comparison. This is a check of our test. It is never evidence about people.
+
+**What is planted** (`src/whatif/planted.py`). Whenever the robot is on course to pass within 1.5 m in the next 2 seconds, the person steps aside, away from the side it will pass on, and drifts back afterwards. They use only what the robot has done so far. Two sizes: 0.6 m, a full step, and 0.3 m. Everyone reacts every time, which is the easiest case to find.
+
+**What we know before training,** from the planted recordings alone, in Scenario 3:
+
+| | 0.3 m | 0.6 m |
+|---|---|---|
+| Close encounters that are left (774 without planting) | 432 | 290 |
+| True path change if the robot stops, close encounters | 6.3 cm | 15.6 cm |
+| True path change if the robot stops, other scenes | 1.2 cm | 2.6 cm |
+| Planted movement in close encounters | 11.1 cm | 21.9 cm |
+| The part of it missed by assuming the robot keeps going as it was | 1.8 cm | 4.4 cm |
+
+- **Close encounters get fewer** because some people have already begun to step aside in the second we watch. If they kept walking like that, they would miss the robot. The same would happen with real reactions, so the rule above partly leaves out people who react early.
+- **The plan adds little even when the reaction is real,** because the robot mostly does what its last second suggests. So parts 1 and 2 of the rule may be weak detectors. Part 3 should be the strong one: the true change is 5 to 6 times larger in close encounters.
+
+**The rule, written before training.** Same script, same three-part rule, no pretraining, three seeds. A size counts as found if all three parts hold with every seed. What each outcome would mean:
+
+- **All three parts hold:** the test would have caught a reaction of that size, if everyone reacted.
+- **Only part 3 holds:** the test can see a reaction when we ask what happens if the robot stops, but not from the plan's gain. Then part 3 is the part of the real result to trust, and the gain on its own says little about H1.
+- **Part 3 fails at 0.6 m:** the test is too weak, and the real result says nothing about H1 either way.

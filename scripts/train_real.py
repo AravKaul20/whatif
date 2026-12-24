@@ -2,6 +2,8 @@
 
     python scripts/train_real.py --scenes data/thor_magni.npz
     python scripts/train_real.py --scenes data/thor_magni_people.npz --pretrain
+    python scripts/train_real.py --scenes data/thor_magni.npz --plant 0.6 --out results/planted.json
+                                 # not a result about people: checks that we would find a known reaction
 
 The .npz file holds one row per scene:
     root, body, robot   as described in src/whatif/data.py
@@ -19,7 +21,10 @@ import torch
 
 from whatif.data import Batch, ever_sees_robot, robot_stops, to_person_frame
 from whatif.model import would_pass_close
-from whatif.scores import crps_per_scene, imagined_change, paired_gain, path_error, spread_ratio
+from whatif.planted import step_aside
+from whatif.scores import (crps_per_scene, imagined_change, paired_gain, path_error, reaction_score,
+                           spread_ratio)
+from whatif.toy import HISTORY
 from whatif.training import fit
 
 MODELS = {"dots, no plan": ("dots", False), "dots": ("dots", True),
@@ -48,17 +53,28 @@ def main():
     p.add_argument("--steps", type=int, default=1500)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--pretrain", action="store_true", help="learn from people around people first")
+    p.add_argument("--plant", type=float, default=0.0, metavar="METRES",
+                   help="add a made-up reaction: people step this far aside for the robot")
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--out", type=Path, default=Path("results/real.json"))
     args = p.parse_args()
 
     f = np.load(args.scenes)
+    f = {k: f[k] for k in f.files}
+    if args.plant:
+        # The rule is known, so we also know what everyone would do if the robot stopped.
+        halted = f["robot"].copy()
+        halted[:, HISTORY:] = halted[:, HISTORY - 1:HISTORY]
+        if_stops = (f["root"] + step_aside(f["root"], halted, args.plant)).astype(np.float32)
+        f["root"] = (f["root"] + step_aside(f["root"], f["robot"], args.plant)).astype(np.float32)
     data = to_person_frame(f["root"], f["body"], f["robot"])
     moves = np.linalg.norm(f["robot"][:, -1] - f["robot"][:, 0], axis=-1) > 0.5
     graded = f["is_robot"] & moves  # always grade on the real robot, while it moves
     days = [d for d in np.unique(f["day"]) if graded[f["day"] == d].any()]
     if len(days) < 2:
         raise SystemExit("Need at least two recording days with a moving robot.")
+    if args.plant and args.pretrain:
+        raise SystemExit("--plant and --pretrain are not meant to be combined.")
     if args.pretrain and f["is_robot"].all():
         raise SystemExit("--pretrain needs people standing in: make_thor_scenes.py --stand-ins")
     print(f"{len(data)} scenes, {graded.sum()} with a moving robot, on {len(days)} days")
@@ -66,6 +82,7 @@ def main():
     scores, detail = {name: [] for name in MODELS}, []
     runs, sees, scenarios, close, rows = [], [], [], [], []
     stops = {name: [] for name, (_, plan) in MODELS.items() if plan}
+    shifts, true_shift = {name: [] for name in stops}, []
     for day in days:
         train = f["day"] != day
         people_idx = torch.as_tensor(np.flatnonzero(train & ~f["is_robot"]))
@@ -76,6 +93,9 @@ def main():
         sees.append(ever_sees_robot(test))
         close.append(would_pass_close(test, CLOSE))
         rows.append(test_idx.numpy())
+        if args.plant:  # same history, so the same person frame as in `test`
+            i = test_idx.numpy()
+            true_shift.append(to_person_frame(if_stops[i], f["body"][i], halted[i]).future_path - test.future_path)
         scenarios.append(f["scenario"][test_idx.numpy()] if "scenario" in f else np.full(len(test_idx), "all"))
         for name, (inputs, plan) in MODELS.items():
             common = dict(steps=args.steps, seed=args.seed, device=args.device, log=None)
@@ -94,7 +114,9 @@ def main():
                    "crps_on_training_scenes": crps_per_scene(predict(model, seen), seen.future_path).mean().item(),
                    "spread_ratio": spread_ratio(pred, test.future_path)}
             if plan:  # placebo: someone far away should not care if the robot stops
-                change = imagined_change(pred, predict(model, robot_stops(test)))
+                halt = predict(model, robot_stops(test))
+                change = imagined_change(pred, halt)
+                shifts[name].append((halt - pred).mean(0))
                 stops[name].append(change)
                 gap = (test.robot[:, 9] - test.root[:, 9]).norm(dim=-1)
                 for label, mask in (("near", gap < 3), ("far", gap > 6)):
@@ -140,6 +162,22 @@ def main():
             summary.append({"question": f"scenario {kind}: path change if the robot stops, {name}",
                             "close_m": near, "not_close_m": rest, "scenes": int((who & close).sum())})
             print(f"scenario {kind}: path change if the robot stops, {name}: close {near:.3f} m, not close {rest:.3f} m")
+    if args.plant:
+        true_shift = torch.cat(true_shift)
+        nothing = torch.zeros_like(true_shift)
+        size = true_shift.norm(dim=-1).mean(-1)
+        for kind in ["all", *(kinds if len(kinds) > 1 else [])]:
+            who = everyone if kind == "all" else torch.as_tensor(scenarios == kind)
+            near, rest = size[who & close].mean().item(), size[who & ~close].mean().item()
+            summary.append({"question": f"scenario {kind}: TRUE path change if the robot stops",
+                            "close_m": near, "not_close_m": rest, "scenes": int((who & close).sum())})
+            print(f"scenario {kind}: TRUE path change if the robot stops: close {near:.3f} m, not close {rest:.3f} m")
+            for name, shift in shifts.items():
+                shift, m = torch.cat(shift), who & close
+                score = reaction_score(nothing[None, m], shift[None, m], nothing[m], true_shift[m])
+                summary.append({"question": f"scenario {kind}: reaction score in close encounters, {name}",
+                                "reaction_score": score, "scenes": int(m.sum())})
+                print(f"scenario {kind}: reaction score in close encounters, {name}: {score:.2f}")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     # Every scene's score, so that a new question does not need new training. row = its place in the scenes file.
     np.savez_compressed(args.out.with_suffix(".npz"), row=np.concatenate(rows), sees=sees, close=close,
