@@ -1,0 +1,290 @@
+{
+ "summary": [
+  {
+   "question": "does the robot's plan help?",
+   "gain_percent": 0.8410652515534078,
+   "low": 0.21990379386083836,
+   "high": 1.398645844592106,
+   "scenes": 12257
+  },
+  {
+   "question": "does the head help forecasting?",
+   "gain_percent": 6.105657043114043,
+   "low": 4.934812808960066,
+   "high": 7.207442819508055,
+   "scenes": 12257
+  },
+  {
+   "question": "does the head help once the plan is known?",
+   "gain_percent": 5.539881838743732,
+   "low": 4.03683437557294,
+   "high": 6.835876186790737,
+   "scenes": 12257
+  },
+  {
+   "question": "plan gain, robot never in view (want: about 0)",
+   "gain_percent": 0.3892194457022602,
+   "low": -1.216799541412245,
+   "high": 1.8998633212762817,
+   "scenes": 1851
+  },
+  {
+   "question": "scenario 3: does the robot's plan help?",
+   "gain_percent": 0.7486309186021667,
+   "low": 0.03454768478060366,
+   "high": 1.4340236686690349,
+   "scenes": 8146
+  },
+  {
+   "question": "scenario 3: does the head help forecasting?",
+   "gain_percent": 6.429575378890351,
+   "low": 5.127083486463051,
+   "high": 7.529892154339915,
+   "scenes": 8146
+  },
+  {
+   "question": "scenario 3: does the head help once the plan is known?",
+   "gain_percent": 6.439805760464079,
+   "low": 4.649772360916067,
+   "high": 7.855482168135267,
+   "scenes": 8146
+  },
+  {
+   "question": "scenario 3: plan gain, robot never in view (want: about 0)",
+   "gain_percent": 0.6693935772905002,
+   "low": -1.7253953884737006,
+   "high": 2.744271179272508,
+   "scenes": 1236
+  },
+  {
+   "question": "scenario 4: does the robot's plan help?",
+   "gain_percent": 1.0138248342216438,
+   "low": -0.2098446258118375,
+   "high": 1.9434631455560043,
+   "scenes": 4111
+  },
+  {
+   "question": "scenario 4: does the head help forecasting?",
+   "gain_percent": 5.500254324009357,
+   "low": 3.1025946226405288,
+   "high": 7.776012857838532,
+   "scenes": 4111
+  },
+  {
+   "question": "scenario 4: does the head help once the plan is known?",
+   "gain_percent": 3.853419706948469,
+   "low": 1.315330011677769,
+   "high": 6.212615512196228,
+   "scenes": 4111
+  },
+  {
+   "question": "scenario 4: plan gain, robot never in view (want: about 0)",
+   "gain_percent": -0.1377743998262515,
+   "low": -2.144825359630387,
+   "high": 1.7351941790190284,
+   "scenes": 615
+  }
+ ],
+ "detail": [
+  {
+   "day": "120522",
+   "model": "dots, no plan",
+   "scenes": 1882,
+   "path_error_m": 0.45825356245040894,
+   "crps": 0.20233289897441864,
+   "crps_on_training_scenes": 0.1458195149898529,
+   "spread_ratio": 0.8155204653739929
+  },
+  {
+   "day": "120522",
+   "model": "dots",
+   "scenes": 1882,
+   "path_error_m": 0.4591386020183563,
+   "crps": 0.20155350863933563,
+   "crps_on_training_scenes": 0.14661994576454163,
+   "spread_ratio": 0.8247686624526978,
+   "change_if_robot_stops_near_m": 0.03261854127049446,
+   "change_if_robot_stops_far_m": 0.03089401125907898
+  },
+  {
+   "day": "120522",
+   "model": "head, no plan",
+   "scenes": 1882,
+   "path_error_m": 0.4240398108959198,
+   "crps": 0.1863652765750885,
+   "crps_on_training_scenes": 0.14138852059841156,
+   "spread_ratio": 0.8514237999916077
+  },
+  {
+   "day": "120522",
+   "model": "head",
+   "scenes": 1882,
+   "path_error_m": 0.42283177375793457,
+   "crps": 0.18536759912967682,
+   "crps_on_training_scenes": 0.1401299238204956,
+   "spread_ratio": 0.8311989307403564,
+   "change_if_robot_stops_near_m": 0.019254978746175766,
+   "change_if_robot_stops_far_m": 0.024062998592853546
+  },
+  {
+   "day": "130522",
+   "model": "dots, no plan",
+   "scenes": 2324,
+   "path_error_m": 0.38184359669685364,
+   "crps": 0.16501487791538239,
+   "crps_on_training_scenes": 0.1890101134777069,
+   "spread_ratio": 1.043907642364502
+  },
+  {
+   "day": "130522",
+   "model": "dots",
+   "scenes": 2324,
+   "path_error_m": 0.37697160243988037,
+   "crps": 0.16212208569049835,
+   "crps_on_training_scenes": 0.18541215360164642,
+   "spread_ratio": 1.0514013767242432,
+   "change_if_robot_stops_near_m": 0.020308615639805794,
+   "change_if_robot_stops_far_m": 0.01391071267426014
+  },
+  {
+   "day": "130522",
+   "model": "head, no plan",
+   "scenes": 2324,
+   "path_error_m": 0.36493855714797974,
+   "crps": 0.15866674482822418,
+   "crps_on_training_scenes": 0.17801377177238464,
+   "spread_ratio": 1.067093849182129
+  },
+  {
+   "day": "130522",
+   "model": "head",
+   "scenes": 2324,
+   "path_error_m": 0.36554720997810364,
+   "crps": 0.15803541243076324,
+   "crps_on_training_scenes": 0.1710243970155716,
+   "spread_ratio": 1.0342274904251099,
+   "change_if_robot_stops_near_m": 0.021582772955298424,
+   "change_if_robot_stops_far_m": 0.0189815703779459
+  },
+  {
+   "day": "170522",
+   "model": "dots, no plan",
+   "scenes": 1902,
+   "path_error_m": 0.455592542886734,
+   "crps": 0.20554964244365692,
+   "crps_on_training_scenes": 0.18964938819408417,
+   "spread_ratio": 0.7814604640007019
+  },
+  {
+   "day": "170522",
+   "model": "dots",
+   "scenes": 1902,
+   "path_error_m": 0.460161954164505,
+   "crps": 0.20613114535808563,
+   "crps_on_training_scenes": 0.19140557944774628,
+   "spread_ratio": 0.834028422832489,
+   "change_if_robot_stops_near_m": 0.023812951520085335,
+   "change_if_robot_stops_far_m": 0.018480081111192703
+  },
+  {
+   "day": "170522",
+   "model": "head, no plan",
+   "scenes": 1902,
+   "path_error_m": 0.4247964024543762,
+   "crps": 0.18994878232479095,
+   "crps_on_training_scenes": 0.17527934908866882,
+   "spread_ratio": 0.8225556015968323
+  },
+  {
+   "day": "170522",
+   "model": "head",
+   "scenes": 1902,
+   "path_error_m": 0.4255490303039551,
+   "crps": 0.18940477073192596,
+   "crps_on_training_scenes": 0.17708846926689148,
+   "spread_ratio": 0.8311998844146729,
+   "change_if_robot_stops_near_m": 0.020785799250006676,
+   "change_if_robot_stops_far_m": 0.018025565892457962
+  },
+  {
+   "day": "180522",
+   "model": "dots, no plan",
+   "scenes": 2038,
+   "path_error_m": 0.39064541459083557,
+   "crps": 0.168600395321846,
+   "crps_on_training_scenes": 0.18961894512176514,
+   "spread_ratio": 0.9858739972114563
+  },
+  {
+   "day": "180522",
+   "model": "dots",
+   "scenes": 2038,
+   "path_error_m": 0.3885239362716675,
+   "crps": 0.16657035052776337,
+   "crps_on_training_scenes": 0.18604710698127747,
+   "spread_ratio": 0.994400680065155,
+   "change_if_robot_stops_near_m": 0.025216946378350258,
+   "change_if_robot_stops_far_m": 0.012038946151733398
+  },
+  {
+   "day": "180522",
+   "model": "head, no plan",
+   "scenes": 2038,
+   "path_error_m": 0.36579033732414246,
+   "crps": 0.15785819292068481,
+   "crps_on_training_scenes": 0.17303024232387543,
+   "spread_ratio": 0.98041170835495
+  },
+  {
+   "day": "180522",
+   "model": "head",
+   "scenes": 2038,
+   "path_error_m": 0.36201635003089905,
+   "crps": 0.15478065609931946,
+   "crps_on_training_scenes": 0.1726492941379547,
+   "spread_ratio": 0.9842427372932434,
+   "change_if_robot_stops_near_m": 0.014436537399888039,
+   "change_if_robot_stops_far_m": 0.012133652344346046
+  },
+  {
+   "day": "300922",
+   "model": "dots, no plan",
+   "scenes": 4111,
+   "path_error_m": 0.4360533058643341,
+   "crps": 0.1950748711824417,
+   "crps_on_training_scenes": 0.18859010934829712,
+   "spread_ratio": 0.9804241061210632
+  },
+  {
+   "day": "300922",
+   "model": "dots",
+   "scenes": 4111,
+   "path_error_m": 0.4318788945674896,
+   "crps": 0.19309714436531067,
+   "crps_on_training_scenes": 0.19008198380470276,
+   "spread_ratio": 0.9770563244819641,
+   "change_if_robot_stops_near_m": 0.009872405789792538,
+   "change_if_robot_stops_far_m": 0.013559672981500626
+  },
+  {
+   "day": "300922",
+   "model": "head, no plan",
+   "scenes": 4111,
+   "path_error_m": 0.4153907895088196,
+   "crps": 0.18434524536132812,
+   "crps_on_training_scenes": 0.17026010155677795,
+   "spread_ratio": 0.9478562474250793
+  },
+  {
+   "day": "300922",
+   "model": "head",
+   "scenes": 4111,
+   "path_error_m": 0.4179113209247589,
+   "crps": 0.18565630912780762,
+   "crps_on_training_scenes": 0.1726745367050171,
+   "spread_ratio": 0.9748222827911377,
+   "change_if_robot_stops_near_m": 0.013032459653913975,
+   "change_if_robot_stops_far_m": 0.015472475439310074
+  }
+ ]
+}

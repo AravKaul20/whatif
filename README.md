@@ -45,4 +45,4 @@ The install picks up a CPU build of PyTorch on some systems. For an NVIDIA GPU, 
 
 ## Status
 
-Stage 0 is done: a toy world, a model, and grading. The model that sees the head beat the one that sees only the path with all three seeds. Stage 1, real people around a real robot, is next. Start with [the build plan](docs/plans/stage-1-real-people.md).
+Stage 0 is done: a toy world, a model, and grading. The model that sees the head beat the one that sees only the path with all three seeds. Stage 1, real people around a real robot, is under way. Start with [the build plan](docs/plans/stage-1-real-people.md).

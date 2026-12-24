@@ -82,14 +82,44 @@ Comparing against the best possible score is what showed something was wrong. Do
 
 ## Stage 1: real people, real robot
 
-Not run yet. Copy the numbers from the `results/real*.json` files.
+**Setup.** THÖR-MAGNI, 1,500 training steps, three random seeds. Each of the five recording days is held out in turn. Graded on 12,257 scenes where the robot moves: 8,146 from Scenario 3 and 4,111 from Scenario 4. Raw numbers are in `results/real.json`, `results/real_seed1.json` and `results/real_seed2.json`.
 
-| Question | Gain | 95% range | Scenes |
-| --- | --- | --- | --- |
-| Does the robot's plan help? | | | |
-| Does the head help forecasting? | | | |
-| Does the head help once the plan is known? | | | |
-| Placebo: plan gain when the robot is never in view | | | |
+Gain means how much lower the CRPS is. The 95% range covers luck in which recordings we have. Luck in training shows as the difference between seeds.
+
+| Question | Seed 0 | Seed 1 | Seed 2 | Average |
+| --- | --- | --- | --- | --- |
+| Does the robot's plan help? | +0.8% (−0.6 to +2.3) | +0.8% (+0.2 to +1.4) | +1.3% (+0.4 to +2.2) | +1.0% |
+| Does the head help forecasting? | +5.8% (+4.1 to +7.4) | +6.1% (+4.9 to +7.2) | +6.7% (+5.2 to +8.0) | **+6.2%** |
+| Does the head help once the plan is known? | +6.0% (+4.7 to +7.1) | +5.5% (+4.0 to +6.8) | +6.4% (+4.7 to +7.9) | **+6.0%** |
+| Placebo: plan gain when the robot is never in view (1,851 scenes) | +2.0% (−0.5 to +4.4) | +0.4% (−1.2 to +1.9) | +1.5% (−0.4 to +3.2) | +1.3% |
+
+Each scenario on its own, averaged over the seeds:
+
+| Question | Scenario 3 | Scenario 4 |
+| --- | --- | --- |
+| Does the robot's plan help? | +1.3% | +0.3% (−1.3, +1.0, +1.3) |
+| Does the head help forecasting? | +7.4% | +3.8% |
+| Does the head help once the plan is known? | +7.0% | +3.9% |
+| Placebo: robot never in view | +1.8% | +0.2% |
+
+| Sees | Path error | CRPS | Spread ratio | Path change if the robot stops: under 3 m away / over 6 m away |
+| --- | --- | --- | --- | --- |
+| Path only, plan hidden | 0.429 m | 0.189 | 0.95 | |
+| Path only | 0.427 m | 0.188 | 0.95 | 2.1 cm / 1.8 cm |
+| Head, plan hidden | 0.404 m | 0.178 | 0.94 | |
+| Head | 0.401 m | 0.176 | 0.94 | 1.8 cm / 1.9 cm |
+
+**What this shows**
+
+- **Seeing the head helps predict where real people walk.** The gain is above zero on all five days with every seed.
+- **The robot's plan barely helps, and the placebo checks fail.** The gain is about 1%, its sign flips on 4 of the 15 day-and-seed pairs, and it is just as large for people who never see the robot. If the robot stops, the model moves far-away people as much as near ones. So the small gain is not evidence of a predicted reaction.
+
+**What this does not show**
+
+- **That people ignore the robot.** They seldom had to react: in Scenario 3 the robot came within 1 m of someone in 1% of scenes, and within 2 m in 21%. The model may have had too few examples to learn from.
+- **That the head matters for reactions.** With the plan known, the head helps as much as it does without it. That fits plain forecasting.
+
+**Learning by heart.** The "training scenes" column in these files came from two recordings on a single day, because the script took the first 1,000 scenes. Days differ in difficulty, so that column cannot be compared with the test day. The script now spreads the sample over every training day. As a better test, we halved the steps to 750 and compared on 13 May only, with three seeds: every model got 1 to 6% worse on that unseen day. So 1,500 steps, the setting chosen beforehand, stays. No day had to be left out, because nothing was tuned.
 
 **Where H1 stands:**
 

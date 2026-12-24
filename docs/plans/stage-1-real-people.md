@@ -171,14 +171,14 @@ def run_to_scenes(run, stand_ins=False):
 
 **Files:** Modify `docs/EXPERIMENTS.md`
 
-- [ ] **Step 1:** Run `python scripts/train_real.py --scenes data/thor_magni.npz`.
-- [ ] **Step 2:** Repeat with `--seed 1 --out results/real_seed1.json` and `--seed 2 --out results/real_seed2.json`.
-- [ ] **Step 3:** Read the placebo lines before the headline:
+- [x] **Step 1:** Run `python scripts/train_real.py --scenes data/thor_magni.npz`.
+- [x] **Step 2:** Repeat with `--seed 1 --out results/real_seed1.json` and `--seed 2 --out results/real_seed2.json`.
+- [x] **Step 3:** Read the placebo lines before the headline:
   - "plan gain, robot never in view" should be close to 0.
   - `change_if_robot_stops_far_m` should be much smaller than `change_if_robot_stops_near_m`.
-- [ ] **Step 4:** Check for memorising. If the score on training scenes is much lower than on the test day, the model is learning the recordings by heart. Halve `--steps` for every model and run again. Choose the number of steps on one day only, and leave that day out of the final results.
-- [ ] **Step 5:** Fill in the Stage 1 tables in `docs/EXPERIMENTS.md`, whatever the results are.
-- [ ] **Step 6:** Commit: `results: stage 1 comparison`
+- [x] **Step 4:** Check for memorising. If the score on training scenes is much lower than on the test day, the model is learning the recordings by heart. Halve `--steps` for every model and run again. Choose the number of steps on one day only, and leave that day out of the final results.
+- [x] **Step 5:** Fill in the Stage 1 tables in `docs/EXPERIMENTS.md`, whatever the results are.
+- [x] **Step 6:** Commit: `results: stage 1 comparison`
 
 ### Task 4: More data from people around people
 

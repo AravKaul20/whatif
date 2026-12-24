@@ -71,7 +71,8 @@ def main():
                         device=args.device, log=None)
             pred = predict(model, test)
             scores[name].append(crps_per_scene(pred, test.future_path))
-            seen = data[train_idx[graded[train_idx.numpy()]][:1000]]  # memorising check
+            seen = train_idx[graded[train_idx.numpy()]]  # memorising check, spread over every training day
+            seen = data[seen[torch.linspace(0, len(seen) - 1, min(len(seen), 1000)).long()]]
             row = {"day": str(day), "model": name, "scenes": len(test),
                    "path_error_m": path_error(pred, test.future_path),
                    "crps": scores[name][-1].mean().item(),
