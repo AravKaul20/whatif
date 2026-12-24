@@ -102,3 +102,11 @@ def constant_velocity(batch: Batch):
     root = batch.root[:, :HISTORY]
     v = (root[:, -1] - root[:, -4]) / 3
     return (v[:, None] * torch.arange(1, FUTURE + 1, device=v.device)[None, :, None])[None]
+
+
+def would_pass_close(batch: Batch, metres=1.5) -> torch.Tensor:
+    """Would the robot's plan bring it this close if the person kept walking as they were? Shape (N,).
+
+    What the person really did next is not used. Picking scenes by that would pick by the answer.
+    """
+    return ((batch.robot[:, HISTORY:] - constant_velocity(batch)[0]).norm(dim=-1).min(1).values < metres)

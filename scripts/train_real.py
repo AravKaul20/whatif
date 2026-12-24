@@ -18,6 +18,7 @@ import numpy as np
 import torch
 
 from whatif.data import Batch, ever_sees_robot, robot_stops, to_person_frame
+from whatif.model import would_pass_close
 from whatif.scores import crps_per_scene, imagined_change, paired_gain, path_error, spread_ratio
 from whatif.training import fit
 
@@ -26,6 +27,7 @@ MODELS = {"dots, no plan": ("dots", False), "dots": ("dots", True),
 COMPARISONS = [("does the robot's plan help?", "dots, no plan", "dots"),
                ("does the head help forecasting?", "dots, no plan", "head, no plan"),
                ("does the head help once the plan is known?", "dots", "head")]
+CLOSE = 1.5  # metres. Fixed before looking at any result, see docs/DECISIONS.md
 
 
 @torch.no_grad()
@@ -62,7 +64,8 @@ def main():
     print(f"{len(data)} scenes, {graded.sum()} with a moving robot, on {len(days)} days")
 
     scores, detail = {name: [] for name in MODELS}, []
-    runs, sees, scenarios = [], [], []
+    runs, sees, scenarios, close, rows = [], [], [], [], []
+    stops = {name: [] for name, (_, plan) in MODELS.items() if plan}
     for day in days:
         train = f["day"] != day
         people_idx = torch.as_tensor(np.flatnonzero(train & ~f["is_robot"]))
@@ -71,6 +74,8 @@ def main():
         test = data[test_idx]
         runs.append(np.unique(f["run"], return_inverse=True)[1][test_idx.numpy()])
         sees.append(ever_sees_robot(test))
+        close.append(would_pass_close(test, CLOSE))
+        rows.append(test_idx.numpy())
         scenarios.append(f["scenario"][test_idx.numpy()] if "scenario" in f else np.full(len(test_idx), "all"))
         for name, (inputs, plan) in MODELS.items():
             common = dict(steps=args.steps, seed=args.seed, device=args.device, log=None)
@@ -90,6 +95,7 @@ def main():
                    "spread_ratio": spread_ratio(pred, test.future_path)}
             if plan:  # placebo: someone far away should not care if the robot stops
                 change = imagined_change(pred, predict(model, robot_stops(test)))
+                stops[name].append(change)
                 gap = (test.robot[:, 9] - test.root[:, 9]).norm(dim=-1)
                 for label, mask in (("near", gap < 3), ("far", gap > 6)):
                     row[f"change_if_robot_stops_{label}_m"] = change[mask].mean().item() if mask.any() else None
@@ -98,11 +104,18 @@ def main():
                   f"  (training scenes {row['crps_on_training_scenes']:.4f})", flush=True)
 
     runs, sees, scenarios = np.concatenate(runs), torch.cat(sees), np.concatenate(scenarios)
-    everyone = torch.ones_like(sees)
+    everyone, close = torch.ones_like(sees), torch.cat(close)
     questions = [(q, w, b, everyone) for q, w, b in COMPARISONS]
     # Someone who never sees the robot cannot react to it. If the plan "helps" for
     # them too, the model is reading the driver, not predicting a reaction.
     questions.append(("plan gain, robot never in view (want: about 0)", "dots, no plan", "dots", ~sees))
+    # Most scenes need no reaction, which could hide a real one. So grade the scenes where the
+    # plan would bring the robot close on their own. In all the others it should hardly matter.
+    questions += [("close encounter: does the robot's plan help?", "dots, no plan", "dots", close),
+                  ("close encounter: does the plan help, head seen?", "head, no plan", "head", close),
+                  ("close encounter: does the head help, plan known?", "dots", "head", close),
+                  ("not close: does the plan help? (want: about 0)", "dots, no plan", "dots", ~close),
+                  ("not close: does the plan help, head seen? (about 0)", "head, no plan", "head", ~close)]
     # The people in one scenario may have been told to follow the robot. Mixed together,
     # that would look like a reaction, so show each scenario on its own as well.
     kinds = np.unique(scenarios)
@@ -119,7 +132,19 @@ def main():
         summary.append({"question": question, "gain_percent": gain, "low": low, "high": high,
                         "scenes": int(who.sum())})
         print(f"{question:60s} {gain:+.1f}% (95% range {low:+.1f} to {high:+.1f})")
+    stops = {name: torch.cat(change) for name, change in stops.items()}
+    for kind in ["all", *(kinds if len(kinds) > 1 else [])]:
+        who = everyone if kind == "all" else torch.as_tensor(scenarios == kind)
+        for name, change in stops.items():
+            near, rest = change[who & close].mean().item(), change[who & ~close].mean().item()
+            summary.append({"question": f"scenario {kind}: path change if the robot stops, {name}",
+                            "close_m": near, "not_close_m": rest, "scenes": int((who & close).sum())})
+            print(f"scenario {kind}: path change if the robot stops, {name}: close {near:.3f} m, not close {rest:.3f} m")
     args.out.parent.mkdir(parents=True, exist_ok=True)
+    # Every scene's score, so that a new question does not need new training. row = its place in the scenes file.
+    np.savez_compressed(args.out.with_suffix(".npz"), row=np.concatenate(rows), sees=sees, close=close,
+                        **{f"crps {name}": torch.cat(s) for name, s in scores.items()},
+                        **{f"stops {name}": s for name, s in stops.items()})
     args.out.write_text(json.dumps({"summary": summary, "detail": detail}, indent=1))
 
 

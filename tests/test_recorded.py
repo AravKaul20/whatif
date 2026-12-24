@@ -3,6 +3,7 @@ import pytest
 import torch
 
 from whatif.data import robot_stops, to_person_frame
+from whatif.model import would_pass_close
 from whatif.recorded import cut_scenes, helmet_offset, resample
 from whatif.skeleton import FACE_OFFSET, INDEX
 from whatif.toy import HISTORY, STEPS
@@ -78,3 +79,14 @@ def test_robot_stops():
     assert torch.equal(halted.robot[:, :HISTORY], batch.robot[:, :HISTORY])
     assert halted.robot[:, HISTORY - 1:].diff(dim=1).abs().max() == 0
     assert batch.robot[:, HISTORY - 1:].diff(dim=1).abs().max() > 0  # original untouched
+
+
+def test_a_close_encounter_uses_the_plan_and_the_past_but_not_what_the_person_did_next():
+    root, yaw, _ = walker(STEPS)  # walks along +x at 1.2 m/s
+    crossing = np.stack([np.full(STEPS, root[25, 0]), (np.arange(STEPS) - 25) * 0.1], -1)
+    far = crossing + [0, 4.0]
+    dodged = root.copy()
+    dodged[HISTORY:, 1] += 0.1 * np.arange(1, 31)  # really moved aside, which must not change the answer
+    scene = [cut_scenes(r, yaw, o)[:3] for r, o in ((root, crossing), (dodged, crossing), (root, far))]
+    data = to_person_frame(*(np.concatenate(x) for x in zip(*scene)))
+    assert would_pass_close(data, 1.5).tolist() == [True, True, False]

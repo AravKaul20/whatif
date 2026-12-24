@@ -167,3 +167,15 @@ Each scenario on its own, averaged over the seeds:
 **Where H2 stands:** half answered. Seeing the head clearly improves forecasting, by about 6%, but there is no sign that it matters more for reactions, because no reaction has been detected.
 
 **Strongest reason to doubt both:** we may be averaging away the effect. Someone passes within 1 m of the robot in only 394 of the 12,257 graded scenes, and we never graded close encounters on their own. The head result also comes from one room and one dataset.
+
+### Close encounters on their own
+
+**The rule, written before training.** A close encounter is a scene where the robot's plan would come within 1.5 m of the person if they kept walking as they were. The main test is Scenario 3, because most people in Scenario 4 were told to follow the robot. It counts as a predicted reaction only if all three hold, with every one of three seeds:
+
+1. In close encounters, the robot's plan helps the path-only model, with a 95% range above zero.
+2. The plan helps more in close encounters than in the other Scenario 3 scenes.
+3. If the robot stops, the path-only model's prediction moves at least twice as far in close encounters as in the others.
+
+This is checked with and without pretraining. If only one of the two passes, that is a hint and not a result, because there were two chances to be lucky.
+
+**A limit we already know.** The placebo with people who never see the robot cannot be used here: only 5 of the 774 scenes qualify. So even a pass could not rule out that the plan gives away how the driver steered around people (H3).
