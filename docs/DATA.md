@@ -31,8 +31,19 @@ Checked on 22 December 2026. "Not confirmed" means I could not find it stated.
 - **The driver could see everyone.** This is H3. The placebo checks exist because of it.
 - **There is not much robot data.** All five scenarios add up to 52 runs of four minutes. The part where a robot drives among people is smaller.
 - **Helmets sit at odd angles.** `helmet_offset` in `src/whatif/recorded.py` corrects this for each person and run.
-- **In Scenario 4 some people were told to follow the robot.** People with the role "Visitors-Alone HRI" walk up to the robot, and it leads them to their next goal ([paper](https://arxiv.org/abs/2403.09285), section 4.3.4). For them the robot's plan gives away where they are going, which is not a reaction. Look at Scenario 3 on its own before believing a gain from the plan.
+- **In Scenario 4 most people were told to follow the robot** (28 of the 36 person-runs). People with the role "Visitors-Alone HRI" walk up to the robot, and it leads them to their next goal ([paper](https://arxiv.org/abs/2403.09285), section 4.3.4). For them the robot's plan gives away where they are going, which is not a reaction. Look at Scenario 3 on its own before believing a gain from the plan.
 - **Markers drop out.** Missing values are marked "N/A" or left empty. Treat them as gaps. Never fill them in using later frames.
+
+### People standing in for the robot
+
+`scripts/make_thor_scenes.py --stand-ins --out data/thor_magni_people.npz` pairs every person with every other person, in Scenarios 1 to 4. It is used only for pretraining. It holds the same 20,213 robot scenes as `data/thor_magni.npz`, plus 83,212 scenes of people around people.
+
+| | Robot scenes used for grading | People scenes |
+| --- | --- | --- |
+| Someone passes within 1 m in the next 3 seconds | 394 | 6,018 |
+| Within 2 m | 3,286 | 25,374 |
+
+**Companions are left out.** The header gives each person's role, such as "Visitors-Group 2" or "Carrier- Large Object Leader". Pairs in the same group, or carrying the same object, walk the same way 85% of the time when they are within 3 m. For other pairs it is 16%. Companions would teach the model to follow. That removes 20,696 scenes.
 
 ### THÖR-MAGNI file format
 

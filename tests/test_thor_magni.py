@@ -33,7 +33,8 @@ def csv_file(tmp_path):
     rows.insert(8, rows[7])                    # two real files repeat a row
     top = [["FILE_ID", "120522_SC3A_R1"], ["N_FRAMES_QTM", "10"],
            ["CONTIGUOUS_ROTATION_MATRIX", "\"[['R0', 'R3', 'R6'], ['R1', 'R4', 'R7'], ['R2', 'R5', 'R8']]\""],
-           ["BODY_NAMES", "Helmet_6", "LO1", "DARKO_Robot"]]
+           ["BODY_NAMES", "Helmet_6", "LO1", "DARKO_Robot", ""],
+           ["BODY_ROLES", "Visitors-Group 2", "Carried", "Differential-Teleoperated", ""]]
     path = tmp_path / "THOR-Magni_120522_SC3A_R1.csv"
     path.write_text("\n".join(",".join(r) for r in top + [head] + rows), encoding="utf-8")
     return path
@@ -42,6 +43,7 @@ def csv_file(tmp_path):
 def test_reading_a_file(csv_file):
     run = read_run(csv_file)
     assert (run.name, run.day, run.scenario) == ("120522_SC3A_R1", "120522", "3")
+    assert run.roles["Helmet_6"] == "Visitors-Group 2"
     assert set(run.people) == {"Helmet_6"}  # LO1 is a carried object, not a person
     root, yaw = run.people["Helmet_6"]
     assert np.allclose(run.times, np.arange(1, 11) / 100)  # the repeated row is gone
@@ -78,3 +80,15 @@ def test_helmet_angle_is_removed():
 def test_other_people_can_stand_in_for_the_robot():
     s = run_to_scenes(fake_run(), stand_ins=True)
     assert (~s["is_robot"]).any() and s["is_robot"].any()
+
+
+@pytest.mark.parametrize("a, b, together", [
+    ("Visitors-Group 2", "Visitors-Group 2", True),
+    ("Carrier- Large Object Leader", "Carrier- Large Object Follower", True),
+    ("Visitors-Group 2", "Visitors-Group 3", False),
+    ("Visitors-Alone", "Visitors-Alone", False),
+    ("Carrier-Box", "Carrier-Bucket", False)])
+def test_people_walking_together_never_stand_in_for_each_other(a, b, together):
+    run = fake_run()
+    run.roles = {"p1": a, "p2": b}
+    assert (~run_to_scenes(run, stand_ins=True)["is_robot"]).any() != together

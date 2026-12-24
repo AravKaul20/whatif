@@ -1,6 +1,6 @@
 """Read THÖR-MAGNI recordings. The file format is described in docs/DATA.md."""
 import csv
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
@@ -15,11 +15,17 @@ class Run:
     day: str
     scenario: str
     name: str = "run"
+    roles: dict = field(default_factory=dict)  # "Visitors-Group 2", "Carrier-Box", ...
 
 
 def yaw_from_matrix(m):
     """Heading of the sensor's x axis. m holds R column by column: R[0,0] R[1,0] R[2,0] R[0,1] ..."""
     return np.arctan2(m[:, 1], m[:, 0])
+
+
+def walk_together(a, b):
+    """Do two roles mean these people move as one: the same group, or the two ends of a large object?"""
+    return (a == b and "Group" in a) or ("Large Object" in a and "Large Object" in b)
 
 
 def _number(cell):
@@ -29,10 +35,12 @@ def _number(cell):
 def read_run(path) -> Run:
     """One recording, in metres, radians and seconds. Missing values are NaN."""
     with open(path, newline="", encoding="utf-8", errors="replace") as f:
-        rows, name = csv.reader(f), None
+        rows, name, header = csv.reader(f), None, {}
         for row in rows:
             if row[0] == "FILE_ID":
                 name = row[1]
+            if row[0].startswith("BODY_"):
+                header[row[0]] = [cell.strip() for cell in row[1:] if cell]
             if row[0] == "Frame":
                 break
         where = {column: i for i, column in enumerate(row)}
@@ -48,6 +56,7 @@ def read_run(path) -> Run:
     data = data[np.r_[True, np.diff(times) > 0]]  # two files repeat a couple of rows exactly
     day, scenario, _ = name.split("_")
     return Run(times=data[:, 0], robot=data[:, 1:3] / 1000, day=day, scenario=scenario[2], name=name,
+               roles=dict(zip(header.get("BODY_NAMES", []), header.get("BODY_ROLES", []))),
                people={who: (data[:, k:k + 2] / 1000, yaw_from_matrix(data[:, k + 2:k + 11]))
                        for k, who in zip(range(3, data.shape[1], 11), people)})
 
@@ -68,7 +77,9 @@ def run_to_scenes(run, stand_ins=False):
     for who, (root, yaw) in tracks.items():
         others = [(robot, True)]
         if stand_ins:
-            others += [(r, False) for o, (r, _) in tracks.items() if o != who]
+            # Companions walk in step, which would teach the model to follow and not to react.
+            others += [(r, False) for o, (r, _) in tracks.items()
+                       if o != who and not walk_together(run.roles.get(o, ""), run.roles.get(who, ""))]
         for other, is_robot in others:
             r, b, o, _ = cut_scenes(root, yaw, other)
             parts.append((r, b, o, np.full(len(r), is_robot)))

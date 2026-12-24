@@ -1,6 +1,7 @@
 """Compare models on recordings of real people around a real robot.
 
     python scripts/train_real.py --scenes data/thor_magni.npz
+    python scripts/train_real.py --scenes data/thor_magni_people.npz --pretrain
 
 The .npz file holds one row per scene:
     root, body, robot   as described in src/whatif/data.py
@@ -44,6 +45,7 @@ def main():
     p.add_argument("--scenes", type=Path, required=True)
     p.add_argument("--steps", type=int, default=1500)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--pretrain", action="store_true", help="learn from people around people first")
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--out", type=Path, default=Path("results/real.json"))
     args = p.parse_args()
@@ -55,20 +57,28 @@ def main():
     days = [d for d in np.unique(f["day"]) if graded[f["day"] == d].any()]
     if len(days) < 2:
         raise SystemExit("Need at least two recording days with a moving robot.")
+    if args.pretrain and f["is_robot"].all():
+        raise SystemExit("--pretrain needs people standing in: make_thor_scenes.py --stand-ins")
     print(f"{len(data)} scenes, {graded.sum()} with a moving robot, on {len(days)} days")
 
     scores, detail = {name: [] for name in MODELS}, []
     runs, sees, scenarios = [], [], []
     for day in days:
-        train_idx = torch.as_tensor(np.flatnonzero(f["day"] != day))
+        train = f["day"] != day
+        people_idx = torch.as_tensor(np.flatnonzero(train & ~f["is_robot"]))
+        train_idx = torch.as_tensor(np.flatnonzero(train & f["is_robot"] if args.pretrain else train))
         test_idx = torch.as_tensor(np.flatnonzero((f["day"] == day) & graded))
         test = data[test_idx]
         runs.append(np.unique(f["run"], return_inverse=True)[1][test_idx.numpy()])
         sees.append(ever_sees_robot(test))
         scenarios.append(f["scenario"][test_idx.numpy()] if "scenario" in f else np.full(len(test_idx), "all"))
         for name, (inputs, plan) in MODELS.items():
-            model = fit(data[train_idx], inputs, plan, steps=args.steps, seed=args.seed,
-                        device=args.device, log=None)
+            common = dict(steps=args.steps, seed=args.seed, device=args.device, log=None)
+            if args.pretrain:
+                model = fit(data[people_idx], inputs, plan, **common)
+                model = fit(data[train_idx], inputs, plan, lr=4e-4, model=model, **common)  # a tenth of the usual
+            else:
+                model = fit(data[train_idx], inputs, plan, **common)
             pred = predict(model, test)
             scores[name].append(crps_per_scene(pred, test.future_path))
             seen = train_idx[graded[train_idx.numpy()]]  # memorising check, spread over every training day

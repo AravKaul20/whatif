@@ -63,6 +63,15 @@ def test_recorded_scenes_go_all_the_way_through_training():
     assert torch.isfinite(model.imagine(data, 2)[0]).all()
 
 
+def test_training_can_continue_from_an_earlier_model():
+    root, yaw, robot = walker()
+    data = to_person_frame(*cut_scenes(root, yaw, robot)[:3])
+    first = fit(data, "head", steps=5, batch_size=8, log=None)
+    before = first.person_in[0].weight.detach().clone()
+    second = fit(data, "head", steps=5, batch_size=8, log=None, model=first)
+    assert second is first and not torch.equal(before, second.person_in[0].weight)
+
+
 def test_robot_stops():
     batch = scenes(0, 4)[0][0]
     halted = robot_stops(batch)

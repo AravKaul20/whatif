@@ -26,11 +26,12 @@ def train(inputs="body", use_plan=True, policy="random", n_train=20_000, seed=0,
 
 
 def fit(data, inputs="body", use_plan=True, steps=1500, batch_size=128, samples=2,
-        lr=4e-3, seed=0, device="cpu", log=print, fresh=None):
-    """Train on any Batch of scenes, toy or real."""
+        lr=4e-3, seed=0, device="cpu", log=print, fresh=None, model=None):
+    """Train on any Batch of scenes, toy or real. Give it a model to continue training that one."""
     torch.manual_seed(seed)
-    model = ReactionModel(inputs, use_plan).to(device)
-    model.learn_scale(data.body)
+    if model is None:
+        model = ReactionModel(inputs, use_plan).to(device)
+        model.learn_scale(data.body)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=steps, pct_start=0.1)
     for step in range(steps):

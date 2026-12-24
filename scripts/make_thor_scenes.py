@@ -1,7 +1,8 @@
 """Cut the THÖR-MAGNI recordings into one file of 4-second scenes.
 
     python scripts/make_thor_scenes.py              # Scenarios 3 and 4, where the robot moves
-    python scripts/make_thor_scenes.py --stand-ins  # also people around people, and Scenarios 1 and 2
+    python scripts/make_thor_scenes.py --stand-ins --out data/thor_magni_people.npz
+                                                    # also people around people, from Scenarios 1 to 4
 """
 import argparse
 from collections import Counter
@@ -24,6 +25,10 @@ for path in sorted(args.data.rglob("THOR-Magni_*.csv")):
     if scenario not in ("1234" if args.stand_ins else "34"):
         continue
     s = run_to_scenes(read_run(path), args.stand_ins)
+    if scenario in "12":  # the robot is parked here, so only the people are useful
+        s = {k: v[~s["is_robot"]] for k, v in s.items()}
+        if not len(s["root"]):
+            continue
     for name in ("root", "body", "robot"):  # half the memory, still finer than a millimetre
         s[name] = s[name].astype(np.float32)
     moves = np.linalg.norm(s["robot"][:, -1] - s["robot"][:, 0], axis=-1) > 0.5
