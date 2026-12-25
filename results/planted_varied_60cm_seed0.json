@@ -1,0 +1,479 @@
+{
+ "summary": [
+  {
+   "question": "does the robot's plan help?",
+   "gain_percent": 0.13344589565852383,
+   "low": -1.121687288231608,
+   "high": 1.2906475861434,
+   "scenes": 12257
+  },
+  {
+   "question": "does the head help forecasting?",
+   "gain_percent": 7.458107215620768,
+   "low": 6.184212725428445,
+   "high": 8.662851472857906,
+   "scenes": 12257
+  },
+  {
+   "question": "does the head help once the plan is known?",
+   "gain_percent": 7.349294139229922,
+   "low": 5.893045861579938,
+   "high": 8.743589646247173,
+   "scenes": 12257
+  },
+  {
+   "question": "plan gain, robot never in view (want: about 0)",
+   "gain_percent": -0.6545866088589092,
+   "low": -2.7300596476957626,
+   "high": 1.2454352482790572,
+   "scenes": 1851
+  },
+  {
+   "question": "close encounter: does the robot's plan help?",
+   "gain_percent": 1.3526943461031449,
+   "low": -2.429092751277558,
+   "high": 4.832190161808875,
+   "scenes": 613
+  },
+  {
+   "question": "close encounter: does the plan help, head seen?",
+   "gain_percent": -5.649538261195541,
+   "low": -8.79749766066771,
+   "high": -2.1552808296750223,
+   "scenes": 613
+  },
+  {
+   "question": "close encounter: does the head help, plan known?",
+   "gain_percent": 4.409689765249524,
+   "low": 0.40596240911489867,
+   "high": 9.136137209606927,
+   "scenes": 613
+  },
+  {
+   "question": "not close: does the plan help? (want: about 0)",
+   "gain_percent": 0.04984724131217311,
+   "low": -1.1859838176058757,
+   "high": 1.241996514540408,
+   "scenes": 11644
+  },
+  {
+   "question": "not close: does the plan help, head seen? (about 0)",
+   "gain_percent": 0.3897748583695071,
+   "low": -0.8629292191376481,
+   "high": 1.6472368375479278,
+   "scenes": 11644
+  },
+  {
+   "question": "scenario 3: does the robot's plan help?",
+   "gain_percent": -0.848758038706543,
+   "low": -2.6092669122225014,
+   "high": 0.5843155145948524,
+   "scenes": 8146
+  },
+  {
+   "question": "scenario 3: does the head help forecasting?",
+   "gain_percent": 6.4293735304522315,
+   "low": 4.943157851337726,
+   "high": 7.715091599022274,
+   "scenes": 8146
+  },
+  {
+   "question": "scenario 3: does the head help once the plan is known?",
+   "gain_percent": 8.72234818271701,
+   "low": 7.321841994625788,
+   "high": 9.95863169873951,
+   "scenes": 8146
+  },
+  {
+   "question": "scenario 3: plan gain, robot never in view (want: about 0)",
+   "gain_percent": -0.8778311428036201,
+   "low": -3.678276000796481,
+   "high": 1.2689512522506727,
+   "scenes": 1235
+  },
+  {
+   "question": "scenario 3: close encounter: does the robot's plan help?",
+   "gain_percent": -1.7507723418237475,
+   "low": -7.067895471122579,
+   "high": 3.358606177689352,
+   "scenes": 290
+  },
+  {
+   "question": "scenario 3: close encounter: does the plan help, head seen?",
+   "gain_percent": -1.4719690781970218,
+   "low": -4.9330333201682395,
+   "high": 2.312283156364539,
+   "scenes": 290
+  },
+  {
+   "question": "scenario 3: close encounter: does the head help, plan known?",
+   "gain_percent": 10.4993805078346,
+   "low": 4.690779021518471,
+   "high": 15.796628969051245,
+   "scenes": 290
+  },
+  {
+   "question": "scenario 3: not close: does the plan help? (want: about 0)",
+   "gain_percent": -0.8021749713564841,
+   "low": -2.617469874939935,
+   "high": 0.6817765535239221,
+   "scenes": 7856
+  },
+  {
+   "question": "scenario 3: not close: does the plan help, head seen? (about 0)",
+   "gain_percent": 1.775527570870905,
+   "low": 0.5596745064556972,
+   "high": 3.0003453403379408,
+   "scenes": 7856
+  },
+  {
+   "question": "scenario 4: does the robot's plan help?",
+   "gain_percent": 1.974182466163199,
+   "low": 1.0011297318228918,
+   "high": 2.8488149381710546,
+   "scenes": 4111
+  },
+  {
+   "question": "scenario 4: does the head help forecasting?",
+   "gain_percent": 9.386044632022838,
+   "low": 7.313660757842161,
+   "high": 11.01550898587005,
+   "scenes": 4111
+  },
+  {
+   "question": "scenario 4: does the head help once the plan is known?",
+   "gain_percent": 4.701966561028181,
+   "low": 2.16588171586447,
+   "high": 6.842661251250037,
+   "scenes": 4111
+  },
+  {
+   "question": "scenario 4: plan gain, robot never in view (want: about 0)",
+   "gain_percent": -0.22490671616777203,
+   "low": -3.608642512778791,
+   "high": 3.444646869555876,
+   "scenes": 616
+  },
+  {
+   "question": "scenario 4: close encounter: does the robot's plan help?",
+   "gain_percent": 4.444193934230311,
+   "low": -0.2229716037685203,
+   "high": 8.62495069292877,
+   "scenes": 323
+  },
+  {
+   "question": "scenario 4: close encounter: does the plan help, head seen?",
+   "gain_percent": -9.857017729132034,
+   "low": -14.888080883453098,
+   "high": -6.171279168003065,
+   "scenes": 323
+  },
+  {
+   "question": "scenario 4: close encounter: does the head help, plan known?",
+   "gain_percent": -2.0497964687070658,
+   "low": -5.250386245372361,
+   "high": 0.6776576719697819,
+   "scenes": 323
+  },
+  {
+   "question": "scenario 4: not close: does the plan help? (want: about 0)",
+   "gain_percent": 1.7227550592779584,
+   "low": 0.6132617966204235,
+   "high": 2.8908042841747177,
+   "scenes": 3788
+  },
+  {
+   "question": "scenario 4: not close: does the plan help, head seen? (about 0)",
+   "gain_percent": -2.4199628897769276,
+   "low": -3.585067432091028,
+   "high": -0.8969308020144935,
+   "scenes": 3788
+  },
+  {
+   "question": "scenario all: path change if the robot stops, dots",
+   "close_m": 0.030452175065875053,
+   "not_close_m": 0.027028953656554222,
+   "scenes": 613
+  },
+  {
+   "question": "scenario all: path change if the robot stops, head",
+   "close_m": 0.02046201191842556,
+   "not_close_m": 0.02072031982243061,
+   "scenes": 613
+  },
+  {
+   "question": "scenario 3: path change if the robot stops, dots",
+   "close_m": 0.03801475837826729,
+   "not_close_m": 0.03072000853717327,
+   "scenes": 290
+  },
+  {
+   "question": "scenario 3: path change if the robot stops, head",
+   "close_m": 0.018460780382156372,
+   "not_close_m": 0.020673146471381187,
+   "scenes": 290
+  },
+  {
+   "question": "scenario 4: path change if the robot stops, dots",
+   "close_m": 0.023662246763706207,
+   "not_close_m": 0.01937401480972767,
+   "scenes": 323
+  },
+  {
+   "question": "scenario 4: path change if the robot stops, head",
+   "close_m": 0.022258779034018517,
+   "not_close_m": 0.02081814780831337,
+   "scenes": 323
+  },
+  {
+   "question": "scenario all: TRUE path change if the robot stops",
+   "close_m": 0.12771134078502655,
+   "not_close_m": 0.03321072831749916,
+   "scenes": 613
+  },
+  {
+   "question": "scenario all: reaction score in close encounters, dots",
+   "reaction_score": -0.010700345039367676,
+   "scenes": 613
+  },
+  {
+   "question": "scenario all: reaction score in close encounters, head",
+   "reaction_score": -0.0020303726196289062,
+   "scenes": 613
+  },
+  {
+   "question": "scenario 3: TRUE path change if the robot stops",
+   "close_m": 0.15561580657958984,
+   "not_close_m": 0.025668781250715256,
+   "scenes": 290
+  },
+  {
+   "question": "scenario 3: reaction score in close encounters, dots",
+   "reaction_score": -0.01755368709564209,
+   "scenes": 290
+  },
+  {
+   "question": "scenario 3: reaction score in close encounters, head",
+   "reaction_score": 0.0008985996246337891,
+   "scenes": 290
+  },
+  {
+   "question": "scenario 4: TRUE path change if the robot stops",
+   "close_m": 0.10265778005123138,
+   "not_close_m": 0.048852112144231796,
+   "scenes": 323
+  },
+  {
+   "question": "scenario 4: reaction score in close encounters, dots",
+   "reaction_score": -0.0007177591323852539,
+   "scenes": 323
+  },
+  {
+   "question": "scenario 4: reaction score in close encounters, head",
+   "reaction_score": -0.006296396255493164,
+   "scenes": 323
+  }
+ ],
+ "detail": [
+  {
+   "day": "120522",
+   "model": "dots, no plan",
+   "scenes": 1882,
+   "path_error_m": 0.49239006638526917,
+   "crps": 0.21686416864395142,
+   "crps_on_training_scenes": 0.1916728913784027,
+   "spread_ratio": 0.8140360116958618
+  },
+  {
+   "day": "120522",
+   "model": "dots",
+   "scenes": 1882,
+   "path_error_m": 0.49611443281173706,
+   "crps": 0.21913589537143707,
+   "crps_on_training_scenes": 0.19611230492591858,
+   "spread_ratio": 0.7878387570381165,
+   "change_if_robot_stops_near_m": 0.05724846199154854,
+   "change_if_robot_stops_far_m": 0.029649624601006508
+  },
+  {
+   "day": "120522",
+   "model": "head, no plan",
+   "scenes": 1882,
+   "path_error_m": 0.4518878757953644,
+   "crps": 0.20025068521499634,
+   "crps_on_training_scenes": 0.17959804832935333,
+   "spread_ratio": 0.8248403668403625
+  },
+  {
+   "day": "120522",
+   "model": "head",
+   "scenes": 1882,
+   "path_error_m": 0.4589739739894867,
+   "crps": 0.20245088636875153,
+   "crps_on_training_scenes": 0.18190157413482666,
+   "spread_ratio": 0.8056533336639404,
+   "change_if_robot_stops_near_m": 0.024996312335133553,
+   "change_if_robot_stops_far_m": 0.023642389103770256
+  },
+  {
+   "day": "130522",
+   "model": "dots, no plan",
+   "scenes": 2324,
+   "path_error_m": 0.4314602315425873,
+   "crps": 0.1860637068748474,
+   "crps_on_training_scenes": 0.2011779248714447,
+   "spread_ratio": 1.0610058307647705
+  },
+  {
+   "day": "130522",
+   "model": "dots",
+   "scenes": 2324,
+   "path_error_m": 0.4190123677253723,
+   "crps": 0.18150916695594788,
+   "crps_on_training_scenes": 0.1932736039161682,
+   "spread_ratio": 1.0525891780853271,
+   "change_if_robot_stops_near_m": 0.03495945408940315,
+   "change_if_robot_stops_far_m": 0.017373599112033844
+  },
+  {
+   "day": "130522",
+   "model": "head, no plan",
+   "scenes": 2324,
+   "path_error_m": 0.4020059406757355,
+   "crps": 0.17534925043582916,
+   "crps_on_training_scenes": 0.19120672345161438,
+   "spread_ratio": 1.0050148963928223
+  },
+  {
+   "day": "130522",
+   "model": "head",
+   "scenes": 2324,
+   "path_error_m": 0.3852109909057617,
+   "crps": 0.167231947183609,
+   "crps_on_training_scenes": 0.18016456067562103,
+   "spread_ratio": 1.0465097427368164,
+   "change_if_robot_stops_near_m": 0.020748812705278397,
+   "change_if_robot_stops_far_m": 0.012658433988690376
+  },
+  {
+   "day": "170522",
+   "model": "dots, no plan",
+   "scenes": 1902,
+   "path_error_m": 0.501844048500061,
+   "crps": 0.22509470582008362,
+   "crps_on_training_scenes": 0.19969943165779114,
+   "spread_ratio": 0.7877362370491028
+  },
+  {
+   "day": "170522",
+   "model": "dots",
+   "scenes": 1902,
+   "path_error_m": 0.49910271167755127,
+   "crps": 0.22518812119960785,
+   "crps_on_training_scenes": 0.1979379802942276,
+   "spread_ratio": 0.7766422033309937,
+   "change_if_robot_stops_near_m": 0.04456586390733719,
+   "change_if_robot_stops_far_m": 0.033157072961330414
+  },
+  {
+   "day": "170522",
+   "model": "head, no plan",
+   "scenes": 1902,
+   "path_error_m": 0.46258360147476196,
+   "crps": 0.20709256827831268,
+   "crps_on_training_scenes": 0.18458226323127747,
+   "spread_ratio": 0.8310197591781616
+  },
+  {
+   "day": "170522",
+   "model": "head",
+   "scenes": 1902,
+   "path_error_m": 0.45627737045288086,
+   "crps": 0.2037610411643982,
+   "crps_on_training_scenes": 0.1811264157295227,
+   "spread_ratio": 0.8619211912155151,
+   "change_if_robot_stops_near_m": 0.02667727880179882,
+   "change_if_robot_stops_far_m": 0.022178102284669876
+  },
+  {
+   "day": "180522",
+   "model": "dots, no plan",
+   "scenes": 2038,
+   "path_error_m": 0.418490469455719,
+   "crps": 0.18101978302001953,
+   "crps_on_training_scenes": 0.19838491082191467,
+   "spread_ratio": 0.9814505577087402
+  },
+  {
+   "day": "180522",
+   "model": "dots",
+   "scenes": 2038,
+   "path_error_m": 0.44432705640792847,
+   "crps": 0.19084849953651428,
+   "crps_on_training_scenes": 0.2117142528295517,
+   "spread_ratio": 1.0662487745285034,
+   "change_if_robot_stops_near_m": 0.029512492939829826,
+   "change_if_robot_stops_far_m": 0.01009757723659277
+  },
+  {
+   "day": "180522",
+   "model": "head, no plan",
+   "scenes": 2038,
+   "path_error_m": 0.4019377529621124,
+   "crps": 0.17371836304664612,
+   "crps_on_training_scenes": 0.1901664137840271,
+   "spread_ratio": 1.0205317735671997
+  },
+  {
+   "day": "180522",
+   "model": "head",
+   "scenes": 2038,
+   "path_error_m": 0.3974608778953552,
+   "crps": 0.17185260355472565,
+   "crps_on_training_scenes": 0.19033083319664001,
+   "spread_ratio": 0.9985401034355164,
+   "change_if_robot_stops_near_m": 0.015398896299302578,
+   "change_if_robot_stops_far_m": 0.008640025742352009
+  },
+  {
+   "day": "300922",
+   "model": "dots, no plan",
+   "scenes": 4111,
+   "path_error_m": 0.47615131735801697,
+   "crps": 0.21255439519882202,
+   "crps_on_training_scenes": 0.19773074984550476,
+   "spread_ratio": 0.9884787797927856
+  },
+  {
+   "day": "300922",
+   "model": "dots",
+   "scenes": 4111,
+   "path_error_m": 0.4686349928379059,
+   "crps": 0.20835819840431213,
+   "crps_on_training_scenes": 0.19525597989559174,
+   "spread_ratio": 0.9935148358345032,
+   "change_if_robot_stops_near_m": 0.02415938302874565,
+   "change_if_robot_stops_far_m": 0.014740576036274433
+  },
+  {
+   "day": "300922",
+   "model": "head, no plan",
+   "scenes": 4111,
+   "path_error_m": 0.43702432513237,
+   "crps": 0.1926039606332779,
+   "crps_on_training_scenes": 0.1761193424463272,
+   "spread_ratio": 1.02279794216156
+  },
+  {
+   "day": "300922",
+   "model": "head",
+   "scenes": 4111,
+   "path_error_m": 0.4468907117843628,
+   "crps": 0.19856125116348267,
+   "crps_on_training_scenes": 0.17783378064632416,
+   "spread_ratio": 0.9768548607826233,
+   "change_if_robot_stops_near_m": 0.022234125062823296,
+   "change_if_robot_stops_far_m": 0.02393227629363537
+  }
+ ]
+}

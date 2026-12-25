@@ -243,7 +243,7 @@ At 0.6 m, everyone in the robot's way takes a full step aside. When the robot st
 
 **What this changes.** The sections above say that the models found no reaction in the real recordings. That is still true, but it can no longer be read as a hint that people hardly reacted. The same models would also have found nothing if everybody had stepped 0.6 m aside. The forecasting gain from the head does not depend on this check.
 
-**A likely reason, not yet tested.** The robot nearly always does what its last second suggests, so a model can predict the reaction from that second and never learn to look at the plan. Of all 20,213 scenes, 4,292 contain more than 5 cm of planted movement at 0.6 m, but in only 1,098 of them does the plan change the reaction by more than 5 cm compared with assuming that the robot keeps going. For 10 cm, it is 577. (Counted after seeing the result.) The other possible reason is that the model or its training is not good enough on this amount of data.
+**A possible reason** (tested below, and not the main one)**.** The robot nearly always does what its last second suggests, so a model can predict the reaction from that second and never learn to look at the plan. Of all 20,213 scenes, 4,292 contain more than 5 cm of planted movement at 0.6 m, but in only 1,098 of them does the plan change the reaction by more than 5 cm compared with assuming that the robot keeps going. For 10 cm, it is 577. (Counted after seeing the result.) The other possible reason is that the model or its training is not good enough on this amount of data.
 
 **How to tell these two apart:** keep the planted reaction, but give the training scenes varied robot plans, such as stopping or turning, and work out the planted reaction to each. If the model then finds the reaction, the recordings are the problem and not the model.
 
@@ -275,3 +275,19 @@ What each outcome would mean:
 - **Not found, and no better:** varied plans are not the main thing missing. The model, its training, or the number of close encounters has to change first. This check cannot tell those three apart.
 
 **Two limits.** Stopping dead is one of the training plans and also the question we grade, so a pass shows that this question can be learned, not that the model copes with plans it never saw. And everyone reacts every time, which real people do not.
+
+**The result: not found, and no better.** Each cell shows seeds 0, 1 and 2, for Scenario 3 and the path-only model, on the same 290 close encounters and 7,856 other scenes as before.
+
+| | Recorded plans (last check) | Varied plans | Needed |
+|---|---|---|---|
+| 1. How much further predictions move if the robot stops | 1.17, 1.13, 1.18 times | 1.24, 1.42, 1.23 times | 2 times |
+| 2. Reaction score in close encounters | −0.02, 0.00, −0.02 | −0.02, 0.00, 0.00 | 0.2 |
+| Plan gain in close encounters (does not count) | +0.1%, −2.5%, +4.1% | −1.8%, +3.0%, +1.7% | |
+
+The first number rose a little with every seed, but the reaction score stayed at zero, so the extra movement is not the right movement. "Better" needed both numbers to beat the last check with every seed, and seed 0's score did not. Seeing the head does not help here either: 0.89, 0.92 and 0.97 times, with scores of 0.00, 0.01 and −0.01. The first row was recomputed separately from the saved scores and matches. The reaction score cannot be, because the files keep how far each prediction moved and not in which direction.
+
+**What this means.** Predictable robot plans are not the main reason that the planted reaction is missed. By the rule, the model, its training, or the number of close encounters has to change first, and this check cannot say which. H1 on real people stays open.
+
+**A clue, worked out afterwards and not a test.** The model gets little practice at reactions. Swapping one random robot plan for another changes the path by more than 5 cm in 33% of toy scenes, but in only 11% of these planted ones. Training is also shorter: 1,500 steps against 2,000 in the short toy run, which scored 0.21 with the path-only model, and 6,000 in the long one. Together, that is about 4 times less practice than the short toy run and 12 times less than the long one.
+
+**A next check that would use this clue:** the same planted scenes and varied plans, with close encounters drawn more often in training and more steps, so that the model gets as much practice as in the toy world. Only the path-only model that knows the plan is needed. If even that misses a reaction that everyone shows, the model itself is the problem.
