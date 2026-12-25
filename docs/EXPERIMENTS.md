@@ -321,3 +321,19 @@ What each outcome would mean:
 - **Anything in between:** not found, and the cause stays open.
 
 **Two limits.** More steps, more close encounters and more plans change together, so a pass would not say which of them helped. And the varied plans cannot be used on the real recordings, because nobody knows how those people would have reacted to a robot that turned or stopped. So even if this passes, the same practice has to find the planted reaction with the *recorded* plans before we use it to grade real people again.
+
+**The result: not found, and the training days score below 0.2 too.** Each cell shows seeds 0, 1 and 2, for Scenario 3 and the path-only model, on the same 290 close encounters and 7,856 other scenes as before.
+
+| | Varied plans (last check) | With much more practice | Needed |
+|---|---|---|---|
+| 1. How much further predictions move if the robot stops | 1.24, 1.42, 1.23 times | 1.44, 1.53, 1.30 times | 2 times |
+| 2. Reaction score in close encounters | −0.02, 0.00, 0.00 | −0.09, −0.09, −0.09 | 0.2 |
+| Reaction score in close encounters of the training days (does not count) | not measured | −0.13, −0.15, −0.14 | |
+
+If the robot stops, predictions in close encounters now move 9 to 10 cm, nearer to the true 15.6 cm. But they mostly move the wrong way: on a scale where 1 is exactly the right direction and 0 is unrelated, they score 0.16 to 0.22. People who are not in the way are moved 7 cm, where the truth is 2.6 cm. Both parts of the rule were recomputed separately from the saved scenes and match. The training-day score was not.
+
+**What this means.** By the rule, the model does not learn this reaction even with plenty of practice, so the model itself has to change. It misses the reaction even on the days it trained on, so more recordings of the same kind would probably not fix it. H1 on real people stays open.
+
+**What we do not know.** The same model does learn reactions in the toy world, so something about these scenes is harder. Two candidates: real walking varies so much that a reaction of a few centimetres is lost in it, or the planted rule itself is too hard for the model to work out.
+
+**A next check that would tell them apart:** the same training, but on people who walk perfectly straight apart from the planted reaction. If the model then finds it, real movement hides the reaction, and training has to bring it out. If not, the model cannot work out the rule, and how it takes in the robot's plan has to change.

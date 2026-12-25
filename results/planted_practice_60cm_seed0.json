@@ -1,0 +1,117 @@
+{
+ "summary": [
+  {
+   "question": "scenario all: path change if the robot stops, dots",
+   "close_m": 0.09480713307857513,
+   "not_close_m": 0.06516467779874802,
+   "scenes": 613
+  },
+  {
+   "question": "scenario 3: path change if the robot stops, dots",
+   "close_m": 0.09597238898277283,
+   "not_close_m": 0.06679706275463104,
+   "scenes": 290
+  },
+  {
+   "question": "scenario 4: path change if the robot stops, dots",
+   "close_m": 0.0937609151005745,
+   "not_close_m": 0.0617792122066021,
+   "scenes": 323
+  },
+  {
+   "question": "scenario all: TRUE path change if the robot stops",
+   "close_m": 0.12771134078502655,
+   "not_close_m": 0.03321072831749916,
+   "scenes": 613
+  },
+  {
+   "question": "scenario all: reaction score in close encounters, dots",
+   "reaction_score": -0.15913009643554688,
+   "scenes": 613
+  },
+  {
+   "question": "scenario 3: TRUE path change if the robot stops",
+   "close_m": 0.15561580657958984,
+   "not_close_m": 0.025668781250715256,
+   "scenes": 290
+  },
+  {
+   "question": "scenario 3: reaction score in close encounters, dots",
+   "reaction_score": -0.09173882007598877,
+   "scenes": 290
+  },
+  {
+   "question": "scenario 4: TRUE path change if the robot stops",
+   "close_m": 0.10265778005123138,
+   "not_close_m": 0.048852112144231796,
+   "scenes": 323
+  },
+  {
+   "question": "scenario 4: reaction score in close encounters, dots",
+   "reaction_score": -0.2572932243347168,
+   "scenes": 323
+  },
+  {
+   "question": "reaction score in close encounters of the training days, dots",
+   "reaction_score": -0.1273667812347412,
+   "scenes": 2452
+  }
+ ],
+ "detail": [
+  {
+   "day": "120522",
+   "model": "dots",
+   "scenes": 1882,
+   "path_error_m": 0.5101653337478638,
+   "crps": 0.2283955067396164,
+   "crps_on_training_scenes": 0.20036396384239197,
+   "spread_ratio": 0.7802329659461975,
+   "change_if_robot_stops_near_m": 0.07671233266592026,
+   "change_if_robot_stops_far_m": 0.05510394647717476
+  },
+  {
+   "day": "130522",
+   "model": "dots",
+   "scenes": 2324,
+   "path_error_m": 0.4229065775871277,
+   "crps": 0.18771514296531677,
+   "crps_on_training_scenes": 0.198349267244339,
+   "spread_ratio": 0.9244570732116699,
+   "change_if_robot_stops_near_m": 0.08012751489877701,
+   "change_if_robot_stops_far_m": 0.03938719257712364
+  },
+  {
+   "day": "170522",
+   "model": "dots",
+   "scenes": 1902,
+   "path_error_m": 0.5018516778945923,
+   "crps": 0.2296045571565628,
+   "crps_on_training_scenes": 0.19600091874599457,
+   "spread_ratio": 0.7324468493461609,
+   "change_if_robot_stops_near_m": 0.08502829819917679,
+   "change_if_robot_stops_far_m": 0.04727039858698845
+  },
+  {
+   "day": "180522",
+   "model": "dots",
+   "scenes": 2038,
+   "path_error_m": 0.4346030354499817,
+   "crps": 0.19346989691257477,
+   "crps_on_training_scenes": 0.2066929042339325,
+   "spread_ratio": 0.9199852347373962,
+   "change_if_robot_stops_near_m": 0.08937926590442657,
+   "change_if_robot_stops_far_m": 0.06571226567029953
+  },
+  {
+   "day": "300922",
+   "model": "dots",
+   "scenes": 4111,
+   "path_error_m": 0.47982361912727356,
+   "crps": 0.21879979968070984,
+   "crps_on_training_scenes": 0.19540196657180786,
+   "spread_ratio": 0.8342042565345764,
+   "change_if_robot_stops_near_m": 0.07204269617795944,
+   "change_if_robot_stops_far_m": 0.04565707966685295
+  }
+ ]
+}
