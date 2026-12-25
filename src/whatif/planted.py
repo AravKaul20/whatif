@@ -50,6 +50,17 @@ def step_aside(root, robot, metres):
     return moved
 
 
+def walk_straight(root):
+    """The same people, but walking in a perfectly straight line at a steady speed. Shape (N, STEPS, 2).
+
+    Everyone is where they really were at the last frame we watch, and keeps their average
+    speed over that first second. Anything else they do afterwards is then the planted reaction.
+    """
+    now = HISTORY - 1
+    step = (root[:, now] - root[:, 0]) / now
+    return root[:, now, None] + step[:, None] * (np.arange(root.shape[1]) - now)[None, :, None]
+
+
 def vary_plans(robot, seed):
     """Give each scene's robot a new future, picked at random. The past stays as recorded.
 

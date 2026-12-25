@@ -2,7 +2,7 @@ import numpy as np
 import torch
 
 from whatif.data import Batch, to_person_frame
-from whatif.planted import step_aside, vary_plans
+from whatif.planted import step_aside, vary_plans, walk_straight
 from whatif.toy import HISTORY, STEPS
 from whatif.training import pick_scenes
 
@@ -106,3 +106,21 @@ def test_the_usual_training_draws_the_same_scenes_as_before():
     before = torch.randint(0, 1000, (128,))
     torch.manual_seed(7)
     assert torch.equal(pick_scenes(range(1000), 128), before)
+
+
+def test_straightened_people_keep_their_place_and_average_speed():
+    rng = np.random.default_rng(0)
+    root = np.repeat(straight([1, 2], [1.2, 0.3]), 20, axis=0) + rng.normal(0, 0.05, (20, STEPS, 2))
+    line = walk_straight(root)
+    now = HISTORY - 1
+    assert np.allclose(line[:, now], root[:, now])
+    steps = np.diff(line, axis=1)
+    assert np.allclose(steps, steps[:, :1])  # the same step every frame
+    assert np.allclose(steps[:, 0] * now, root[:, now] - root[:, 0])
+
+
+def test_straightening_never_uses_the_future():
+    root = straight([0, 0], [1.2, 0])
+    other = root.copy()
+    other[:, HISTORY:] += 3.0
+    assert np.array_equal(walk_straight(root), walk_straight(other))

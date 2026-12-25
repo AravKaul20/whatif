@@ -337,3 +337,34 @@ If the robot stops, predictions in close encounters now move 9 to 10 cm, nearer 
 **What we do not know.** The same model does learn reactions in the toy world, so something about these scenes is harder. Two candidates: real walking varies so much that a reaction of a few centimetres is lost in it, or the planted rule itself is too hard for the model to work out.
 
 **A next check that would tell them apart:** the same training, but on people who walk perfectly straight apart from the planted reaction. If the model then finds it, real movement hides the reaction, and training has to bring it out. If not, the model cannot work out the rule, and how it takes in the robot's plan has to change.
+
+### Planting it a fourth time, with people who walk perfectly straight
+
+**Why.** Real walking may hide the planted reaction, or the model may be unable to work out the planted rule at all. This check takes the real walking away. It too is a check of our setup, and never evidence about people.
+
+**What changes** (`walk_straight` in `src/whatif/planted.py`). Everyone starts from where they really were at the last frame we watch, and walks in a straight line at their average speed over the first second, before and after that moment. The planted 0.6 m reaction is then worked out for that straight path. It is the only thing left to predict. The robot, the varied plans, the model and the training are those of the last check.
+
+**What we know before training,** in Scenario 3:
+
+| | Real walking | Straight walking |
+|---|---|---|
+| Close encounters | 290 | 232 |
+| True path change if the robot stops, close encounters | 15.6 cm | 14.6 cm |
+| The same, other scenes | 2.6 cm | 1.8 cm |
+| How far people end up from "keeps walking as they were", on average, close encounters | 65 cm | 44 cm |
+| The same, other scenes | 49 cm | 6 cm |
+
+The close encounters are not the same scenes as before, because the paths are different. The robot's plan matters in 25% of the scenes the model practises on, against 30% in the last check, so it gets slightly less practice.
+
+**The rule, written before training,** is the same as last time. Scenario 3, path-only model, three seeds, and both must hold with every seed:
+
+1. If the robot stops, the prediction moves at least twice as far in close encounters as in the other scenes.
+2. The reaction score in close encounters is at least 0.2.
+
+What each outcome would mean:
+
+- **Found:** the model can work out the rule, and real movement is what hides it. Training then has to bring the reaction out.
+- **Not found with any seed:** the model cannot work out the rule even when nothing else happens. How it takes in the robot's plan has to change first.
+- **Found with one or two seeds only:** not found, and the cause stays open.
+
+**One limit.** With nothing else to predict, 0.2 is a low bar. It shows that the model has started to learn the rule, not that it has learned it well, so the score itself matters as much as the pass.

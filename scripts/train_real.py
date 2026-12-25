@@ -5,7 +5,8 @@
     python scripts/train_real.py --scenes data/thor_magni.npz --plant 0.6 --out results/planted.json
                                  # not a result about people: checks that we would find a known reaction
     (add --vary-plans to also let the robot stop or turn in the training scenes, and
-     --plan-draws 10 --close-share 0.75 --steps 6500 --models dots for as much practice as in the toy world)
+     --plan-draws 10 --close-share 0.75 --steps 6500 --models dots for as much practice as in the toy world,
+     and --straight to take away all real movement except the planted reaction)
 
 The .npz file holds one row per scene:
     root, body, robot   as described in src/whatif/data.py
@@ -23,7 +24,7 @@ import torch
 
 from whatif.data import Batch, ever_sees_robot, robot_stops, to_person_frame
 from whatif.model import would_pass_close
-from whatif.planted import step_aside, vary_plans
+from whatif.planted import step_aside, vary_plans, walk_straight
 from whatif.scores import (crps_per_scene, imagined_change, paired_gain, path_error, reaction_score,
                            spread_ratio)
 from whatif.toy import HISTORY
@@ -59,6 +60,8 @@ def main():
                    help="add a made-up reaction: people step this far aside for the robot")
     p.add_argument("--vary-plans", action="store_true",
                    help="with --plant: the robot also stops or turns, in training scenes only")
+    p.add_argument("--straight", action="store_true",
+                   help="with --plant: people walk perfectly straight, apart from the planted reaction")
     p.add_argument("--plan-draws", type=int, default=1, metavar="N",
                    help="with --vary-plans: draw N sets of plans and switch between them during training")
     p.add_argument("--close-share", type=float, default=0.0, metavar="SHARE",
@@ -74,6 +77,10 @@ def main():
         raise SystemExit("--vary-plans needs --plant: real people never saw the made-up plans.")
     if args.plan_draws > 1 and not args.vary_plans:
         raise SystemExit("--plan-draws needs --vary-plans.")
+    if args.straight:
+        if not args.plant:
+            raise SystemExit("--straight needs --plant: without it there is nothing left to predict.")
+        f["root"] = walk_straight(f["root"]).astype(np.float32)
     models = {name: MODELS[name] for name in args.models}
     draws = []
     if args.plant:
