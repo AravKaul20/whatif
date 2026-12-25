@@ -330,7 +330,7 @@ What each outcome would mean:
 | 2. Reaction score in close encounters | −0.02, 0.00, 0.00 | −0.09, −0.09, −0.09 | 0.2 |
 | Reaction score in close encounters of the training days (does not count) | not measured | −0.13, −0.15, −0.14 | |
 
-If the robot stops, predictions in close encounters now move 9 to 10 cm, nearer to the true 15.6 cm. But they mostly move the wrong way: on a scale where 1 is exactly the right direction and 0 is unrelated, they score 0.16 to 0.22. People who are not in the way are moved 7 cm, where the truth is 2.6 cm. Both parts of the rule were recomputed separately from the saved scenes and match. The training-day score was not.
+If the robot stops, predictions in close encounters now move 9 to 10 cm, nearer to the true 15.6 cm. But the direction is only loosely right: on a scale where 1 is exactly the right direction and 0 is unrelated, they score 0.16 to 0.22. People who are not in the way are moved 7 cm, where the truth is 2.6 cm. Both parts of the rule were recomputed separately from the saved scenes and match. The training-day score was not.
 
 **What this means.** By the rule, the model does not learn this reaction even with plenty of practice, so the model itself has to change. It misses the reaction even on the days it trained on, so more recordings of the same kind would probably not fix it. H1 on real people stays open.
 
