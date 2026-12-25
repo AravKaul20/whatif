@@ -1,6 +1,6 @@
 import numpy as np
 
-from whatif.planted import step_aside
+from whatif.planted import step_aside, vary_plans
 from whatif.toy import HISTORY, STEPS
 
 TIME = np.arange(STEPS) * 0.1
@@ -44,3 +44,27 @@ def test_the_reaction_never_uses_the_future():
     a, b = step_aside(person, robot, 0.6), step_aside(other_person, other_robot, 0.6)
     assert np.array_equal(a[:, :later], b[:, :later]) and not np.array_equal(a[:, later:], b[:, later:])
     assert later > HISTORY
+
+
+def test_varied_plans_share_the_past_and_go_on_stop_or_turn():
+    robot = np.repeat(straight([5, 0.5], [-0.8, 0]), 4000, axis=0)
+    varied = vary_plans(robot, seed=0)
+    assert np.array_equal(varied[:, :HISTORY], robot[:, :HISTORY])
+
+    as_recorded = (varied == robot).all((1, 2))
+    stopped = (varied[:, HISTORY:] == robot[:, HISTORY - 1:HISTORY]).all((1, 2))
+    turned = ~as_recorded & ~stopped
+    assert abs(as_recorded.mean() - 0.25) < 0.03 and abs(stopped.mean() - 0.25) < 0.03
+
+    # A turning robot keeps its speed, and turns 30 to 90 degrees to either side.
+    steps = np.diff(varied[turned][:, HISTORY - 1:], axis=1)
+    assert np.allclose(np.linalg.norm(steps, axis=-1), 0.08)
+    angle = np.degrees(np.arctan2(-steps[:, 0, 1], -steps[:, 0, 0]))
+    assert abs(angle).min() >= 30 and abs(angle).max() <= 90
+    assert abs((angle > 0).mean() - 0.5) < 0.05
+
+
+def test_varied_plans_depend_only_on_the_seed():
+    robot = np.repeat(straight([5, 0.5], [-0.8, 0]), 50, axis=0)
+    assert np.array_equal(vary_plans(robot, seed=1), vary_plans(robot, seed=1))
+    assert not np.array_equal(vary_plans(robot, seed=1), vary_plans(robot, seed=2))

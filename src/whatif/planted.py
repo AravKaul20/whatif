@@ -9,7 +9,7 @@ nothing about people.
 """
 import numpy as np
 
-from .toy import DT, LOOK_AHEAD
+from .toy import DT, HISTORY, LOOK_AHEAD
 
 CLOSE = 1.5       # metres. The same distance as a close encounter
 WALKING = 0.25    # m/s. Slower than this counts as standing
@@ -48,3 +48,24 @@ def step_aside(root, robot, metres):
         goal = np.where(near[:, None], metres * side, 0.0)
         moved[:, t] = moved[:, t - 1] + (goal - moved[:, t - 1]) * DT / SETTLE
     return moved
+
+
+def vary_plans(robot, seed):
+    """Give each scene's robot a new future, picked at random. The past stays as recorded.
+
+    A quarter carry on as recorded, a quarter stop dead, and the rest turn 30 to 90
+    degrees left or right at the recorded speed. The choice ignores the person, so unlike
+    a real driver these robots give nothing away about what the person will do.
+    """
+    rng = np.random.default_rng(seed)
+    kind = rng.integers(0, 4, len(robot))  # 0 as recorded, 1 stop, 2 left, 3 right
+    angle = np.radians(rng.uniform(30, 90, len(robot))) * np.select([kind == 2, kind == 3], [1, -1], 0)
+    cos, sin = np.cos(angle)[:, None], np.sin(angle)[:, None]
+    now = robot[:, HISTORY - 1:HISTORY]
+    x, y = np.moveaxis(robot[:, HISTORY:] - now, -1, 0)
+    future = now + np.stack([cos * x - sin * y, sin * x + cos * y], -1)
+    future = np.where((kind == 1)[:, None, None], now, future)
+    varied = robot.copy()
+    turned_or_stopped = kind > 0
+    varied[turned_or_stopped, HISTORY:] = future[turned_or_stopped]
+    return varied

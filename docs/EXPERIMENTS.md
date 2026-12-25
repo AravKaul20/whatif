@@ -246,3 +246,32 @@ At 0.6 m, everyone in the robot's way takes a full step aside. When the robot st
 **A likely reason, not yet tested.** The robot nearly always does what its last second suggests, so a model can predict the reaction from that second and never learn to look at the plan. Of all 20,213 scenes, 4,292 contain more than 5 cm of planted movement at 0.6 m, but in only 1,098 of them does the plan change the reaction by more than 5 cm compared with assuming that the robot keeps going. For 10 cm, it is 577. (Counted after seeing the result.) The other possible reason is that the model or its training is not good enough on this amount of data.
 
 **How to tell these two apart:** keep the planted reaction, but give the training scenes varied robot plans, such as stopping or turning, and work out the planted reaction to each. If the model then finds the reaction, the recordings are the problem and not the model.
+
+### Planting it again, with varied robot plans
+
+**Why.** The planted reaction was missed either because the recorded robot is too predictable, or because the model cannot learn a reaction from this much data. Here we change only the first. This too is a check of our test, and never evidence about people.
+
+**What changes** (`vary_plans` in `src/whatif/planted.py`). In the training scenes, the robot's next 3 seconds are picked at random: a quarter carry on as recorded, a quarter stop dead, and half turn 30 to 90 degrees left or right. The 0.6 m reaction is worked out for the new plan. The second we watch, the number of scenes, the models and the training all stay the same. The test scenes are exactly those of the last check, with the robot's real plans.
+
+**What we know before training.** The plan changes the reaction, compared with assuming the robot keeps going, in this many of the 20,213 scenes:
+
+| By more than | Recorded plans | Varied plans (seeds 0, 1, 2) |
+|---|---|---|
+| 5 cm | 1,098 | 2,261, 2,349, 2,298 |
+| 10 cm | 577 | 1,597, 1,650, 1,610 |
+| 20 cm | 232 | 899, 934, 893 |
+
+**The rule, written before training.** Scenario 3, path-only model, 0.6 m, no pretraining, three seeds. The reaction counts as found if both of these hold with every seed:
+
+1. If the robot stops, the prediction moves at least twice as far in close encounters as in the other scenes. This is part 3 of the old rule.
+2. The reaction score in close encounters is at least 0.2. The path-only model reached about 0.25 in the toy world. Without this, a model could pass part 1 by moving people the wrong way.
+
+The plan's gain is reported but does not count. In the test scenes the robot mostly keeps going, so the gain would be small even for a perfect model.
+
+What each outcome would mean:
+
+- **Found:** the model can learn a reaction from this many scenes, if the robot's plans vary. Then the recorded plans are the problem, and H1 needs data where the plan really varies.
+- **Not found, but better than before with every seed** (both numbers above every seed of the last check: 1.18 times and 0.00): varied plans help but are not enough. More close encounters or a better model are needed as well.
+- **Not found, and no better:** varied plans are not the main thing missing. The model, its training, or the number of close encounters has to change first. This check cannot tell those three apart.
+
+**Two limits.** Stopping dead is one of the training plans and also the question we grade, so a pass shows that this question can be learned, not that the model copes with plans it never saw. And everyone reacts every time, which real people do not.

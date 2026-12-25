@@ -4,6 +4,7 @@
     python scripts/train_real.py --scenes data/thor_magni_people.npz --pretrain
     python scripts/train_real.py --scenes data/thor_magni.npz --plant 0.6 --out results/planted.json
                                  # not a result about people: checks that we would find a known reaction
+    (add --vary-plans to also let the robot stop or turn in the training scenes)
 
 The .npz file holds one row per scene:
     root, body, robot   as described in src/whatif/data.py
@@ -21,7 +22,7 @@ import torch
 
 from whatif.data import Batch, ever_sees_robot, robot_stops, to_person_frame
 from whatif.model import would_pass_close
-from whatif.planted import step_aside
+from whatif.planted import step_aside, vary_plans
 from whatif.scores import (crps_per_scene, imagined_change, paired_gain, path_error, reaction_score,
                            spread_ratio)
 from whatif.toy import HISTORY
@@ -55,19 +56,29 @@ def main():
     p.add_argument("--pretrain", action="store_true", help="learn from people around people first")
     p.add_argument("--plant", type=float, default=0.0, metavar="METRES",
                    help="add a made-up reaction: people step this far aside for the robot")
+    p.add_argument("--vary-plans", action="store_true",
+                   help="with --plant: the robot also stops or turns, in training scenes only")
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--out", type=Path, default=Path("results/real.json"))
     args = p.parse_args()
 
     f = np.load(args.scenes)
     f = {k: f[k] for k in f.files}
+    if args.vary_plans and not args.plant:
+        raise SystemExit("--vary-plans needs --plant: real people never saw the made-up plans.")
+    lessons = None
     if args.plant:
+        if args.vary_plans:  # the same scenes, but planted for the robot's new path
+            robot = vary_plans(f["robot"], args.seed)
+            root = (f["root"] + step_aside(f["root"], robot, args.plant)).astype(np.float32)
+            lessons = to_person_frame(root, f["body"], robot)
         # The rule is known, so we also know what everyone would do if the robot stopped.
         halted = f["robot"].copy()
         halted[:, HISTORY:] = halted[:, HISTORY - 1:HISTORY]
         if_stops = (f["root"] + step_aside(f["root"], halted, args.plant)).astype(np.float32)
         f["root"] = (f["root"] + step_aside(f["root"], f["robot"], args.plant)).astype(np.float32)
     data = to_person_frame(f["root"], f["body"], f["robot"])
+    lessons = data if lessons is None else lessons  # what we train on. Tests always use `data`
     moves = np.linalg.norm(f["robot"][:, -1] - f["robot"][:, 0], axis=-1) > 0.5
     graded = f["is_robot"] & moves  # always grade on the real robot, while it moves
     days = [d for d in np.unique(f["day"]) if graded[f["day"] == d].any()]
@@ -100,14 +111,14 @@ def main():
         for name, (inputs, plan) in MODELS.items():
             common = dict(steps=args.steps, seed=args.seed, device=args.device, log=None)
             if args.pretrain:
-                model = fit(data[people_idx], inputs, plan, **common)
-                model = fit(data[train_idx], inputs, plan, lr=4e-4, model=model, **common)  # a tenth of the usual
+                model = fit(lessons[people_idx], inputs, plan, **common)
+                model = fit(lessons[train_idx], inputs, plan, lr=4e-4, model=model, **common)  # a tenth of the usual
             else:
-                model = fit(data[train_idx], inputs, plan, **common)
+                model = fit(lessons[train_idx], inputs, plan, **common)
             pred = predict(model, test)
             scores[name].append(crps_per_scene(pred, test.future_path))
             seen = train_idx[graded[train_idx.numpy()]]  # memorising check, spread over every training day
-            seen = data[seen[torch.linspace(0, len(seen) - 1, min(len(seen), 1000)).long()]]
+            seen = lessons[seen[torch.linspace(0, len(seen) - 1, min(len(seen), 1000)).long()]]
             row = {"day": str(day), "model": name, "scenes": len(test),
                    "path_error_m": path_error(pred, test.future_path),
                    "crps": scores[name][-1].mean().item(),
