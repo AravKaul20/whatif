@@ -2,7 +2,7 @@
 import torch
 
 from .data import to_person_frame
-from .model import ReactionModel, constant_velocity
+from .model import ReactionModel, constant_velocity, would_pass_close
 from .scores import (fair_crps, imagined_change, path_error, reaction_score, spread_ratio)
 from .toy import make_scenes
 
@@ -25,19 +25,34 @@ def train(inputs="body", use_plan=True, policy="random", n_train=20_000, seed=0,
     return fit(fresh(0), inputs, use_plan, seed=seed, fresh=fresh, **kw)
 
 
+def pick_scenes(data, n, close=None, close_share=0.0):
+    """Pick n training scenes at random. close: which ones are close encounters, to be picked more often."""
+    idx = torch.randint(0, len(data), (n,))
+    if close_share:
+        extra = round(n * close_share)
+        idx[:extra] = close[torch.randint(0, len(close), (extra,))]
+    return idx
+
+
 def fit(data, inputs="body", use_plan=True, steps=1500, batch_size=128, samples=2,
-        lr=4e-3, seed=0, device="cpu", log=print, fresh=None, model=None):
-    """Train on any Batch of scenes, toy or real. Give it a model to continue training that one."""
+        lr=4e-3, seed=0, device="cpu", log=print, fresh=None, model=None, close_share=0.0):
+    """Train on any Batch of scenes, toy or real. Give it a model to continue training that one.
+
+    close_share: this part of every batch is drawn from close encounters only. They are found from the
+    first second and the robot's plan, never from what the person did next.
+    """
     torch.manual_seed(seed)
     if model is None:
         model = ReactionModel(inputs, use_plan).to(device)
         model.learn_scale(data.body)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=steps, pct_start=0.1)
+    close = torch.nonzero(would_pass_close(data))[:, 0] if close_share else None
     for step in range(steps):
         if fresh and step and step % 150 == 0:
             data = fresh(step // 150)
-        batch = data[torch.randint(0, len(data), (batch_size,))]
+            close = torch.nonzero(would_pass_close(data))[:, 0] if close_share else None
+        batch = data[pick_scenes(data, batch_size, close, close_share)]
         batch = type(batch)(batch.root.to(device), batch.body.to(device), batch.robot.to(device))
         path, body = model.imagine(batch, samples)
         loss = (fair_crps(path, batch.future_path)

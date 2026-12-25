@@ -291,3 +291,33 @@ The first number rose a little with every seed, but the reaction score stayed at
 **A clue, worked out afterwards and not a test.** The model gets little practice at reactions. Swapping one random robot plan for another changes the path by more than 5 cm in 33% of toy scenes, but in only 11% of these planted ones. Training is also shorter: 1,500 steps against 2,000 in the short toy run, which scored 0.21 with the path-only model, and 6,000 in the long one. Together, that is about 4 times less practice than the short toy run and 12 times less than the long one.
 
 **A next check that would use this clue:** the same planted scenes and varied plans, with close encounters drawn more often in training and more steps, so that the model gets as much practice as in the toy world. Only the path-only model that knows the plan is needed. If even that misses a reaction that everyone shows, the model itself is the problem.
+
+### Planting it a third time, with as much practice as in the toy world
+
+**Why.** This tests the clue above: maybe the model could learn the reaction, but meets it too rarely. This too is a check of our test, and never evidence about people.
+
+**What changes.** Only how the model practises. The planted 0.6 m reaction, the model and the test scenes are those of the last check.
+
+- **More close encounters.** Three quarters of every training batch are drawn from close encounters, picked by the first second and the robot's plan, never by what the person did next. The rest are drawn from all scenes.
+- **More steps:** 6,500 instead of 1,500.
+- **Ten sets of varied plans instead of one,** switched every 150 steps, so the same person meets different robots. The toy world also brings new scenes every 150 steps.
+
+Only the path-only model that knows the plan is trained.
+
+**What we know before training.** Swapping one random plan for another changes the path by more than 5 cm in 30% of the scenes the model now practises on, against 11% before and 34% in the toy world. Counted over the whole training, that is about 3 times the practice of the short toy run (reaction score 0.21) and as much as the long one (0.22 to 0.27). One thing stays poorer than in the toy world: the close encounters come from about 1,700 different scenes per training set, and only 900 when the largest day is left out, so each is seen hundreds of times.
+
+**The rule, written before training,** is the same as last time. Scenario 3, three seeds, and both must hold with every seed:
+
+1. If the robot stops, the prediction moves at least twice as far in close encounters as in the other scenes.
+2. The reaction score in close encounters is at least 0.2.
+
+New this time, and not part of the rule: the reaction score in close encounters from the *training* days, to help explain a miss.
+
+What each outcome would mean:
+
+- **Found:** practice was what was missing.
+- **Not found, but the training days score at least 0.2 with every seed:** the model learns the reaction for people it has seen, but it does not carry over to new days. Then more, and more varied, close encounters are needed.
+- **Not found, and the training days score below 0.2 with every seed:** the model does not learn the reaction even with plenty of practice, so the model itself has to change.
+- **Anything in between:** not found, and the cause stays open.
+
+**Two limits.** More steps, more close encounters and more plans change together, so a pass would not say which of them helped. And the varied plans cannot be used on the real recordings, because nobody knows how those people would have reacted to a robot that turned or stopped. So even if this passes, the same practice has to find the planted reaction with the *recorded* plans before we use it to grade real people again.

@@ -1,7 +1,10 @@
 import numpy as np
+import torch
 
+from whatif.data import Batch, to_person_frame
 from whatif.planted import step_aside, vary_plans
 from whatif.toy import HISTORY, STEPS
+from whatif.training import pick_scenes
 
 TIME = np.arange(STEPS) * 0.1
 
@@ -68,3 +71,38 @@ def test_varied_plans_depend_only_on_the_seed():
     robot = np.repeat(straight([5, 0.5], [-0.8, 0]), 50, axis=0)
     assert np.array_equal(vary_plans(robot, seed=1), vary_plans(robot, seed=1))
     assert not np.array_equal(vary_plans(robot, seed=1), vary_plans(robot, seed=2))
+
+
+def test_a_new_plan_leaves_the_history_and_the_body_as_they_were():
+    # The training script relies on this: it keeps one copy of the body for all the plans it draws.
+    rng = np.random.default_rng(0)
+    root = np.repeat(straight([0, 0], [1.2, 0]), 200, axis=0)
+    robot = np.repeat(straight([3, 0.5], [-0.8, 0]), 200, axis=0)
+    body = rng.normal(size=(200, STEPS, 23, 3))
+    scenes = []
+    for plan in (robot, vary_plans(robot, seed=3)):
+        scenes.append(to_person_frame(root + step_aside(root, plan, 0.6), body, plan))
+    a, b = scenes
+    assert torch.equal(a.body, b.body) and torch.equal(a.root[:, :HISTORY], b.root[:, :HISTORY])
+    assert not torch.equal(a.root, b.root)
+
+
+def test_close_encounters_can_be_drawn_more_often():
+    root = np.repeat(straight([0, 0], [1.2, 0]), 1000, axis=0)
+    robot = np.repeat(straight([4, 5], [0, 0]), 1000, axis=0)
+    robot[:50] = straight([4, 0.5], [-0.8, 0])  # only 50 of 1,000 robots come close
+    data = Batch(*(torch.as_tensor(x, dtype=torch.float32) for x in (root, np.zeros((1000, STEPS, 23, 3)), robot)))
+    torch.manual_seed(0)
+    usual = torch.cat([pick_scenes(data, 128) for _ in range(50)])
+    often = torch.cat([pick_scenes(data, 128, torch.arange(50), 0.75) for _ in range(50)])
+    assert abs((usual < 50).float().mean() - 0.05) < 0.02
+    assert abs((often < 50).float().mean() - (0.75 + 0.25 * 0.05)) < 0.02
+    assert often.max() > 900  # the other scenes still turn up
+
+
+def test_the_usual_training_draws_the_same_scenes_as_before():
+    # Otherwise the earlier results could no longer be repeated.
+    torch.manual_seed(7)
+    before = torch.randint(0, 1000, (128,))
+    torch.manual_seed(7)
+    assert torch.equal(pick_scenes(range(1000), 128), before)
