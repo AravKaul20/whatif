@@ -286,7 +286,7 @@ What each outcome would mean:
 
 The first number rose a little with every seed, but the reaction score stayed at zero, so the extra movement is not the right movement. "Better" needed both numbers to beat the last check with every seed, and seed 0's score did not. Seeing the head does not help here either: 0.89, 0.92 and 0.97 times, with scores of 0.00, 0.01 and −0.01. The first row was recomputed separately from the saved scores and matches. The reaction score cannot be, because the files keep how far each prediction moved and not in which direction.
 
-**What this means.** Predictable robot plans are not the main reason that the planted reaction is missed. By the rule, the model, its training, or the number of close encounters has to change first, and this check cannot say which. H1 on real people stays open.
+**What this means.** *Corrected on 25 December: the 0.2 bar for the reaction score was out of reach with real walking (see "How well could anyone do?" below). The result "not found" stands, because part 1 was reachable and also failed.* Predictable robot plans are not the main reason that the planted reaction is missed. By the rule, the model, its training, or the number of close encounters has to change first, and this check cannot say which. H1 on real people stays open.
 
 **A clue, worked out afterwards and not a test.** The model gets little practice at reactions. Swapping one random robot plan for another changes the path by more than 5 cm in 33% of toy scenes, but in only 11% of these planted ones. Training is also shorter: 1,500 steps against 2,000 in the short toy run, which scored 0.21 with the path-only model, and 6,000 in the long one. Together, that is about 4 times less practice than the short toy run and 12 times less than the long one.
 
@@ -332,7 +332,7 @@ What each outcome would mean:
 
 If the robot stops, predictions in close encounters now move 9 to 10 cm, nearer to the true 15.6 cm. But the direction is only loosely right: on a scale where 1 is exactly the right direction and 0 is unrelated, they score 0.16 to 0.22. People who are not in the way are moved 7 cm, where the truth is 2.6 cm. Both parts of the rule were recomputed separately from the saved scenes and match. The training-day score was not.
 
-**What this means.** By the rule, the model does not learn this reaction even with plenty of practice, so the model itself has to change. It misses the reaction even on the days it trained on, so more recordings of the same kind would probably not fix it. H1 on real people stays open.
+**What this means.** *Corrected on 25 December: the 0.2 bar for the reaction score was out of reach with real walking (see "How well could anyone do?" below). The result "not found" stands, because part 1 was reachable and also failed.* *But the conclusion that the model itself has to change does not stand: it rested on that bar.* By the rule, the model does not learn this reaction even with plenty of practice, so the model itself has to change. It misses the reaction even on the days it trained on, so more recordings of the same kind would probably not fix it. H1 on real people stays open.
 
 **What we do not know.** The same model does learn reactions in the toy world, so something about these scenes is harder. Two candidates: real walking varies so much that a reaction of a few centimetres is lost in it, or the planted rule itself is too hard for the model to work out.
 
@@ -368,3 +368,39 @@ What each outcome would mean:
 - **Found with one or two seeds only:** not found, and the cause stays open.
 
 **One limit.** With nothing else to predict, 0.2 is a low bar. It shows that the model has started to learn the rule, not that it has learned it well, so the score itself matters as much as the pass.
+
+**The result: found, with every seed.** Each cell shows seeds 0, 1 and 2, for Scenario 3 and the path-only model.
+
+| | Real walking (last check) | Straight walking | Needed |
+|---|---|---|---|
+| 1. How much further predictions move if the robot stops | 1.44, 1.53, 1.30 times | 6.63, 6.25, 6.42 times | 2 times |
+| The same for the planted truth | 6.1 times | 8.3 times | |
+| 2. Reaction score in close encounters | −0.09, −0.09, −0.09 | 0.71, 0.69, 0.71 | 0.2 |
+| Reaction score in close encounters of the training days (does not count) | −0.13, −0.15, −0.14 | 0.81, 0.78, 0.82 | |
+
+Both parts of the rule were recomputed separately from the saved scenes and match.
+
+**What this means.** The model can work out when and which way people step aside, on days it never saw. By the rule, real movement is what hides the reaction. The model, the way it takes in the robot's plan and the amount of training are all good enough for the planted rule itself.
+
+### How well could anyone do? The bar was too high
+
+**Why.** Found after seeing the last result. With real walking, whether someone ends up in the robot's way depends on where they walk next, and nobody can know that from the first second. So even a perfect model cannot score 1.
+
+**The calculation** (`scripts/planted_ceiling.py`, no training). This predictor knows the planted rule exactly. It guesses how each person walks on by trying 200 continuations, taken from people at a similar speed on other recording days, and averages the reaction over them. Scenario 3, 0.6 m:
+
+| | Knows the rule | Model, much more practice | What we asked for |
+|---|---|---|---|
+| Reaction score in close encounters | 0.11 (95% range 0.04 to 0.19) | −0.09, −0.09, −0.09 | 0.2 |
+| How much further predictions move if the robot stops | 5.3 times | 1.44, 1.53, 1.30 times | 2 times |
+
+At 0.3 m it is much the same: 0.12 and 5.8 times. This is an estimate and not a strict limit: seeing the head, or a better guess of how people walk on, could raise it.
+
+**What has to be corrected.**
+
+- **The 0.2 bar was a mistake.** It came from the toy world, where people walk much more predictably. No model could be expected to pass it with real walking, so it should not be used there again.
+- **"Not found" still stands** in all the checks with real walking. The other part of the rule, 2 times, was reachable, and the model failed that too. It also scores about 0.2 below what is possible.
+- **"The model itself has to change" does not stand.** It rested on the training days scoring below 0.2, which was probably out of reach as well (not calculated for those days). The straight-walking check points to real movement instead.
+
+**What this means for H1.** Even if everyone took a full step aside every time, only about a tenth of the change could be predicted from the first second. So on real people, any reaction score will be small at best, and a test for H1 has to be judged against what is reachable.
+
+**A next check:** ask a simpler question that needs no large model. In close encounters, do people end up further to the side away from the robot than people who walk alike but are not in its way? Try it on the planted 0.6 m and 0.3 m reactions first. Only if it finds those, by a rule fixed in advance, use it on the real recordings. It would show whether people move aside at all. It would not yet show that a model can predict it, and since the driver could see everyone (H3), it needs a placebo as well.
