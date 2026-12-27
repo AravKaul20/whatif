@@ -42,6 +42,26 @@ def encounters(root, robot):
     return walking & not_yet & (distance < CLOSE), walking & (distance > CLEAR), np.where(robot_left, -1, 1)
 
 
+def further_left(root, step, now, look, who, compare, run):
+    """How much further left than people who walk alike does each person in `who` end up? In metres.
+
+    step (N, 2) is how far each person moved in the last 0.4 seconds up to frame `now`.
+    """
+    walk = step / (NOW * DT)
+    speed = np.linalg.norm(walk, axis=-1, keepdims=True)
+    ahead = walk / np.maximum(speed, 1e-6)
+    later = (root[:, look] - root[:, now, None]).mean(1)
+    sideways = ahead[:, 0] * later[:, 1] - ahead[:, 1] * later[:, 0]  # + is left of where they were heading
+
+    # Alike: the same place, direction and speed, but from another recording.
+    walker = np.concatenate([root[:, now], ahead, speed], 1)
+    a, b = walker[who], walker[compare]
+    unlike = (a ** 2).sum(1)[:, None] + (b ** 2).sum(1)[None] - 2 * a @ b.T
+    unlike[run[who][:, None] == run[compare][None]] = np.inf
+    alike = compare[np.argpartition(unlike, ALIKE, axis=1)[:, :ALIKE]]
+    return sideways[who] - sideways[alike].mean(1)
+
+
 def away_share(root, robot, run, count=None):
     """Which share of people ended up further to the side away from the robot than people who walk alike?
 
@@ -52,19 +72,8 @@ def away_share(root, robot, run, count=None):
     if count is not None:
         who = who & count
     who, compare = np.flatnonzero(who), np.flatnonzero(compare)
-    walk = (root[:, NOW] - root[:, 0]) / (NOW * DT)
-    speed = np.linalg.norm(walk, axis=-1, keepdims=True)
-    ahead = walk / np.maximum(speed, 1e-6)
-    later = (root[:, LOOK] - root[:, NOW, None]).mean(1)
-    sideways = ahead[:, 0] * later[:, 1] - ahead[:, 1] * later[:, 0]  # + is left of where they were heading
-
-    # Alike: the same place, direction and speed, but from another recording.
-    walker = np.concatenate([root[:, NOW], ahead, speed], 1)
-    a, b = walker[who], walker[compare]
-    unlike = (a ** 2).sum(1)[:, None] + (b ** 2).sum(1)[None] - 2 * a @ b.T
-    unlike[run[who][:, None] == run[compare][None]] = np.inf
-    alike = compare[np.argpartition(unlike, ALIKE, axis=1)[:, :ALIKE]]
-    return float((away[who] * (sideways[who] - sideways[alike].mean(1)) > 0).mean()), len(who)
+    left = further_left(root, root[:, NOW] - root[:, 0], NOW, LOOK, who, compare, run)
+    return float((away[who] * left > 0).mean()), len(who)
 
 
 def shuffle_robots(robot, run, seed):

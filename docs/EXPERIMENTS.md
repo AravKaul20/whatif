@@ -514,3 +514,37 @@ Scenario 4 is reported beside it and does not count. Most people there were told
 - **Some may have chosen their way earlier.** Someone who had already decided to walk past the robot can look, for 0.4 seconds, as if they were heading closer to it. That is still making room, but it started before the moment we watch.
 - **The driver could still matter.** They may have picked a clear course more than 3 seconds before. This check cannot see that.
 - **It is one robot, one room and a few people per day**, and the test was tuned on shuffled versions of the same Scenario 3 people.
+
+### Do people respond to the robot changing course, or only to it being there?
+
+**Everything down to "The result" was written before looking at how people moved around their own robot.** The code is `src/whatif/course.py` and `scripts/course_test.py`.
+
+**The test.** Nothing is trained.
+
+1. Compare the robot's course at 0.4 seconds with its course at 1.4 seconds. Keep moments when it shifted at least 0.2 m to one side of a walking person, and when the old or the new course would pass within 2 m of them, more than a second later.
+2. Look where the person is 1 to 2.5 seconds after that, next to 20 people from other recordings who walked alike with no robot in their way. Did they end up further to the side the robot did **not** turn to?
+3. Count this apart for robots that turned further out to their own side and robots that turned across to the other, and average the two shares. Someone who only avoids where the robot was going to pass adds to one share and takes the same from the other, so that cancels out.
+
+**The driver check.** The driver could see everyone, so the robot may turn because of the person. We repeat the count with a turn the robot makes 3.5 seconds later, when the person's movement is nearly over. If that is also above luck, the driver steers away from where people go, and a find in the main count could be that too.
+
+**How many, and what we could notice**, from robots of other recordings:
+
+| Planted reaction | Scenario 3 (167 + 229 moments, 15 recordings) | Scenario 4 (87 + 73 moments, 8 recordings) |
+|---|---|---|
+| 0.1 m away from the turn | found in 88% | 36% |
+| 0.2 m away from the turn | 100% | 96% |
+| 0.3 m away from the turn | 100% | 100% |
+| 0.6 m away from the old course, ignoring the turn (should not be found) | 0% | 0% |
+
+The distances were chosen by the number of moments alone.
+
+**The rule.** Scenario 3, 400 new shuffles of each kind, the same two kinds of luck as before. "Found" means higher than in 95% of the shuffles of both kinds.
+
+- **Main count found, driver check not found:** people respond to where the robot turns, and not only to it being there. That is what H1 needs. The next question is how much of it a model can predict.
+- **Both found:** we cannot tell people's response from the driver's.
+- **Main count not found:** no sign of a response to the turn. If everyone moved 0.2 m or more within 2.5 seconds we would have seen it. Slower, smaller or rarer responses stay possible, and so do slowing down and stopping.
+- **Main count lower than in 95% of the shuffles of both kinds:** people end up on the side the robot turned to. Reported as such.
+
+Scenario 4 is reported beside it and does not count, because most people there were told to follow the robot.
+
+**Known limits, before looking.** Someone who already responded during the turn itself is compared with people who walk as they do by then, so an early response is partly hidden. A driver who guesses a person's next move in advance would not show up in the driver check.
