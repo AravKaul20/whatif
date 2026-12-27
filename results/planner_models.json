@@ -1,0 +1,80 @@
+[
+ {
+  "kind": "plan",
+  "seed": 0,
+  "steps": 6000,
+  "minutes": 3.2728069106737774,
+  "path_error_m": 0.07343288511037827,
+  "crps": 0.029545079916715622,
+  "spread_ratio": 0.9524452090263367,
+  "reaction_score": 0.381930947303772,
+  "imagined_change_attentive_m": 0.0923890545964241,
+  "imagined_change_inattentive_m": 0.0341491624712944,
+  "true_change_attentive_m": 0.1613987684249878
+ },
+ {
+  "kind": "no plan",
+  "seed": 0,
+  "steps": 6000,
+  "minutes": 3.31895565589269,
+  "path_error_m": 0.09636734426021576,
+  "crps": 0.04097353667020798,
+  "spread_ratio": 0.9990807771682739,
+  "reaction_score": 0.0,
+  "imagined_change_attentive_m": 0.0,
+  "imagined_change_inattentive_m": 0.0,
+  "true_change_attentive_m": 0.1613987684249878
+ },
+ {
+  "kind": "plan",
+  "seed": 1,
+  "steps": 6000,
+  "minutes": 3.3420237342516583,
+  "path_error_m": 0.07431638240814209,
+  "crps": 0.030082624405622482,
+  "spread_ratio": 0.9107323288917542,
+  "reaction_score": 0.3615853786468506,
+  "imagined_change_attentive_m": 0.09550810605287552,
+  "imagined_change_inattentive_m": 0.03702596202492714,
+  "true_change_attentive_m": 0.1613987684249878
+ },
+ {
+  "kind": "no plan",
+  "seed": 1,
+  "steps": 6000,
+  "minutes": 3.4157676299413047,
+  "path_error_m": 0.09605243802070618,
+  "crps": 0.041875533759593964,
+  "spread_ratio": 0.9345168471336365,
+  "reaction_score": 0.0,
+  "imagined_change_attentive_m": 0.0,
+  "imagined_change_inattentive_m": 0.0,
+  "true_change_attentive_m": 0.1613987684249878
+ },
+ {
+  "kind": "plan",
+  "seed": 2,
+  "steps": 6000,
+  "minutes": 3.350743277867635,
+  "path_error_m": 0.07291373610496521,
+  "crps": 0.02928786538541317,
+  "spread_ratio": 0.9586837887763977,
+  "reaction_score": 0.42527180910110474,
+  "imagined_change_attentive_m": 0.095887191593647,
+  "imagined_change_inattentive_m": 0.031719546765089035,
+  "true_change_attentive_m": 0.1613987684249878
+ },
+ {
+  "kind": "no plan",
+  "seed": 2,
+  "steps": 6000,
+  "minutes": 3.44737180074056,
+  "path_error_m": 0.09597240388393402,
+  "crps": 0.042025040835142136,
+  "spread_ratio": 0.9224231839179993,
+  "reaction_score": 0.0,
+  "imagined_change_attentive_m": 0.0,
+  "imagined_change_inattentive_m": 0.0,
+  "true_change_attentive_m": 0.1613987684249878
+ }
+]

@@ -54,8 +54,12 @@ def cost(paths, people, goal, score):
     return slow + score.hit * hit + score.close * near.mean(0) + score.disagree * near.std(0)
 
 
-def plan(pos, yaw, speed, goal, imagine, rng, score=Score(), start=None, tries=64, keep=8, rounds=4):
-    """Best actions for every scene, shape (S, KNOTS, 2). start: last time's answer, moved up."""
+def plan(pos, yaw, speed, goal, imagine, rng, score=Score(), start=None, tries=64, keep=8, rounds=4,
+         rolls=None):
+    """Best actions for every scene, shape (S, KNOTS, 2). start: last time's answer, moved up.
+
+    rolls=(n, which): roll dice for n scenes and use these ones, so leaving scenes out changes nothing for the rest.
+    """
     scenes = len(pos)
     bearing = np.arctan2(*(goal - pos).T[::-1]) - yaw
     toward = np.clip(((bearing + np.pi) % (2 * np.pi) - np.pi) / 0.5, -TOP_TURN, TOP_TURN)
@@ -65,8 +69,9 @@ def plan(pos, yaw, speed, goal, imagine, rng, score=Score(), start=None, tries=6
     spread = np.broadcast_to([0.5, 0.8], middle.shape)
     best, best_cost = middle, np.full(scenes, np.inf)
     lanes = np.arange(scenes)[:, None]
+    total, which = rolls or (scenes, slice(None))
     for _ in range(rounds):
-        actions = middle[:, None] + spread[:, None] * rng.normal(size=(scenes, tries, KNOTS, 2))
+        actions = middle[:, None] + spread[:, None] * rng.normal(size=(total, tries, KNOTS, 2))[which]
         actions[:, 0], actions[:, 1] = best, straight_on  # never forget these two
         actions[:, 2] = straight_on * [0, 0]              # nor standing still
         actions = np.clip(actions, [0, -TOP_TURN], [TOP_SPEED, TOP_TURN])
@@ -136,9 +141,13 @@ def journey(street, imagine_from, seed=0, score=Score(), seconds=20.0, length=8.
         if t >= HISTORY - 1:
             k = (t - HISTORY + 1) % again
             if k == 0:
-                imagine = imagine_from(street, np.stack(people[-HISTORY:], 1), np.stack(robot[-HISTORY:], 1),
-                                       bodies[-HISTORY:])
-                actions = plan(pos, yaw, speed, goal, imagine, rng, score, actions)
+                on = np.flatnonzero(took == seconds)  # no need to plan where the robot has arrived
+                imagine = imagine_from(street.pick(on), np.stack(people[-HISTORY:], 1)[on],
+                                       np.stack(robot[-HISTORY:], 1)[on], [b[on] for b in bodies[-HISTORY:]])
+                new = plan(pos[on], yaw[on], speed[on], goal[on], imagine, rng, score,
+                           None if actions is None else actions[on], rolls=(scenes, on))
+                actions = np.zeros((scenes, KNOTS, 2)) if actions is None else actions.copy()
+                actions[on] = new
                 path, yaws, speeds = roll(pos, yaw, speed, actions)
         street.step(pos, (robot[-1] - robot[-2]) / DT if t else np.zeros_like(pos))
         if t >= HISTORY - 1:

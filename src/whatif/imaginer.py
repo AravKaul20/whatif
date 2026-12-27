@@ -1,4 +1,6 @@
 """Lets the planner use a trained model to imagine people."""
+from contextlib import nullcontext
+
 import numpy as np
 import torch
 
@@ -14,6 +16,7 @@ def imagines_with(model, samples=8, seed=0, at_once=8192):
     good paths.
     """
     device = next(model.parameters()).device
+    fast = torch.autocast("cuda", torch.float16) if device.type == "cuda" else nullcontext()
 
     def imagine_from(street, people, robot, bodies):
         scenes, _, k, _ = people.shape
@@ -24,6 +27,7 @@ def imagines_with(model, samples=8, seed=0, at_once=8192):
         body = hold(np.stack(bodies, 2).reshape(one, HISTORY, -1, 3))
         past = hold(np.repeat(robot, k, 0))
         now, turn = person_turn(root, past)
+        back, origin = (torch.as_tensor(x, dtype=torch.float32, device=device) for x in (turn, now))
         batch = to_person_frame(root, body, past)
         batch = Batch(batch.root.to(device), batch.body.to(device), batch.robot.to(device))
         dice = torch.Generator().manual_seed(seed * 100_000 + street.t)
@@ -42,10 +46,10 @@ def imagines_with(model, samples=8, seed=0, at_once=8192):
             for part in torch.arange(len(who), device=device).split(at_once):
                 w = who[part]
                 full = torch.cat([batch.robot[w, :HISTORY], plan[w, which[part]]], 1)
-                out.append(model(Batch(batch.root[w], batch.body[w], full), z[roll[part], w])[0])
-            path = torch.cat(out).view(samples, one, many, FUTURE, 2).cpu().numpy().astype(float)
-            path = np.einsum("nji,mnatj->mnati", turn, path) + now[None, :, None, None]  # back to the street
-            path = path.reshape(samples, scenes, k, many, FUTURE, 2).transpose(0, 1, 3, 4, 2, 5)
+                with fast:
+                    path = model(Batch(batch.root[w], batch.body[w], full), z[roll[part], w])[0]
+                out.append((path.float() @ back[w]) + origin[w, None])  # back to the street
+            path = torch.cat(out).cpu().numpy().reshape(samples, scenes, k, many, FUTURE, 2).transpose(0, 1, 3, 4, 2, 5)
             return np.broadcast_to(path, (samples, scenes, tries, FUTURE, k, 2))
         return imagine
     return imagine_from

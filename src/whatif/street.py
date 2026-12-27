@@ -63,6 +63,10 @@ class Street:
         return Street(**{f.name: np.repeat(getattr(self, f.name), n, 0) if f.name != "t" else self.t
                          for f in fields(self)})
 
+    def pick(self, scenes):
+        """Only these scenes."""
+        return Street(**{f.name: getattr(self, f.name)[scenes] if f.name != "t" else self.t for f in fields(self)})
+
     def body(self):
         """The 22 joints and the face, relative to the floor under each person. Shape (S, K, 23, 3)."""
         return walking_body(self.body_yaw, self.head_yaw, self.phase, np.linalg.norm(self.vel, axis=-1))
