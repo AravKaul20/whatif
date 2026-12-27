@@ -128,7 +128,7 @@ Forty frames at 10 a second: one second of history, three of future.
 
 ## Other recordings for H1
 
-Looked up on 27 December 2026, from each project's own page, repository or paper. Nothing has been downloaded. THÖR-MAGNI shows that people make room for the robot but not that they respond when it changes course. To settle H1 we want a faster robot, close encounters, and above all a robot whose moves were **not** chosen by someone, or something, watching the people.
+Looked up on 27 December 2026, from each project's own page, repository or paper. Only PeRoI has been downloaded, see the end of this section. THÖR-MAGNI shows that people make room for the robot but not that they respond when it changes course. To settle H1 we want a faster robot, close encounters, and above all a robot whose moves were **not** chosen by someone, or something, watching the people.
 
 | Dataset | Robot and who steers it | People | Size | Licence | Main problem |
 |---|---|---|---|---|---|
@@ -141,4 +141,16 @@ Looked up on 27 December 2026, from each project's own page, repository or paper
 
 **None fits perfectly.** We found no open recordings where the robot turns at random moments, which would be the cleanest test.
 
-**Recommended order:** PeRoI first. Its robot follows a fixed path, so a turn should not be a response to the person, and it is large with a clear licence. First check that the robot turns near enough people. Then Zucker as a small second check on the robot that ignores people. Without a licence its files must not be shared or added to this repo. On both, run the two simple counts, with planted reactions first, before training anything. Neither can answer H2 as it stands: PeRoI has no head direction, and we have not checked whether Zucker's files include it.
+**PeRoI, checked after downloading (27 December 2026): too little for H1.** We counted moments and never looked at how people responded, so nothing about the answer is known from it.
+
+- **Hardly any moving robot.** The files hold 18,532 walks, but the moving robot is in one 24-minute recording with 226 of them. The other 2,845 walks with a robot are around standing ones. Together that is the 3,071 the paper reports, so there is no larger part to ask for, although the README calls it a "Dataset Sample".
+- **It mostly drives straight.** It goes back and forth along two lines at about 0.9 m/s, close to the fixed path the paper describes.
+- **Most of its "turns" are tracking error.** The course-change count finds 135 moments near 51 people. On a smoother path 106 are left, and in only 37 of those, near 23 people, does the robot's heading really change by more than 15 degrees. They come from about 20 separate turns.
+- **The robot's position is rough.** It comes from a camera, stands still for a few frames and then jumps. In 4% of 0.1-second steps it moves more than 0.5 m, which is faster than 5 m/s.
+- **The first count would be thin too:** the robot is heading for someone in 61 moments, near 39 people.
+
+It could still serve to study how people walk around a standing robot, or walk with none, but that is not H1.
+
+**Zucker is not worth trying for H1 either.** It has six people, and the two programs that turn do so because of the people. The program that ignores them never turns. So it cannot show a response to a turn that was not itself a response.
+
+**So no open recordings we found can settle H1.** That would take new ones, where the robot turns at moments chosen at random and people are tracked precisely.
