@@ -27,6 +27,7 @@ class Score:
     hit: float = 10.0           # a certain collision is as bad as losing this much progress
     close: float = 1.0          # per second spent nearly touching. Fades to nothing at 0.5 m of free space
     disagree: float = 0.0       # how much the futures disagree about the closeness
+    margin: float = 0.1         # metres of free space below which the planner counts a collision
 
 
 def roll(pos, yaw, speed, actions):
@@ -49,8 +50,8 @@ def cost(paths, people, goal, score):
     slow = left[..., -1] + 0.2 * left.mean(-1)  # end near the goal, and prefer getting there early
     gap = np.linalg.norm(people - paths[None, ..., None, :], axis=-1).min(-1)  # to the nearest person
     gap = np.where(there, np.inf, gap)
-    hit = (gap < TOUCH + 0.1).any(-1).mean(0)
-    near = (np.clip((TOUCH + 0.5 - gap) / 0.5, 0, 1) ** 2).sum(-1) * DT
+    hit = (gap < TOUCH + score.margin).any(-1).mean(0)
+    near = (np.clip((TOUCH + score.margin + 0.4 - gap) / 0.5, 0, 1) ** 2).sum(-1) * DT
     return slow + score.hit * hit + score.close * near.mean(0) + score.disagree * near.std(0)
 
 

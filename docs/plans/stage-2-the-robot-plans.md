@@ -23,9 +23,9 @@
 
 ### Task 3: Our model as an imaginer
 
-- [ ] Train three seeds on the toy world with the plan, and three without it, and save them. **Uses the GPU: time one first, and ask Arav before the rest.**
-- [ ] Write `imagines_with(model)`: one person at a time, with the same z for every path. Test that its frames line up with the simulator's.
-- [ ] Check on trial streets that it runs, and how well it predicts there next to "keeps walking". Do not tune the model on this.
+- [x] Train three seeds on the toy world with the plan, and three without it, and save them (`scripts/train_for_planner.py`, 3.3 minutes each).
+- [x] Write `imagines_with(model)`: one person at a time, with the same z for every path. Test that its frames line up with the simulator's.
+- [x] Check on trial streets that it runs, and how well it predicts there next to "keeps walking". Do not tune the model on this.
 
 ### Task 4: The gate
 

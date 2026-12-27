@@ -596,3 +596,39 @@ Against "keeps walking", knowing everything gives 7.7 points fewer collisions (9
 - These are ceilings from perfect knowledge. Our model learns in another world, sees one person at a time, and has never seen people with goals or people avoiding each other. It will do worse, perhaps no better than "keeps walking".
 - The number of people was chosen here. With 3 people "keeps walking" had a collision on only 0.6% of streets, which leaves nothing to improve.
 - The people are made up. This is about the planner and not about real people.
+
+### The trained models, on trial streets
+
+*27 December 2026. These are practice streets, not the gate.*
+
+Six head models were trained on the toy world only, with the Stage 0 settings: three with the robot's plan and three without. In the toy world they match Stage 0: a reaction score of 0.38, 0.36 and 0.43 with the plan. Raw numbers are in `results/planner_models.json`.
+
+**Their forecasts barely carry over.** In the second simulator, for 1,115 people within 4 m of the robot, the average error is 0.54 m with either kind of model and 0.57 m for "keeps walking". The reaction score of the models with the plan is -0.10, -0.12 and -0.12: worse than assuming nobody reacts. This was one kind of moment only: the robot driving straight, and then either going on or stopping.
+
+**In the planner, on 120 streets with 7 people each:**
+
+| Planner | Streets with a collision | Time to the goal |
+|---|---|---|
+| Keeps walking | 5.8% | 8.95 s |
+| Our model without the plan | 1.7% (0.8, 1.7, 2.5) | 9.28 s |
+| Our model with the plan | 2.2% (1.7, 2.5, 2.5) | 9.24 s |
+
+Against "keeps walking", with 95% ranges over streets:
+
+- Without the plan: 4.2 points fewer collisions (0.6 to 8.3), 0.34 s slower (0.21 to 0.46).
+- With the plan: 3.6 points fewer (8.3 fewer to 0.6 more), 0.29 s slower (0.16 to 0.42).
+- With against without the plan: no clear difference, in collisions (+0.6 points, -1.7 to +2.8) or in time (-0.05 s, -0.16 to +0.06).
+
+**Is it just caution?** A slower robot that crashes less may only be keeping its distance. So "keeps walking" was told to leave more space on the same streets (`scripts/planner_margins.py`):
+
+| Space it leaves | Streets with a collision | Time |
+|---|---|---|
+| 0.1 m, the setting used for every planner | 5.8% | 8.95 s |
+| 0.2 m | 6.7% | 9.25 s |
+| 0.3 m | 5.0% | 9.47 s |
+| 0.4 m | 4.2% | 9.72 s |
+| 0.5 m | 0.8% | 9.87 s |
+
+For about the same time as the models (9.25 s), extra space did not lower collisions. So the models seem to add something beyond caution, but 120 streets have only a handful of collisions, and this needs the larger run.
+
+**What to expect from the gate.** As written it asks for fewer collisions *without taking longer*. On these streets the models took about 0.3 s longer, so they will probably fail that half. The rule must not be loosened because of this.
