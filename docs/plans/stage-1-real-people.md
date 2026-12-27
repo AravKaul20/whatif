@@ -219,4 +219,4 @@ def test_training_can_continue_from_an_earlier_model():
 
 - [x] **Step 1:** Compare the results with the Stage 1 gate in `docs/ROADMAP.md`.
 - [x] **Step 2:** Write three sentences in `docs/EXPERIMENTS.md`: what H1 looks like now, what H2 looks like now, and the strongest reason to doubt both.
-- [ ] **Step 3:** Stop and go through it with Arav before starting Stage 2.
+- [x] **Step 3:** Stop and go through it with Arav before starting Stage 2.

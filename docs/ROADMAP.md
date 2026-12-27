@@ -31,6 +31,8 @@ Use THÖR-MAGNI: motion capture of people sharing a room with a moving robot, wi
 
 **Added 27 December 2026:** a simple count, without a trained model, does show that people make room for the robot in Scenario 3: 61.6% end up further to the side away from it, against about 48% by luck. It holds when the robot was not being steered. The gate is still not passed, because this may be a reaction to the robot being there and not to its plan. A second count then looked at moments when the robot changed course. People showed no sideways response to that (51.4%, against about 50.5% by luck), although the test would have found one of 0.1 m. So these recordings do not support H1, and settling it needs other data.
 
+**Closed 27 December 2026 with H1 not supported.** No open recordings we found can settle it (see [DATA.md](DATA.md)). Arav decided to go on to Stage 2 in simulation without the gate being passed.
+
 **What you would have:** the first real answer to H1 and H2.
 **Build plan:** [plans/stage-1-real-people.md](plans/stage-1-real-people.md)
 
@@ -38,14 +40,15 @@ Use THÖR-MAGNI: motion capture of people sharing a room with a moving robot, wi
 
 Put a planner on top. It tries many paths, imagines each one, and picks the best: the same method (CEM) as pushblock-mbrl.
 
-- [ ] A second simulator whose people follow different rules from the toy world
-- [ ] CEM planner that scores paths by progress, closeness to people, and how much the imagined futures disagree
+- [x] A second simulator whose people follow different rules from the toy world
+- [x] CEM planner that scores paths by progress, closeness to people, and how much the imagined futures disagree
 - [ ] Compare against three planners: everyone keeps walking, our model without the plan, and our model with it
 
 **Gate:** fewer collisions than "everyone keeps walking", without taking longer to arrive.
 
 **What you would have:** a complete system, from prediction to action.
 **Known limit:** simulated people move by simple rules. A win here shows the planner works, not that it is safe around real people.
+**Build plan:** [plans/stage-2-the-robot-plans.md](plans/stage-2-the-robot-plans.md)
 
 ## Stage 3: whole bodies
 

@@ -574,3 +574,25 @@ Scenario 4 is reported beside it and does not count, because most people there w
 - Only sideways movement within 2.5 seconds is counted. Slowing down, stopping and later responses are not.
 - The robot is slow, typically about 0.2 m/s in the moments counted earlier. A slow robot that turns gives people little reason to respond.
 - A response that began while the robot was still turning is partly hidden.
+
+## Stage 2: the robot plans
+
+### Could knowing how people react help at all?
+
+No trained model is used here. In Stage 1 we set a bar before asking what was reachable, and it turned out to be out of reach. So this comes first: three planners drive the same 300 streets, each with 7 people. Two of them look inside the simulator, which no real robot can.
+
+| Planner | Streets with a collision | Time to the goal |
+|---|---|---|
+| Assumes everyone keeps walking | 8.0% | 9.02 s |
+| Knows where everyone is going, but not that the robot changes it | 0.7% | 9.08 s |
+| Knows everything, reactions included | 0.3% | 8.17 s |
+
+Against "keeps walking", knowing everything gives 7.7 points fewer collisions (95% range 4.7 to 10.7) and saves 0.84 s (0.75 to 0.93). Knowing only the way gives 7.3 points fewer (4.3 to 10.7) and saves no time (0.07 s slower, 0.04 faster to 0.18 slower). A collision cost of 3, 10 or 30 metres of progress gives nearly the same numbers.
+
+**What this means.** There is room to pass the gate. But the two kinds of knowledge do different jobs: knowing where people are going prevents the collisions, and knowing how they react saves the time. So the model with the plan has to be compared with the one without it, and time matters as much as collisions.
+
+**Limits.**
+
+- These are ceilings from perfect knowledge. Our model learns in another world, sees one person at a time, and has never seen people with goals or people avoiding each other. It will do worse, perhaps no better than "keeps walking".
+- The number of people was chosen here. With 3 people "keeps walking" had a collision on only 0.6% of streets, which leaves nothing to improve.
+- The people are made up. This is about the planner and not about real people.
