@@ -548,3 +548,29 @@ The distances were chosen by the number of moments alone.
 Scenario 4 is reported beside it and does not count, because most people there were told to follow the robot.
 
 **Known limits, before looking.** Someone who already responded during the turn itself is compared with people who walk as they do by then, so an early response is partly hidden. A driver who guesses a person's next move in advance would not show up in the driver check.
+
+**The result: not found.** The third line of the rule applies.
+
+| Away from the side the robot turned to | Real robot | Luck, robot from another recording | Luck, same robot at another time | Luck does as well in |
+|---|---|---|---|---|
+| Scenario 3 (the rule) | **51.4%** of 396 | 50.4%, bar 54.6% | 50.6%, bar 56.4% | 32% and 43% |
+| Scenario 3, driver check | 53.4% of 357 | 50.3%, bar 54.2% | 51.1%, bar 57.5% | 10% and 29% |
+| Scenario 4 (does not count) | 53.7% of 160 | 50.5%, bar 56.4% | 48.9%, bar 59.8% | 20% and 23% |
+| Scenario 4, driver check (does not count) | 45.4% of 152 | 50.5%, bar 56.5% | 49.5%, bar 61.7% | 93% and 73% |
+
+- **It is not that the test was too weak.** In the same final run it found a planted 0.1 m step away from the turn in 94% of tries, and 0.2 m in all of them.
+- **Rechecked:** separate code, one person at a time, gives the same 51.4% and 53.7%.
+
+**Looked at afterwards, so not part of the rule.**
+
+- **How small a response could still hide.** Drawing the recordings again gives a 95% range of 46.6% to 55.6% in Scenario 3. A planted 0.1 m step by everyone gives about 60%. So a typical response is probably smaller than 0.1 m, or something like 0.3 m by at most a fifth of people.
+- **The same people do avoid the robot's old course.** Counted against the side the robot was going to pass on before it turned, 60.3% end up further away in Scenario 3 (95% range 53% to 66%) and 72.2% in Scenario 4 (66% to 80%). That fits the 61.6% of the earlier count.
+- Moments when the robot would pass within 1 m give 58.7% away from the turn, and those at 1 to 2 m give 45.7%. This is one of several splits tried after seeing the result, so it is a hint to test on other data and not a finding.
+
+**What this means.** In these recordings people make room for where the robot is or was heading, and show no sideways response to it changing course. H1 needs the second. This also fits the Stage 1 result that knowing the plan does not reliably improve predictions: there seems to be little or nothing of this kind to learn here. It does not show that people never respond to a robot's plan.
+
+**Limits.**
+
+- Only sideways movement within 2.5 seconds is counted. Slowing down, stopping and later responses are not.
+- The robot is slow, typically about 0.2 m/s in the moments counted earlier. A slow robot that turns gives people little reason to respond.
+- A response that began while the robot was still turning is partly hidden.
