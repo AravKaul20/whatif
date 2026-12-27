@@ -55,7 +55,7 @@ figure{margin:18px 0 14px}figcaption{font-size:14px;color:var(--soft);margin-bot
 <section><h2>With new people, it got reactions wrong</h2>
 <p>A second simulation has people who follow different rules. They have places to go, avoid each other and notice the robot at different moments. Some step aside, some wait and some carry on.</p>
 <figure><figcaption>Reaction score of the model that sees heads</figcaption><div id="f2"></div></figure>
-<p>Below zero is worse than assuming nobody reacts. The model had learned the rules of its first world, not something true of people in general.</p></section>
+<p>Below zero is worse than assuming nobody reacts. When the robot could only drive on or stop, the score was about zero. The model had learned the rules of its first world, not something true of people in general.</p></section>
 <section><h2>Real people make room, but show no response to a turn</h2>
 <p>The next test used motion capture of people sharing a room with a real robot. No model was involved, just a count of who ended up further from the robot's side than similar walkers did. The thin upright line marks what luck gives.</p>
 <figure><figcaption>Share of moments when people ended up further to the side away from the robot</figcaption><div id="f3"></div></figure>
@@ -69,7 +69,7 @@ figure{margin:18px 0 14px}figcaption{font-size:14px;color:var(--soft);margin-bot
 <h2>Five checks worth running</h2>
 <p>The first test alone would have made this look like a success. These are worth asking of any robot that claims to understand people.</p>
 <ol>
-<li><b>Test it somewhere it didn't learn.</b> The reaction score fell from 0.39 to −0.11 when the people followed different rules.</li>
+<li><b>Test it somewhere it didn't learn.</b> The reaction score fell from 0.39 to −0.17 when the people followed different rules.</li>
 <li><b>Take away the clever part.</b> Without the robot's plan, the model drove more safely.</li>
 <li><b>Compare it with plain caution.</b> Giving people more room made the simple robot slower but no safer, so caution doesn't explain the model's fewer crashes.</li>
 <li><b>Plant a reaction you know is there.</b> If the test can't find it, finding nothing in real people means nothing.</li>
@@ -132,7 +132,7 @@ fetch('streets.json').then(r=>r.json()).then(d=>{data=d;
 // rows: [label, value, text, ours?, luck line?]. The scale runs from lo to hi, and leaves room for the text.
 const bars=(id,lo,hi,rows)=>{const x=v=>(v-lo)/(hi-lo)*82;$(id).innerHTML=rows.map(([n,v,s,us,l])=>{const a=x(Math.min(v,0)),b=x(Math.max(v,0));return`<div class="b"><span>${n}</span><div class="t"><i class="${us?'us':''}" style="left:${a}%;width:${b-a}%"></i>${l!==undefined?`<u style="left:${x(l)}%"></u>`:lo<0?`<u style="left:${x(0)}%"></u>`:''}<b style="left:calc(${Math.max(b,x(l??0))}% + 8px)">${s}</b></div></div>`}).join('')};
 bars('f1',0,.72,[['Sees path and head',.39,'0.39',1],['Sees the path only',.25,'0.25'],['Best possible with the head',.72,'0.72']]);
-bars('f2',-.15,.45,[['Where it learned',.39,'0.39',1],['New simulated people',-.11,'−0.11',1]]);
+bars('f2',-.2,.45,[['Where it learned',.39,'0.39',1],['New simulated people',-.17,'−0.17',1]]);
 bars('f3',0,70,[['The robot is in their way',61.6,'61.6%',1,48],['The robot turns',51.4,'51.4%',1,50.6]]);
 fetch('results.json').then(r=>r.json()).then(({planners:p,caution})=>{const f=v=>v.toFixed(1)+'%',c=caution.find(m=>m.margin===p.plan.as_careful);
 bars('f4',0,8,[['Everyone keeps walking',p.walks.collisions,f(p.walks.collisions)],['The same, giving people more room',c.collisions,f(c.collisions)],['Model that knows the plan',p.plan.collisions,f(p.plan.collisions),1],['Model without the plan',p.no_plan.collisions,f(p.no_plan.collisions),1]])}).catch(()=>{$('f4').textContent='The results did not load. Open this page through a web server.'});

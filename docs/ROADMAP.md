@@ -6,6 +6,8 @@ There are no dates here. Set them once Stage 1 shows how long training takes on 
 
 **New direction, 27 December 2026.** Arav wants this as a portfolio piece, and the original idea is not supported so far. So the question is now: *how can you tell if a robot really understands people, or only looks like it does?* The plan is to run the Stage 2 gate once, build a demo of three robots on the same street, and write up what worked, what broke and why. Stages 3 and 4 are on hold.
 
+**Next, if Arav agrees:** chapter 2 asks whether learning from many kinds of simulated people fixes the problem. The plan and its pass rule are in [plans/chapter-2-many-kinds.md](plans/chapter-2-many-kinds.md). Nothing has been trained for it.
+
 ## Stage 0: a toy world with a rewind button (done)
 
 One person and one robot in simulation. The same person can be replayed with a different robot plan, so the true reaction is known.

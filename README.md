@@ -15,7 +15,7 @@ I trained a model to predict how people will react to a robot's plan before the 
 | Test | Result |
 | --- | --- |
 | Predict reactions in the simulation it learned in (1 is perfect, 0 is no better than "nobody reacts") | 0.39 |
-| Predict reactions of simulated people who follow different rules | −0.11 |
+| Predict reactions of simulated people who follow different rules | −0.17 |
 | Find real people responding when a real robot turns | 51.4%, where luck gives 50.6% |
 | Drive a robot down 600 new simulated streets | Did not pass |
 

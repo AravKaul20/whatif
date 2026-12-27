@@ -31,7 +31,9 @@ def planners(folder, seeds, device):
 
 
 def forecasts(who, streets, people, seed):
-    """Average error of the mean forecast, in metres over 3 seconds, and how far a change of plan moves it.
+    """Average error of the mean forecast, in metres over 3 seconds, and how well it gets a change of plan.
+
+    That second number compares average distances. It is not the reaction score: see reaction_exam.py for that.
 
     The robot drives straight, or stops at the moment of the forecast.
     """
@@ -75,7 +77,7 @@ def main():
     if args.predict:
         error, moved, n = forecasts(who, args.streets, args.people, args.seed)
         for name in who:
-            print(f"{name[0]:16s} {name[1]}  forecast error {error[name]:.3f} m   reaction score {moved[name]:+.3f}   ({n} people within 4 m)")
+            print(f"{name[0]:16s} {name[1]}  forecast error {error[name]:.3f} m   distance score {moved[name]:+.3f}   ({n} people within 4 m)")
         return
     rows = []
     for (name, model), imagine_from in who.items():
