@@ -32,11 +32,15 @@ label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}lab
 .t{position:relative;height:26px}.t i{position:absolute;top:0;bottom:0;background:var(--bar);border-radius:0 3px 3px 0}.t i.us{background:var(--us)}.t b{position:absolute;top:4px;font-size:15px;line-height:20px;white-space:nowrap;font-variant-numeric:tabular-nums}.t u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
 ol{margin:0;padding-left:1.4em;max-width:66ch}li{margin:0 0 12px;padding-left:.3em}
 figure{margin:18px 0 14px}figcaption{font-size:14px;color:var(--soft);margin-bottom:12px}
+a.go{display:inline-block;font-weight:600;background:var(--sign);color:#fff;text-decoration:none;padding:12px 18px 8px;border-radius:6px;margin:6px 0 0}
+.d{position:relative;height:26px;border-radius:3px;background:linear-gradient(var(--rule),var(--rule)) 0 50%/100% 1px no-repeat}.d i{position:absolute;top:7px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--us);border:2px solid var(--bg);box-sizing:content-box;margin-top:-2px}.d u{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--ink)}.d s{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dashed var(--bar)}
+.l{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:4px 12px;align-items:center;margin:0 0 10px;font-size:15px;line-height:1.25;font-variant-numeric:tabular-nums}.l b{text-align:right}
+.scroll{overflow-x:auto}table{border-collapse:separate;border-spacing:3px;font-size:15px;line-height:1.2;font-variant-numeric:tabular-nums;width:100%}th{text-align:left;font-weight:600;padding:4px 6px}thead th{vertical-align:bottom;font-size:14px}td{text-align:center;padding:9px 4px 7px;border-radius:3px}td:last-child{border-left:3px solid var(--bg)}
 @media(min-width:641px){.bot p:not(.now){min-height:2.7em}}
 @media(max-width:640px){#bots,.steps{grid-template-columns:minmax(0,1fr)}.b{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header class="band sign"><div class="in"><h1>Three robots, one street</h1>
-<p>Each robot has to get to the far end without touching anyone. They plan in exactly the same way and differ only in how they imagine people will move.</p></div></header>
+<p>Each robot has to get to the far end without touching anyone. They plan in exactly the same way and differ only in how they imagine people will move. You can also <a href="you.html">walk past one yourself</a>.</p></div></header>
 <main>
 <div class="band stage"><div class="in">
 <div id="bots"></div>
@@ -66,7 +70,28 @@ figure{margin:18px 0 14px}figcaption{font-size:14px;color:var(--soft);margin-bot
 <p>The model that knows the robot's plan, which is the one in the streets above, didn't pass. Its lead over the simple robot could be luck, and it took about 0.3 seconds longer. The same model without the plan hit fewer people, though it was just as slow. Wrong guesses about reactions may have misled the robot, but that wasn't tested.</p></section>
 </div></div></div>
 <div class="band"><div class="in">
-<h2>Five checks worth running</h2>
+<h2>Would meeting more kinds of people fix it?</h2>
+<p>The first model only ever met one kind of person. So I trained 25 more in worlds with one to five kinds: people who turn away, slow down, hurry past, always dodge to the same side, or come closer for a look. Then all of them faced the second simulation, which none had seen.</p>
+<div class="steps" style="margin-top:32px">
+<section><h2>Variety helped, but not enough to pass</h2>
+<figure><figcaption>Reaction score with new people. Each dot is one trained model, the upright bar is their average, and the dashed line is "nobody reacts"</figcaption><div id="f5"></div></figure>
+<p>More variety gave better scores at every step. But even with five kinds, the average is still below zero, so the models failed the pass rule, which was fixed before any training.</p></section>
+<section><h2>The models got humbler, not wiser</h2>
+<figure><figcaption>How big the predicted changes were, compared with the true ones</figcaption><div id="f6"></div></figure>
+<p>A score can rise because guesses point the right way more often, or just because they get smaller. Here they only got smaller. The match in direction, where 1 is perfect and 0 is chance, was <b id="m1"></b> with one kind and <b id="m5"></b> with five. The first model's match, <b id="m0"></b>, was a little better than either.</p></section>
+</div>
+<h2 style="margin-top:44px">Learning one kind of person can hurt with the next</h2>
+<p>Each row is what a model learned from, and each column is who it then met. Blue is better than assuming nobody reacts, and orange is worse.</p>
+<div class="scroll"><table id="f7"></table></div>
+<p class="small" style="margin-top:10px">Reaction scores in new scenes. The last row averages five models. The last column is the second simulation, on 600 streets not used before, where the first model scored −0.15. Even models that met all five kinds do badly with hurriers.</p>
+</div></div>
+<div class="band sign" style="padding-bottom:clamp(24px,4vw,52px)"><div class="in">
+<h2>Try it on yourself</h2>
+<p>Cross the street in front of one of these robots, and see where it thinks you'll go. The model runs in your browser.</p>
+<a class="go" style="background:#fff;color:#0b57a4;margin-top:18px" href="you.html">Walk past the robot</a>
+</div></div>
+<div class="band"><div class="in">
+<h2>Six checks worth running</h2>
 <p>The first test alone would have made this look like a success. These are worth asking of any robot that claims to understand people.</p>
 <ol>
 <li><b>Test it somewhere it didn't learn.</b> The reaction score fell from 0.39 to −0.17 when the people followed different rules.</li>
@@ -74,6 +99,7 @@ figure{margin:18px 0 14px}figcaption{font-size:14px;color:var(--soft);margin-bot
 <li><b>Compare it with plain caution.</b> Giving people more room made the simple robot slower but no safer, so caution doesn't explain the model's fewer crashes.</li>
 <li><b>Plant a reaction you know is there.</b> If the test can't find it, finding nothing in real people means nothing.</li>
 <li><b>Fix the pass rule before looking.</b> Otherwise the result with fewer crashes is easy to call a win.</li>
+<li><b>Ask if it got wiser or just quieter.</b> A better score can come from smaller guesses. Check their size and direction separately.</li>
 </ol>
 <h2 style="margin-top:36px">What this doesn't show</h2>
 <p>All the driving was in simulation, so none of it says a robot would be safe around real people. The recordings cover one room, and people there may respond in ways a sideways count misses, such as slowing down.</p>
@@ -136,5 +162,12 @@ bars('f2',-.2,.45,[['Where it learned',.39,'0.39',1],['New simulated people',-.1
 bars('f3',0,70,[['The robot is in their way',61.6,'61.6%',1,48],['The robot turns',51.4,'51.4%',1,50.6]]);
 fetch('results.json').then(r=>r.json()).then(({planners:p,caution})=>{const f=v=>v.toFixed(1)+'%',c=caution.find(m=>m.margin===p.plan.as_careful);
 bars('f4',0,8,[['Everyone keeps walking',p.walks.collisions,f(p.walks.collisions)],['The same, giving people more room',c.collisions,f(c.collisions)],['Model that knows the plan',p.plan.collisions,f(p.plan.collisions),1],['Model without the plan',p.no_plan.collisions,f(p.no_plan.collisions),1]])}).catch(()=>{$('f4').textContent='The results did not load. Open this page through a web server.'});
+fetch('chapter2.json').then(r=>r.json()).then(({steps,first,table})=>{
+const n=(v,d=2)=>(v<0&&+v.toFixed(d)?'−':'')+Math.abs(v).toFixed(d),x=v=>(v+.45)/.5*96+2,name=k=>k===1?'1 kind':k+' kinds';
+$('f5').innerHTML=[['First model',first],...steps.map((s,i)=>[name(i+1),s])].map(([t,s])=>`<div class="l"><span>${t}</span><div class="d" role="img" aria-label="${s.models.map(v=>n(v)).join(', ')}"><s style="left:${x(0)}%"></s>${s.models.map(v=>`<i style="left:${x(v)}%" title="${n(v)}"></i>`).join('')}<u style="left:${x(s.score)}%"></u></div><b>${n(s.score)}</b></div>`).join('');
+bars('f6',0,1.1,[...steps.map((s,i)=>[name(i+1),s.boldness,(100*s.boldness).toFixed(0)+'%',1]),['The true change',1,'100%']]);
+$('m1').textContent=n(steps[0].match);$('m5').textContent=n(steps[4].match);$('m0').textContent=n(first.match);
+const T=['Turners','Slowers','Hurriers','Same-siders','The curious'];
+$('f7').innerHTML='<thead><tr><th scope="col">Learned from</th>'+[...T,'New rules'].map(t=>`<th scope="col" style="text-align:center">${t}</th>`).join('')+'</tr></thead><tbody>'+table.map((r,i)=>`<tr><th scope="row">${T[i]||'All five'}</th>`+r.map(v=>`<td style="background:color-mix(in oklab,var(--${v<0?'bot':'us'}) ${Math.round(Math.min(Math.abs(v)/.6,1)*50)}%,var(--road))">${n(v)}</td>`).join('')+'</tr>').join('')+'</tbody>'}).catch(()=>{$('f5').textContent='The results did not load. Open this page through a web server.'});
 }
 </script></body></html>

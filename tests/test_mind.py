@@ -76,3 +76,12 @@ def test_the_browser_model_matches(tmp_path):
     assert np.allclose(np.array(got["roll"]), np.concatenate([path, yaws[:, None], speeds[:, None]], 1))
     ours = cost(robot[0][:, None, HISTORY:], robot[1][None, :, None, HISTORY:, None], np.tile(goal, (n, 1)), Score())[:, 0]
     assert np.allclose(got["cost"], ours)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+@pytest.mark.parametrize("page", ["index.html", "you.html"])
+def test_the_page_script_has_no_typos(page, tmp_path):
+    script = (ROOT / "demo" / page).read_text(encoding="utf-8").split("<script", 1)[1].split(">", 1)[1].split("</script>")[0]
+    (tmp_path / "page.mjs").write_text(script, encoding="utf-8")
+    done = subprocess.run(["node", "--check", str(tmp_path / "page.mjs")], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr

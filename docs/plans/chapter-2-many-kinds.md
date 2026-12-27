@@ -33,7 +33,7 @@ In every kind, about half never notice the robot, as in chapter 1. Three setting
 
 Also checked before training, by replaying the simulation (no model):
 
-- Someone who knows all five rules and who has noticed the robot, but not which kind each person is, scores only about **0.10** in the five-kinds world. The kinds do opposite things, so the average guess is timid. To do better, a model has to spot the kind from someone's first second.
+- Someone who knows all five rules and who has noticed the robot, but not which kind each person is, scores only about **0.10** in the five-kinds world. (Added afterwards: this is not a ceiling. Several trained models scored up to 0.18 there. Why was not checked.) The kinds do opposite things, so the average guess is timid. To do better, a model has to spot the kind from someone's first second.
 - Believing the wrong kind is costly. Treating a hurrier as a slower scores −2.23, and a turner as a hurrier −0.83. Saying "nobody reacts" scores 0.
 
 So variety could work in two ways. It could teach the model to **read** people, or only to be **humble**: to stop making bold wrong guesses. The two look different. Boldness is the size of the changes the model predicts, divided by the size of the true ones (1 is as big as the truth, 0 is no change at all). A humble model has a score near 0 and low boldness. A model that reads people has a score clearly above 0.
@@ -86,10 +86,10 @@ Only if the exam is passed. If the model still gets reactions wrong, driving wou
 - [x] **1. The exam.** Script and tests, tried on practice streets.
 - [x] **2. The five kinds.** Add them to the toy world, tests first: replays are exact, nobody reacts before the robot moves, each kind does what it says, and the chapter 1 world still gives exactly the same scenes. CPU only.
 - [x] **3. Check the new world.** Estimate the best possible score in it, and check that people move at human speeds. Never look at the exam world here. CPU only.
-- [ ] **4. Train.** 25 models with the plan (`scripts/train_kinds.py`). GPU.
-- [ ] **5. The exam,** once. A few minutes.
-- [ ] **6. If passed:** train three models without the plan, then drive.
-- [ ] **7. Write it up,** update the demo page and README, and publish.
+- [x] **4. Train.** 25 models with the plan (`scripts/train_kinds.py`). GPU.
+- [x] **5. The exam,** once. **Not passed.** A few minutes.
+- [ ] **6. If passed:** train three models without the plan, then drive. **Not done, because the exam was not passed.**
+- [x] **7. Write it up,** update the demo page and README, and publish.
 
 ## Rules that must not bend
 
@@ -98,3 +98,5 @@ Only if the exam is passed. If the model still gets reactions wrong, driving wou
 - If the exam is failed, it stays failed. Trying again with other kinds until something passes would make the exam worthless.
 
 **What I expect:** the ladder question is a yes and the pass is a narrow miss or a narrow pass. Variety should cure the bold wrong guesses quickly, after two or three kinds, and then stop helping.
+
+**What happened, 28 December 2026:** the ladder question was a yes. The pass was a miss, and not a narrow one: the whole range is below zero. See [EXPERIMENTS.md](../EXPERIMENTS.md).

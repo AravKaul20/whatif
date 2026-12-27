@@ -678,3 +678,57 @@ Graded by `scripts/planner_gate.py`, which was checked on the trial streets firs
 - **Rechecked:** separate code with plain counts and hand-written standard errors gives the same means and nearly the same ranges.
 
 **In short:** knowing where people are heading helped the robot avoid them. The part this project was about, knowing how they react to its plan, did not help and probably hurt. All of this is in simulation.
+
+## Chapter 2: does learning from many kinds of people help?
+
+*28 December 2026. Run once, 600 streets (seed 2,000,000), 2,327 people within 4 m. The rule is in [plans/chapter-2-many-kinds.md](plans/chapter-2-many-kinds.md), committed before training. **Not passed.***
+
+| Learned from | Score (95% range) | Each model | Size of guesses | Match in direction |
+| --- | --- | --- | --- | --- |
+| Chapter 1 model | −0.150 (−0.191 to −0.112) | −0.10, −0.18, −0.17 | 0.56 | 0.15 |
+| 1 kind | −0.237 (−0.264 to −0.212) | −0.11, −0.08, −0.24, −0.34, −0.42 | 0.47 | −0.03 |
+| 2 kinds | −0.174 (−0.199 to −0.149) | 0.01, −0.06, −0.40, −0.32, −0.10 | 0.41 | 0.01 |
+| 3 kinds | −0.120 (−0.140 to −0.101) | −0.01, −0.12, −0.23, −0.20, −0.05 | 0.34 | 0.00 |
+| 4 kinds | −0.106 (−0.126 to −0.088) | −0.12, −0.06, −0.14, −0.22, 0.00 | 0.30 | 0.01 |
+| 5 kinds (the exam) | −0.055 (−0.069 to −0.042) | −0.04, −0.13, −0.05, −0.03, −0.03 | 0.23 | 0.00 |
+| Knows the rules, not the person's kind | 0.53 | | 0.73 | 0.73 |
+
+- **The pass rule fails on both lines.** The five-kinds average is below zero, not above it. One of the five models (−0.13) is worse than the best chapter 1 model (−0.10).
+- **Variety does help:** five kinds score 0.182 higher than one (0.164 to 0.201). The rule's range covers the choice of streets. If the luck of which models were trained is added, it widens to 0.06 to 0.30, still above zero.
+- **By the wording fixed in advance: variety made the model humbler, not wiser.** Learning from more kinds of people was not enough.
+- **When the robot only goes on or stops** (beside the rule): −0.216 with one kind, −0.038 with five, and 0.027 for the chapter 1 models. With the luck of the models added, five against one could be chance there (−0.02 to 0.36).
+- **No driving test.** The plan allowed it only after a pass. Seeds from 3,000,000 are unused.
+- **Rechecked:** a separate script with its own replay, its own dice (32 rolls, full precision) and its own ranges differs by at most 0.014 for any model and gives the same answers.
+
+### Size and direction
+
+*Worked out after seeing the result, to test the word "humbler".*
+
+Call the true change $t$ and the guessed change $g$. The score is
+
+$$S = 1 - \frac{\lVert g - t\rVert^2}{\lVert t\rVert^2}$$
+
+Let $b = \lVert g\rVert / \lVert t\rVert$ be the size of the guesses, and $c = \dfrac{g \cdot t}{\lVert g\rVert\,\lVert t\rVert}$ how well the directions match: 1 the same way, 0 unrelated, −1 opposite. Multiplying out the square, $\lVert g - t\rVert^2 = \lVert g\rVert^2 - 2\,g \cdot t + \lVert t\rVert^2$, gives
+
+$$S = 2\,c\,b - b^2$$
+
+If the direction is no better than chance ($c = 0$), all that is left is $-b^2$. The bigger the guess, the worse the score, and the best thing a model can do is guess nothing. For five kinds, $-0.23^2 = -0.05$, which is almost exactly the score it got.
+
+From one kind to five, $b$ halves and $c$ stays at zero. So the whole gain comes from guessing less. The chapter 1 models have a better direction (0.15) but guess too big for it: with $c = 0.15$ the best size is $b = 0.15$, and theirs is 0.56.
+
+### Who understands whom
+
+Reaction scores in new scenes. Rows are what the model learned from, columns are who it met. The last row averages five models.
+
+| | Turner | Slower | Hurrier | Same-sider | Curious |
+| --- | --- | --- | --- | --- | --- |
+| Turner | **0.42** | 0.19 | −0.93 | −0.06 | −0.41 |
+| Slower | 0.10 | **0.48** | −1.37 | −0.12 | 0.10 |
+| Hurrier | −0.46 | −1.13 | **0.42** | −0.26 | −0.67 |
+| Same-sider | −0.06 | 0.06 | −0.46 | **0.42** | 0.27 |
+| Curious | −0.15 | 0.17 | −0.91 | 0.19 | **0.61** |
+| All five | 0.12 | 0.26 | −0.40 | 0.12 | 0.17 |
+
+Each model is good with its own kind and often bad with the others. The models that met all five are never as good with a kind as the model raised on it, and still get hurriers wrong. One reason that fits, not tested: the kinds react in opposite ways, and nothing the model sees tells them apart before the robot moves.
+
+All of this is in simulation, so it says nothing yet about real people.

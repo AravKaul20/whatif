@@ -30,7 +30,8 @@ table{border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-alig
 <p class="small" id="about"></p>
 <div class="wrap"><canvas id="c" tabindex="0" role="application" aria-label="Street seen from above. Use the arrow keys to walk, and hold space to look at the robot."></canvas></div>
 <p id="say" role="status">Loading the model</p>
-<div class="row"><button id="look" aria-pressed="false">Look at the robot</button><button id="again">New street</button><label><input type="checkbox" id="if">Show what it thinks you'd do if it swerved</label></div>
+<div class="row"><button id="look" aria-pressed="false">Look at the robot</button><button id="again">New street</button><label><input type="checkbox" id="if">Show in orange what it thinks you'd do if it swerved left or right</label></div>
+<p><b>Try this:</b> cross once without looking at the robot, then once looking at it. If you never look, it expects you to walk straight on. If you look, a robot that grew up with one kind of person expects you to react like them. The one that met all five barely commits to a guess.</p>
 <p class="small">Move the pointer, or press and drag on a phone, and you'll walk towards it. Arrow keys work too. Hold space or use the button to look at the robot: the model can see which way your head points.</p>
 <h2 style="margin-top:32px">Can it read you?</h2>
 <p id="none">Finish a crossing to see how far off its guesses were.</p>
@@ -41,7 +42,7 @@ table{border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-alig
 <script type="module">
 import { DT, HISTORY, FUTURE, TOUCH, roll, plan, normal } from './mind.js';
 const $ = i => document.getElementById(i), c = $('c');
-const MINDS = { turner: ['Turners', 'Everyone it met stepped away from its path and slowed down.'], slower: ['Slowers', 'Everyone it met kept their line and let the robot go first.'], hurrier: ['Hurriers', 'Everyone it met sped up to pass in front.'], 'same-sider': ['Same-siders', 'Everyone it met dodged to their own favourite side, even if that was the wrong one.'], curious: ['The curious', 'Everyone it met drifted closer for a look.'], five: ['All five kinds', 'It met every kind, so it has to work out which one you are.'] };
+const MINDS = { turner: ['Turners', 'Everyone it met stepped away from its path and slowed down.'], slower: ['Slowers', 'Everyone it met kept their line and let the robot go first.'], hurrier: ['Hurriers', 'Everyone it met sped up to pass in front.'], 'same-sider': ['Same-siders', 'Everyone it met dodged to their own favourite side, even if that was the wrong one.'], curious: ['The curious', 'Everyone it met drifted closer for a look.'], five: ['All five kinds', 'It met every kind but cannot tell which one you are, so its guesses are small.'] };
 const GOAL = [6.2, 0], WALK = 1.35, AHEAD = 15, tally = {};
 let mind = 'five', now, held = null, keys = new Set(), gaze = false, best = null, busy = false, last = 0, bank = 0, ready = false, game = 0, tries = 16;
 
@@ -99,7 +100,7 @@ function end(how) {
   g.saw.push({ me: [...g.me], head: [0, 0, 1.58, g.head], bot: [g.bot.x, g.bot.y] });
   let big = null; const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   for (const q of g.guesses) { const r = g.saw[q.at]?.me; if (r) { s.k++; const e = far(q.model, q.straight); if (!big || e > big.e) big = { e, r: far(r, q.straight) }; for (const w of ['model', 'straight']) s[w] += Math.hypot(q[w][0] - r[0], q[w][1] - r[1]) } }
-  const moral = !big ? '' : big.e < .15 ? ' It expected you to walk straight on.' : ` It once expected you to end up ${big.e.toFixed(1)} m off your line. You were ${big.r.toFixed(1)} m off it.`;
+  const moral = !big ? '' : big.e < .15 ? ' It expected you to walk straight on.' : ` It once expected you to end up ${big.e.toFixed(1)} m from where walking straight on would take you. You were ${big.r.toFixed(1)} m from there.`;
   say((how === 'hit' ? 'It hit you.' : how === 'late' ? 'The robot gave up waiting.' : `You made it. The closest it came was ${(g.near - TOUCH).toFixed(1)} m from touching you.`) + moral, how === 'hit');
   $('none').hidden = true; $('scores').hidden = false; const f = (v, k) => k ? (v / k).toFixed(2) + ' m' : 'Too short to tell';
   $('rows').innerHTML = Object.entries(tally).map(([n, s]) => `<tr><td>${MINDS[n][0]}</td><td>${s.n}</td><td>${f(s.model, s.k)}</td><td>${f(s.straight, s.k)}</td></tr>`).join('');

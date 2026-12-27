@@ -18,6 +18,7 @@ I trained a model to predict how people will react to a robot's plan before the 
 | Predict reactions of simulated people who follow different rules | −0.17 |
 | Find real people responding when a real robot turns | 51.4%, where luck gives 50.6% |
 | Drive a robot down 600 new simulated streets | Did not pass |
+| Learn from five kinds of simulated people, then predict people who follow new rules | −0.06, did not pass |
 
 The driving test, with its pass rule fixed before the run:
 
@@ -31,13 +32,30 @@ To pass, the model that knows the plan had to hit clearly fewer people than the 
 
 So predicting where people are going helped. Predicting how they would react did not. All the driving is simulated, so none of this says a robot is safe around real people.
 
-## Five checks worth running
+## Humbler, not wiser
+
+Would meeting more kinds of people fix it? I trained 25 more models on one to five kinds of simulated people, then tested them all on people who follow new rules.
+
+| Kinds of people it learned from | Score (0 is "nobody reacts") | Size of its guesses against the truth | Match in direction (1 is perfect, 0 is chance) |
+| --- | --- | --- | --- |
+| 1 | −0.24 | 47% | −0.03 |
+| 2 | −0.17 | 41% | 0.01 |
+| 3 | −0.12 | 34% | 0.00 |
+| 4 | −0.11 | 30% | 0.01 |
+| 5 | −0.06 | 23% | 0.00 |
+
+The score rose at every step, which looks like progress. But the guesses only got smaller. They never pointed the right way more often. The models learned to say less, not to read people.
+
+**[Walk past one of these robots yourself](https://aravkaul20.github.io/whatif/demo/you.html)** and see where it thinks you'll go. The model runs in your browser.
+
+## Six checks worth running
 
 1. **Test it somewhere it didn't learn.** A second simulation has people who follow different rules.
 2. **Take away the clever part.** Train the same model without the robot's plan and compare.
 3. **Compare it with plain caution.** A simple robot told to leave more space got slower but no safer.
 4. **Plant a reaction you know is there.** A made-up 10 cm sidestep was hidden in the real recordings. The test found it in 94% of tries, so it could have found a real one.
 5. **Fix the pass rule before looking.** The driving test's rule was committed before the run, so the fewer crashes couldn't be called a win afterwards.
+6. **Ask if it got wiser or just quieter.** A better score can come from smaller guesses, so check their size and direction separately.
 
 [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) has every rule and result, including the ones that failed.
 
@@ -89,7 +107,7 @@ The install picks up a CPU build of PyTorch on some systems. For an NVIDIA GPU, 
 
 ## Status
 
-Finished: the toy world (passed), the test on real recordings (not passed) and the driving test (not passed). Work on whole bodies and longer predictions is on hold. The [roadmap](docs/ROADMAP.md) has the details.
+Finished: the toy world (passed), the test on real recordings (not passed) the driving test (not passed) and learning from many kinds of people (not passed). Work on whole bodies and longer predictions is on hold. The [roadmap](docs/ROADMAP.md) has the details.
 
 ## Credit
 
