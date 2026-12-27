@@ -125,3 +125,20 @@ A loader's job is to write one `.npz` file with these arrays. Everything after t
 | `scenario` | (N,) | Optional. Which part of the dataset it came from, so each can be graded on its own |
 
 Forty frames at 10 a second: one second of history, three of future.
+
+## Other recordings for H1
+
+Looked up on 27 December 2026, from each project's own page, repository or paper. Nothing has been downloaded. THÖR-MAGNI shows that people make room for the robot but not that they respond when it changes course. To settle H1 we want a faster robot, close encounters, and above all a robot whose moves were **not** chosen by someone, or something, watching the people.
+
+| Dataset | Robot and who steers it | People | Size | Licence | Main problem |
+|---|---|---|---|---|---|
+| [PeRoI](https://zenodo.org/records/18876411) ([paper](https://arxiv.org/abs/2503.16481)) | Unitree Go1, driven along a **path fixed in advance**. Also three standing robots, and no robot at all | 18,669 walks on two outdoor sites, about 16% of them with an interaction | 109 MB | CC BY 4.0 | No head direction. How often the moving robot turns, its speed and the number of walks near it are not stated |
+| [Zucker](https://github.com/AlexanderDavid/ZuckerDataset) ([paper](https://arxiv.org/abs/2307.08668)) | TurtleBot 2, up to 0.5 m/s, under three programs. One **drives straight and ignores people**. The same scenes also without a robot | 6 people, 309 walks, 97 robot drives, 25 minutes | 18 MB | None given | Very small. The two programs that turn do so because of the people. Positions were smoothed, possibly with future samples |
+| [PAMELA](https://github.com/akaimody123/PAMELA_dataset) | A wheelchair at low and at high speed, a slow Pepper robot, and people only. Steering not stated | 20 short runs | 2 MB | None given | Hardly documented |
+| [CrowdBot v2](https://zenodo.org/records/17730584) | Qolo, a vehicle that shares control with its rider | Street markets, about 200 minutes | Many parts, mostly 25 to 40 GB each | CC BY 4.0 | The rider sees everyone. People are tracked from the robot itself |
+| [SiT](https://spalaboratory.github.io/SiT) | Husky, remotely driven | Crowds, indoors and out | Not checked | CC BY-NC-ND 4.0 | The driver sees everyone |
+| [Walkers and a crossing robot](https://arxiv.org/abs/1609.07955) (Vassallo and others) | Set on a full, partial or no collision course | Lab study with motion capture | | | We found no public data |
+
+**None fits perfectly.** We found no open recordings where the robot turns at random moments, which would be the cleanest test.
+
+**Recommended order:** PeRoI first. Its robot follows a fixed path, so a turn should not be a response to the person, and it is large with a clear licence. First check that the robot turns near enough people. Then Zucker as a small second check on the robot that ignores people. Without a licence its files must not be shared or added to this repo. On both, run the two simple counts, with planted reactions first, before training anything. Neither can answer H2 as it stands: PeRoI has no head direction, and we have not checked whether Zucker's files include it.
