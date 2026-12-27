@@ -51,6 +51,17 @@ def check_scenes(root, body, robot):
         raise ValueError(f"root: someone moves {step:.2f} m in 0.1 s. Check units and frame rate")
 
 
+def person_turn(root, robot):
+    """Where each person is at the last history frame, and the turn that points their path along +x."""
+    now = root[:, HISTORY - 1]
+    direction = now - root[:, HISTORY - 6]
+    still = np.linalg.norm(direction, axis=-1) < 0.05  # standing: face the robot instead
+    direction = np.where(still[:, None], robot[:, HISTORY - 1] - now, direction)
+    yaw = np.arctan2(direction[:, 1], direction[:, 0])
+    c, s = np.cos(-yaw), np.sin(-yaw)
+    return now, np.stack([np.stack([c, -s], -1), np.stack([s, c], -1)], -2)  # (N, 2, 2)
+
+
 def to_person_frame(root, body, robot) -> Batch:
     """Put the person at the origin, walking along +x, at the last history frame.
 
@@ -58,14 +69,7 @@ def to_person_frame(root, body, robot) -> Batch:
     would learn about the body through the back door.
     """
     check_scenes(root, body, robot)
-    now = root[:, HISTORY - 1]
-    direction = now - root[:, HISTORY - 6]
-    still = np.linalg.norm(direction, axis=-1) < 0.05  # standing: face the robot instead
-    direction = np.where(still[:, None], robot[:, HISTORY - 1] - now, direction)
-    yaw = np.arctan2(direction[:, 1], direction[:, 0])
-    c, s = np.cos(-yaw), np.sin(-yaw)
-    turn = np.stack([np.stack([c, -s], -1), np.stack([s, c], -1)], -2)  # (N, 2, 2)
-
+    now, turn = person_turn(root, robot)
     root = np.einsum("nij,ntj->nti", turn, root - now[:, None])
     robot = np.einsum("nij,ntj->nti", turn, robot - now[:, None])
     body = body.copy()
