@@ -29,9 +29,11 @@
 
 ### Task 4: The gate
 
-- [ ] Write the rule and commit it before running.
-- [ ] Run "keeps walking", our model without the plan, and our model with it, on streets nobody has used.
-- [ ] Report collisions and time for each seed, with 95% ranges over streets.
+- [x] Write the rule and commit it before running.
+- [x] Run "keeps walking", our model without the plan, and our model with it, on streets nobody has used.
+- [x] Report collisions and time for each seed, with 95% ranges over streets.
+
+**Result, 27 December 2026:** not passed. See [EXPERIMENTS.md](../EXPERIMENTS.md).
 
 **Gate (from the roadmap):** fewer collisions than "keeps walking", without taking longer.
 

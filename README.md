@@ -1,23 +1,63 @@
 # WhatIf
 
-**A robot that asks "if I go this way, what will you do?" before it moves.**
+**How can you tell if a robot really understands people, or only looks like it does?**
 
-WhatIf predicts how the people around a robot will react to a plan the robot has not carried out yet. It imagines several possible futures for each plan and says how sure it is. A planner can then pick the plan with the best futures.
+I trained a model to predict how people will react to a robot's plan before the robot moves. It looked good on the first test. Then I tried to break it, and it broke. This repo holds the model, the tests that caught the problem, and a demo you can play with.
 
-$$p(\text{what people do next} \mid \text{what just happened},\ \text{the robot's plan})$$
+![Three simulated robots crossing the same street, seen from above](docs/demo.png)
 
-## The idea being tested
+*The first robot has just hit someone. This is a street where the model did well. In others, it's the one that crashes.*
 
-Your legs tell a robot where you are going. Your head may tell it whether you have noticed it. Someone who has not noticed the robot will not make way for it, whatever the robot does.
+## What happened
 
-So the project asks two things:
+| Test | Result |
+| --- | --- |
+| Predict reactions in the simulation it learned in (1 is perfect, 0 is no better than "nobody reacts") | 0.39 |
+| Predict reactions of simulated people who follow different rules | −0.11 |
+| Find real people responding when a real robot turns | 51.4%, where luck gives 50.6% |
+| Drive a robot down 600 new simulated streets | Did not pass |
 
-1. When the robot changes its plan, can a model predict how each person's path **changes**?
-2. Does seeing the head and body help with that?
+The driving test, with its pass rule fixed before the run:
 
-[docs/RESEARCH.md](docs/RESEARCH.md) covers what is already known and what is still open.
+| The robot's guess about people | Streets where it hit someone | Time to cross |
+| --- | --- | --- |
+| Everyone keeps walking | 6.7% | 9.07 s |
+| The model, knowing the robot's plan | 4.8% | 9.33 s |
+| The model, not knowing the plan | **2.8%** | 9.34 s |
 
-## Run it
+To pass, the model that knows the plan had to hit clearly fewer people than the first robot without being slower. Its lead could be luck, and it was slower. The surprise is the last row: knowing the robot's plan was the whole idea, and the model did better without it.
+
+So predicting where people are going helped. Predicting how they would react did not. All the driving is simulated, so none of this says a robot is safe around real people.
+
+## Five checks worth running
+
+1. **Test it somewhere it didn't learn.** A second simulation has people who follow different rules.
+2. **Take away the clever part.** Train the same model without the robot's plan and compare.
+3. **Compare it with plain caution.** A simple robot told to leave more space got slower but no safer.
+4. **Plant a reaction you know is there.** A made-up 10 cm sidestep was hidden in the real recordings. The test found it in 94% of tries, so it could have found a real one.
+5. **Fix the pass rule before looking.** The driving test's rule was committed before the run, so the fewer crashes couldn't be called a win afterwards.
+
+[docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) has every rule and result, including the ones that failed.
+
+## Try the demo
+
+Three robots cross the same street side by side: one assumes everyone keeps walking, one uses the model, and one can see the future. It needs Python and nothing else:
+
+```bash
+python -m http.server 8377 --directory demo
+```
+
+Then open http://localhost:8377.
+
+## How it works
+
+The model is a small transformer that learns, for each person:
+
+$$p(\text{what they do next} \mid \text{what just happened},\ \text{the robot's plan})$$
+
+It sees the person's path and which way their head points, because someone who hasn't noticed the robot won't make way for it. To drive, the robot tries many paths, imagines how people would move for each one, and takes the best.
+
+## Run the code
 
 ```bash
 python -m venv .venv
@@ -42,7 +82,13 @@ The install picks up a CPU build of PyTorch on some systems. For an NVIDIA GPU, 
 | `docs/plans/` | Step-by-step build plan for the current stage |
 | `src/whatif/` | The code |
 | `scripts/` | Things you run |
+| `results/` | The numbers behind every table |
+| `demo/` | The demo page |
 
 ## Status
 
-Stage 0 is done: a toy world, a model, and grading. The model that sees the head beat the one that sees only the path with all three seeds. Stage 1, real people around a real robot, has not passed its gate: seeing the head improves predictions by about 6%, but the robot's plan does not reliably help. A simple count does show that people make room for the robot, but not that they respond when it changes course. Stage 1 is closed with that result. Stage 2, a planner tested in simulation, has started: see [its plan](docs/plans/stage-2-the-robot-plans.md).
+Finished: the toy world (passed), the test on real recordings (not passed) and the driving test (not passed). Work on whole bodies and longer predictions is on hold. The [roadmap](docs/ROADMAP.md) has the details.
+
+## Credit
+
+The real recordings are [THÖR-MAGNI](https://zenodo.org/records/10407223), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They are not copied here.

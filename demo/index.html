@@ -30,6 +30,7 @@ label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}lab
 .steps section{border-top:4px solid var(--ink);padding-top:14px}
 .b{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 12px;align-items:center;margin:0 0 10px;font-size:15px;line-height:1.25}
 .t{position:relative;height:26px}.t i{position:absolute;top:0;bottom:0;background:var(--bar);border-radius:0 3px 3px 0}.t i.us{background:var(--us)}.t b{position:absolute;top:4px;font-size:15px;line-height:20px;white-space:nowrap;font-variant-numeric:tabular-nums}.t u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+ol{margin:0;padding-left:1.4em;max-width:66ch}li{margin:0 0 12px;padding-left:.3em}
 figure{margin:18px 0 14px}figcaption{font-size:14px;color:var(--soft);margin-bottom:12px}
 @media(min-width:641px){.bot p:not(.now){min-height:2.7em}}
 @media(max-width:640px){#bots,.steps{grid-template-columns:minmax(0,1fr)}.b{grid-template-columns:minmax(0,1fr)}}
@@ -56,12 +57,28 @@ figure{margin:18px 0 14px}figcaption{font-size:14px;color:var(--soft);margin-bot
 <figure><figcaption>Reaction score of the model that sees heads</figcaption><div id="f2"></div></figure>
 <p>Below zero is worse than assuming nobody reacts. The model had learned the rules of its first world, not something true of people in general.</p></section>
 <section><h2>Real people make room, but show no response to a turn</h2>
-<p>The next test used motion capture of people sharing a room with a real robot. No model was involved, just a count of who ended up further from the robot's side than similar walkers did. The black line marks what luck gives.</p>
+<p>The next test used motion capture of people sharing a room with a real robot. No model was involved, just a count of who ended up further from the robot's side than similar walkers did. The thin upright line marks what luck gives.</p>
 <figure><figcaption>Share of moments when people ended up further to the side away from the robot</figcaption><div id="f3"></div></figure>
 <p>To make sure a reaction could be seen at all, made-up ones were planted in the recordings first. The turning test found a planted step of 10 cm in 94% of tries. So these recordings don't show the kind of reaction the model was built to predict.</p></section>
-<section id="gate"><!--GATE--></section>
+<section id="gate"><h2>Driving, the simpler model did better</h2>
+<p>Last, the models drove a robot down 600 new simulated streets. The pass rule was fixed before the run: hit fewer people than a robot that assumes everyone keeps walking, and take no longer.</p>
+<figure><figcaption>Share of streets where the robot hit someone. Each model is the average of three training runs</figcaption><div id="f4"></div></figure>
+<p>The model that knows the robot's plan, which is the one in the streets above, didn't pass. Its lead over the simple robot could be luck, and it took about 0.3 seconds longer. The same model without the plan hit fewer people, though it was just as slow. Wrong guesses about reactions may have misled the robot, but that wasn't tested.</p></section>
 </div></div></div>
-<!--END-->
+<div class="band"><div class="in">
+<h2>Five checks worth running</h2>
+<p>The first test alone would have made this look like a success. These are worth asking of any robot that claims to understand people.</p>
+<ol>
+<li><b>Test it somewhere it didn't learn.</b> The reaction score fell from 0.39 to −0.11 when the people followed different rules.</li>
+<li><b>Take away the clever part.</b> Without the robot's plan, the model drove more safely.</li>
+<li><b>Compare it with plain caution.</b> Giving people more room made the simple robot slower but no safer, so caution doesn't explain the model's fewer crashes.</li>
+<li><b>Plant a reaction you know is there.</b> If the test can't find it, finding nothing in real people means nothing.</li>
+<li><b>Fix the pass rule before looking.</b> Otherwise the result with fewer crashes is easy to call a win.</li>
+</ol>
+<h2 style="margin-top:36px">What this doesn't show</h2>
+<p>All the driving was in simulation, so none of it says a robot would be safe around real people. The recordings cover one room, and people there may respond in ways a sideways count misses, such as slowing down.</p>
+<p class="small">Real recordings: <a href="https://zenodo.org/records/10407223">THÖR-MAGNI</a>, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code, rules and every result: <a href="https://github.com/AravKaul20/whatif">github.com/AravKaul20/whatif</a>.</p>
+</div></div>
 </main>
 <script>
 {
@@ -114,9 +131,10 @@ fetch('streets.json').then(r=>r.json()).then(d=>{data=d;
 }).catch(()=>{who.forEach(w=>$('now-'+w[0]).textContent='The streets did not load. Open this page through a web server.')});
 // rows: [label, value, text, ours?, luck line?]. The scale runs from lo to hi, and leaves room for the text.
 const bars=(id,lo,hi,rows)=>{const x=v=>(v-lo)/(hi-lo)*82;$(id).innerHTML=rows.map(([n,v,s,us,l])=>{const a=x(Math.min(v,0)),b=x(Math.max(v,0));return`<div class="b"><span>${n}</span><div class="t"><i class="${us?'us':''}" style="left:${a}%;width:${b-a}%"></i>${l!==undefined?`<u style="left:${x(l)}%"></u>`:lo<0?`<u style="left:${x(0)}%"></u>`:''}<b style="left:calc(${Math.max(b,x(l??0))}% + 8px)">${s}</b></div></div>`}).join('')};
-bars('f1',0,.72,[['Sees path and head',.39,'0.39',1],['Sees the path only',.25,'0.25'],['Best possible',.72,'0.72']]);
+bars('f1',0,.72,[['Sees path and head',.39,'0.39',1],['Sees the path only',.25,'0.25'],['Best possible with the head',.72,'0.72']]);
 bars('f2',-.15,.45,[['Where it learned',.39,'0.39',1],['New simulated people',-.11,'−0.11',1]]);
 bars('f3',0,70,[['The robot is in their way',61.6,'61.6%',1,48],['The robot turns',51.4,'51.4%',1,50.6]]);
-/*GATE*/
+fetch('results.json').then(r=>r.json()).then(({planners:p,caution})=>{const f=v=>v.toFixed(1)+'%',c=caution.find(m=>m.margin===p.plan.as_careful);
+bars('f4',0,8,[['Everyone keeps walking',p.walks.collisions,f(p.walks.collisions)],['The same, giving people more room',c.collisions,f(c.collisions)],['Model that knows the plan',p.plan.collisions,f(p.plan.collisions),1],['Model without the plan',p.no_plan.collisions,f(p.no_plan.collisions),1]])}).catch(()=>{$('f4').textContent='The results did not load. Open this page through a web server.'});
 }
 </script></body></html>

@@ -44,9 +44,11 @@ Put a planner on top. It tries many paths, imagines each one, and picks the best
 
 - [x] A second simulator whose people follow different rules from the toy world
 - [x] CEM planner that scores paths by progress, closeness to people, and how much the imagined futures disagree
-- [ ] Compare against three planners: everyone keeps walking, our model without the plan, and our model with it
+- [x] Compare against three planners: everyone keeps walking, our model without the plan, and our model with it
 
 **Gate:** fewer collisions than "everyone keeps walking", without taking longer to arrive.
+
+**Result, 27 December 2026:** not passed. On 600 streets the model with the robot's plan hit someone on 4.8%, against 6.7% for "everyone keeps walking". That gap could be luck, and it took 0.26 s longer. The model without the plan did better, at 2.8%, but was just as slow. Details are in [EXPERIMENTS.md](EXPERIMENTS.md).
 
 **What you would have:** a complete system, from prediction to action.
 **Known limit:** simulated people move by simple rules. A win here shows the planner works, not that it is safe around real people.

@@ -656,3 +656,23 @@ The 95% ranges come from redrawing whole streets. They do not cover the luck of 
 **What I expect:** not passed. On the trial streets the models took about 0.3 s longer. The rule stays as it is.
 
 Graded by `scripts/planner_gate.py`, which was checked on the trial streets first.
+
+### The gate: the result
+
+*27 December 2026. Run once, 600 streets. **Not passed.***
+
+| Planner | Streets with a collision | Each model | Time | Collisions against "keeps walking" (95% range) | Time against it |
+| --- | --- | --- | --- | --- | --- |
+| Keeps walking | 6.7% | | 9.07 s | | |
+| Model with the plan (the gate) | 4.8% | 5.5, 4.8, 4.0% | 9.33 s | −1.9 points (−4.0 to +0.1) | +0.26 s (+0.20 to +0.33) |
+| Model without the plan | 2.8% | 3.3, 2.5, 2.5% | 9.34 s | −3.9 points (−5.9 to −2.1) | +0.27 s (+0.21 to +0.33) |
+
+- **The gate fails twice.** The range for collisions just reaches past zero (line 1), and the robot takes longer (line 3). Line 2 holds: each of the three models had fewer collisions.
+- **The model without the plan also fails,** on time only. Its drop in collisions is clear.
+- **Giving the model the robot's plan made it worse:** 2.0 points more collisions than without it (95% range +0.7 to +3.3), with no difference in time (−0.01 s, −0.06 to +0.05). All three pairs of models go the same way. The trial on 120 streets was too small to show this. The range covers the choice of streets, not the luck of training only three models of each kind.
+- **Why is not known.** On this simulator the model's reaction score is about −0.11, so it gets reactions wrong. A robot that counts on people moving in ways they don't would crash more. That fits, but it was not tested.
+- **More than caution:** yes for the model without the plan. Leaving more space did not help "keeps walking": 6.7, 7.2, 6.0, 6.8, 6.8 and 6.8% at 0.1, 0.15, 0.2, 0.3, 0.4 and 0.5 m, while the time rose from 9.07 to 10.01 s. The rule picks 0.3 m (6.8%, 9.55 s), and the model has 4.1 points fewer collisions than that (−5.9 to −2.2).
+- **For the model with the plan, that answer is fragile.** By the rule it is also yes, −2.1 points, but the range (−4.2 to −0.1) only just stays below zero. The 0.2 m version was 0.01 s too quick to be picked. Against that one the gap is −1.2 points (−3.2 to +0.7), which could be luck. The model without the plan still has clearly fewer: −3.2 (−5.2 to −1.4).
+- **Rechecked:** separate code with plain counts and hand-written standard errors gives the same means and nearly the same ranges.
+
+**In short:** knowing where people are heading helped the robot avoid them. The part this project was about, knowing how they react to its plan, did not help and probably hurt. All of this is in simulation.
