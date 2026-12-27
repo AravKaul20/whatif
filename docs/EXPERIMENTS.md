@@ -433,3 +433,26 @@ What each outcome would mean:
 - **All three hold:** we can ask the real recordings, with their own rule and placebo fixed first.
 - **Only 1 and 3 hold:** the test can show a full step aside but not a small one. A miss on real people would then only rule out large reactions.
 - **1 or 3 fails:** this test is no use here either.
+
+**The result: all three parts hold.** Each cell shows the average share of people who end up further away, and how often that counts as found.
+
+| Planted reaction | Scenario 3 (the rule) | Needed | Scenario 4 (extra check) |
+|---|---|---|---|
+| 0.6 m, everyone | 63.8%, found in 100% | 80% | 64.5%, found in 100% |
+| 0.3 m, everyone | 55.4%, found in 96% | 80% | 56.0%, found in 68% |
+| Nothing | 47.9%, "found" in 3% | at most 10% | 49.6%, "found" in 2% |
+| 0.6 m, half the people (does not count) | 55.9%, found in 98% | | 56.7%, found in 74% |
+
+- **How many people:** about 690 in Scenario 3 and 370 in Scenario 4. The same person is counted again every half second, so these are not separate encounters. The shuffles take that into account, because they keep each robot's path in one piece.
+- **Luck in Scenario 3 is centred on 48% and not 50%.** So a real count has to be compared with the shuffles, never with half.
+- **Rechecked:** a separate calculation, one person at a time, gives the same share in all six shuffles we compared.
+
+**What this means.** The simple test sees reactions that the large model missed. It could show a small step of 0.3 m if everyone took it, or a full step if half the people did. In Scenario 4 it is weaker and would miss the smaller reactions in about a third of cases.
+
+**Limits.**
+
+- The design was tuned on Scenario 3 with other shuffles of the same people. Scenario 4 was not used for tuning, and the test works there too, but less well.
+- The planted step always goes away from the robot, and starts within 2 seconds of the closest point. People who slow down, stop, or react much earlier would be missed.
+- The shuffles assume that a robot from another recording is a fair stand-in. The real driver could see everyone and may have steered around them, which could move the count without any reaction. So the real test needs a placebo as well.
+
+**Before using it on real people:** fix the rule and the placebo first. There are 610 such moments with people's own robot in Scenario 3 and 205 in Scenario 4. We counted them without looking at how those people moved.
