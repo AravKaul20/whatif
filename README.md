@@ -4,7 +4,9 @@
 
 I trained a model to predict how people will react to a robot's plan before the robot moves. It looked good on the first test. Then I tried to break it, and it broke. This repo holds the model, the tests that caught the problem, and a demo you can play with.
 
-![Three simulated robots crossing the same street, seen from above](docs/demo.png)
+**[Play the demo in your browser](https://aravkaul20.github.io/whatif/demo/)**
+
+[![Three simulated robots crossing the same street, seen from above](docs/demo.png)](https://aravkaul20.github.io/whatif/demo/)
 
 *The first robot has just hit someone. This is a street where the model did well. In others, it's the one that crashes.*
 
@@ -41,7 +43,7 @@ So predicting where people are going helped. Predicting how they would react did
 
 ## Try the demo
 
-Three robots cross the same street side by side: one assumes everyone keeps walking, one uses the model, and one can see the future. It needs Python and nothing else:
+Three robots cross the same street side by side: one assumes everyone keeps walking, one uses the model, and one can see the future. [Open it in your browser](https://aravkaul20.github.io/whatif/demo/), or run it from a copy of this repo with Python and nothing else:
 
 ```bash
 python -m http.server 8377 --directory demo
