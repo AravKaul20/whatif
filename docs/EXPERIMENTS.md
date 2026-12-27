@@ -485,3 +485,32 @@ The 3 seconds and 0.1 m were chosen by the number of moments alone. A first vers
 - **Lower than in 95% of the shuffles of both kinds:** people end up nearer the robot. Reported as such, and not as a reaction we were looking for.
 
 Scenario 4 is reported beside it and does not count. Most people there were told to follow the robot, and the test is too weak there for a small step.
+
+**The result: found, in both checks.** The first line of the rule applies. Shares of people who end up further to the side away from the robot:
+
+| | Real robot | Luck, robot from another recording | Luck, same robot at another time | Luck does as well in |
+|---|---|---|---|---|
+| Scenario 3, everyone (the rule) | **61.6%** of 610 | 47.5%, bar 51.0% | 48.0%, bar 54.0% | 0 of 400 and 0 of 400 |
+| Scenario 3, robot not being steered (the rule) | **59.8%** of 386 | 47.5%, bar 52.2% | 47.5%, bar 55.7% | 0 of 400 and 0 of 400 |
+| Scenario 4, everyone (does not count) | 63.4% of 205 | 50.1%, bar 55.6% | 52.1%, bar 60.4% | 0% and 1.8% |
+| Scenario 4, robot not being steered (does not count) | 61.5% of 161 | 49.8%, bar 56.0% | 52.1%, bar 61.8% | 0% and 5.2% |
+
+- **How big:** a planted step gives 55.2% at 0.3 m and 64.1% at 0.6 m in Scenario 3, so the real count lies between those two. That compares shares only. It does not say that each person moves that far: some may move a lot and many not at all.
+- **Rechecked:** separate code, one person at a time, gives exactly the same 61.6% and 63.4%.
+- **The test was a little weaker than the table above says.** With the final 400 shuffles the bars came out higher, and 0.3 m would have been found in 71% of tries for everyone (82% before) and in 50% when the robot was not being steered (68% before). That matters for a miss, not for a find.
+
+**Looked at afterwards, so not part of the rule.**
+
+- No single recording carries it. Leaving one out of Scenario 3 gives 60.4% to 63.0%, and drawing the recordings again gives a 95% range of 56% to 67%. It is above half in 13 of the 16 recordings.
+- The day 18 May is weaker, 52% of 109 moments, against 62% to 68% on the other three.
+- Neighbouring moments overlap. With one vote per unbroken stretch it is 67.6% of 324.
+- It is much the same for a robot that is moving (60.9%) and one that is slow or standing (63.2%).
+
+**What this means.** In these recordings people make room for the robot, and chance or the driver's steering in the last 3 seconds do not explain it. This is the first sign in this project of a reaction by real people. It does not pass the Stage 1 gate, which asks whether the robot's *plan* improves predictions.
+
+**Limits.**
+
+- **It may be the robot being there, and not its plan.** The count is as high for a slow or standing robot. H1 needs people to react to what the robot does next.
+- **Some may have chosen their way earlier.** Someone who had already decided to walk past the robot can look, for 0.4 seconds, as if they were heading closer to it. That is still making room, but it started before the moment we watch.
+- **The driver could still matter.** They may have picked a clear course more than 3 seconds before. This check cannot see that.
+- **It is one robot, one room and a few people per day**, and the test was tuned on shuffled versions of the same Scenario 3 people.

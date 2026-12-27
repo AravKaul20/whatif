@@ -29,6 +29,8 @@ Use THÖR-MAGNI: motion capture of people sharing a room with a moving robot, wi
 
 **Result, 24 December 2026:** not passed. The head helps forecasting by about 6%. The robot's plan does not reliably help, with or without pretraining. Grading close encounters on their own did not change that. A later check showed that this test is too weak to settle H1: it also missed a made-up reaction where everyone in the robot's way stepped 0.6 m aside. So the plan result says nothing about whether people react. Training on more varied robot plans did not fix that, and neither did much more practice at close encounters. When people walk perfectly straight, the same model does find the reaction, so real movement hides it. A simpler test without a trained model does find the planted reactions, down to 0.3 m, but has not been used on real reactions yet. Details are in [EXPERIMENTS.md](EXPERIMENTS.md). Decide what to do before starting Stage 2.
 
+**Added 27 December 2026:** a simple count, without a trained model, does show that people make room for the robot in Scenario 3: 61.6% end up further to the side away from it, against about 48% by luck. It holds when the robot was not being steered. The gate is still not passed, because this may be a reaction to the robot being there and not to its plan.
+
 **What you would have:** the first real answer to H1 and H2.
 **Build plan:** [plans/stage-1-real-people.md](plans/stage-1-real-people.md)
 
