@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walk past the robot</title>
+<meta name="description" content="Cross the street in front of a robot that is trying to guess your next move. The trained model runs in your browser.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15181c);--ink:light-dark(#16191d,#f2f4f5);--soft:light-dark(#555c64,#a9b1b9);--sign:light-dark(#0b57a4,#0a4583);--road:light-dark(#d7dadd,#2a2e34);--line:light-dark(#fff,#4b525a);--bot:light-dark(#d94a0b,#ff7a35);--hit:light-dark(#c4001d,#ff4d5e);--rule:light-dark(#8d959d,#5b646d);--us:light-dark(#0b57a4,#6db1f5)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+.sign{background:var(--sign);color:#fff}.sign a{color:inherit}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);line-height:1.2;font-weight:800;margin:0 0 10px}
+p{margin:0 0 14px;max-width:66ch}a{color:inherit}.small{font-size:15px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+button{font:600 16px/1 Overpass,"Segoe UI",sans-serif;min-height:44px;padding:4px 14px 0;border:2px solid var(--rule);border-radius:6px;background:transparent;color:inherit;cursor:pointer;touch-action:manipulation}
+button[aria-pressed=true]{background:var(--sign);border-color:var(--sign);color:#fff}
+:focus-visible{outline:3px solid var(--us);outline-offset:2px}
+.wrap{max-width:780px}canvas{display:block;width:100%;border-radius:6px;touch-action:none;cursor:crosshair}
+#say{min-height:3.1em;margin:14px 0;font-weight:600;font-size:19px;line-height:1.4}
+#say.hit{color:var(--hit)}
+label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}label input{width:20px;height:20px;accent-color:var(--sign)}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 24px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+</style></head><body>
+<header class="band sign"><div class="in"><h1>Walk past the robot</h1>
+<p>You're the person. Cross to the ring while the robot drives to its own goal. A trained model is guessing your next three seconds, and the robot plans around that guess.</p></div></header>
+<main class="band"><div class="in">
+<h2 id="q">Who did this robot grow up with?</h2>
+<div class="row" id="minds" role="group" aria-labelledby="q"></div>
+<p class="small" id="about"></p>
+<div class="wrap"><canvas id="c" tabindex="0" role="application" aria-label="Street seen from above. Use the arrow keys to walk, and hold space to look at the robot."></canvas></div>
+<p id="say" role="status">Loading the model</p>
+<div class="row"><button id="look" aria-pressed="false">Look at the robot</button><button id="again">New street</button><label><input type="checkbox" id="if">Show what it thinks you'd do if it swerved</label></div>
+<p class="small">Move the pointer, or press and drag on a phone, and you'll walk towards it. Arrow keys work too. Hold space or use the button to look at the robot: the model can see which way your head points.</p>
+<h2 style="margin-top:32px">Can it read you?</h2>
+<p id="none">Finish a crossing to see how far off its guesses were.</p>
+<div id="scores" hidden><table><thead><tr><th>Robot grew up with</th><th>Crossings</th><th>Its guess, 1.5 s ahead</th><th>Guessing you walk straight on</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="small" style="margin-top:12px">Average distance between the guess and where you really were. The straight-on guess is hard to beat, because people mostly do walk straight on.</p></div>
+<p class="small">Steering a dot isn't the same as walking past a real robot, so this is a way to feel the idea and not evidence about people. Nothing you do here leaves your browser. <a href="./">See what the experiments found</a>.</p>
+</div></main>
+<script type="module">
+import { DT, HISTORY, FUTURE, TOUCH, roll, plan, normal } from './mind.js';
+const $ = i => document.getElementById(i), c = $('c');
+const MINDS = { turner: ['Turners', 'Everyone it met stepped away from its path and slowed down.'], slower: ['Slowers', 'Everyone it met kept their line and let the robot go first.'], hurrier: ['Hurriers', 'Everyone it met sped up to pass in front.'], 'same-sider': ['Same-siders', 'Everyone it met dodged to their own favourite side, even if that was the wrong one.'], curious: ['The curious', 'Everyone it met drifted closer for a look.'], five: ['All five kinds', 'It met every kind, so it has to work out which one you are.'] };
+const GOAL = [6.2, 0], WALK = 1.35, AHEAD = 15, tally = {};
+let mind = 'five', now, held = null, keys = new Set(), gaze = false, best = null, busy = false, last = 0, bank = 0, ready = false, game = 0, tries = 16;
+
+// three workers, one per imagined future
+const jobs = new Map(); let count = 0;
+const crew = [0, 1, 2].map(() => { const w = new Worker('mind-worker.js', { type: 'module' }); w.onmessage = ({ data }) => { const j = jobs.get(data.id); jobs.delete(data.id); data.error ? j[1](Error(data.error)) : j[0](data.futures) }; w.onerror = e => { for (const j of jobs.values()) j[1](e); jobs.clear() }; return w });
+const ask = (w, m) => new Promise((yes, no) => { const id = ++count; jobs.set(id, [yes, no]); w.postMessage({ id, ...m }) });
+
+function fresh() {
+  const x = 2.3 + Math.random() * 1.1, side = Math.random() < .5 ? 1 : -1; game++;
+  now = { t: 0, moving: false, me: [x, 2.6 * side], v: [0, 0], yaw: -side * Math.PI / 2, head: -side * Math.PI / 2, ring: [x + (Math.random() - .5) * 1.4, -2.6 * side], bot: { x: 0, y: 0, yaw: 0, speed: 0 }, path: null, k: 0, saw: [], trail: [], guesses: [], over: null, dice: [0, 1, 2].map(() => Float32Array.from({ length: 16 }, normal)) };
+  now.was = snap(); best = null; bank = 0; held = null; say(ready ? 'Start walking when you like. You and the robot will reach the middle at about the same time.' : 'Loading the model'); draw(1);
+}
+const snap = () => ({ me: [...now.me], head: now.head, yaw: now.yaw, bot: { ...now.bot } });
+const say = (s, bad) => { $('say').textContent = s; $('say').className = bad ? 'hit' : '' };
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+
+function want() { // where the player wants to walk
+  const k = [(keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft') ? 1 : 0), (keys.has('ArrowDown') ? 1 : 0) - (keys.has('ArrowUp') ? 1 : 0)];
+  let d = null; if (k[0] || k[1]) d = tall() ? [-k[1], -k[0]] : [k[0], -k[1]]; else if (held) { d = [held[0] - now.me[0], held[1] - now.me[1]]; if (Math.hypot(...d) < .15) return [0, 0] }
+  if (!d) return [0, 0]; const n = Math.hypot(...d); return [d[0] / n * WALK, d[1] / n * WALK];
+}
+function step() { // a tenth of a second
+  const g = now, w = want();
+  if (!g.moving) { if (!w[0] && !w[1]) return; g.moving = true; say('It watches you for a second before it starts planning.') }
+  if (busy && (g.t >= HISTORY - 1) && (g.t - HISTORY + 1) % 5 === 0) return false; // time waits, so that the robot never drives on an old plan
+  g.saw.push({ me: [...g.me], head: [0, 0, 1.58, g.head], bot: [g.bot.x, g.bot.y] }); g.trail.push([g.bot.x, g.bot.y]);
+  g.was = snap(); if (g.t >= HISTORY - 1 && (g.t - HISTORY + 1) % 5 === 0) think();
+  for (const i of [0, 1]) g.v[i] += (w[i] - g.v[i]) * DT / .25;
+  g.me = [Math.max(-.4, Math.min(6.6, g.me[0] + g.v[0] * DT)), Math.max(-2.9, Math.min(2.9, g.me[1] + g.v[1] * DT))];
+  if (Math.hypot(...g.v) > .15) g.yaw += wrap(Math.atan2(g.v[1], g.v[0]) - g.yaw) * .4;
+  const eye = gaze ? Math.atan2(g.bot.y - g.me[1], g.bot.x - g.me[0]) : g.yaw; g.head += wrap(eye - g.head) * .5;
+  if (g.t < HISTORY - 1) { const b = g.bot; b.speed = Math.min(1.2, b.speed + .2); b.x += b.speed * DT } // straight on while it watches
+  else if (g.path && g.k < FUTURE) { const [x, y, yaw, speed] = g.path[g.k++]; g.bot = { x, y, yaw, speed } }
+  g.t++;
+  const gap = Math.hypot(g.me[0] - g.bot.x, g.me[1] - g.bot.y); g.near = Math.min(g.near ?? 9, gap);
+  if (gap < TOUCH) return end('hit');
+  if (Math.hypot(g.me[0] - g.ring[0], g.me[1] - g.ring[1]) < .4) return end('across');
+  if (g.t > 250) end('late');
+}
+async function think() {
+  busy = true; const began = performance.now(), g = now, id = game, from = g.saw.slice(-HISTORY), at = g.saw.length - 1;
+  const seen = { name: mind, person: from.map(s => s.me), head: from.map(s => s.head), robot: from.map(s => s.bot) };
+  const guess = async paths => { const out = await Promise.all(crew.map((w, i) => ask(w, { ...seen, dice: g.dice[i], paths }))); return paths.map((_, k) => out.map(o => o[k])) };
+  try {
+    const old = best?.actions, b = await plan({ ...g.bot }, GOAL, guess, old, tries), swerve = $('if').checked ? await guess([1, -1].map(s => roll({ ...g.bot }, [...Array(6)].map((_, k) => [.9, k < 3 ? s * 1.1 : 0])))) : null;
+    tries = Math.max(8, Math.min(28, Math.round(tries * Math.min(1.3, Math.max(.6, 300 / (performance.now() - began)))))); // as many as this device manages in 0.3 s
+    if (id !== game || g.over) return; best = { ...b, swerve, at }; g.path = roll(g.bot, b.actions); g.k = 0;
+    const a = g.saw[at].me, z = g.saw[at - 3].me, mean = [0, 1].map(i => b.futures.reduce((s, f) => s + f[AHEAD - 1][i], 0) / 3);
+    g.guesses.push({ at: at + AHEAD, model: mean, straight: [0, 1].map(i => a[i] + (a[i] - z[i]) / (3 * DT) * AHEAD * DT) }); if (g.t < 14) say('Now it is guessing. Blue lines: three futures it can imagine for you.');
+  } catch (e) { say('The model stopped working in this browser. Try reloading the page.', true); console.error(e) } finally { busy = false }
+}
+function end(how) {
+  const g = now; g.over = how; const s = tally[mind] ??= { n: 0, k: 0, model: 0, straight: 0 }; s.n++;
+  g.saw.push({ me: [...g.me], head: [0, 0, 1.58, g.head], bot: [g.bot.x, g.bot.y] });
+  let big = null; const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  for (const q of g.guesses) { const r = g.saw[q.at]?.me; if (r) { s.k++; const e = far(q.model, q.straight); if (!big || e > big.e) big = { e, r: far(r, q.straight) }; for (const w of ['model', 'straight']) s[w] += Math.hypot(q[w][0] - r[0], q[w][1] - r[1]) } }
+  const moral = !big ? '' : big.e < .15 ? ' It expected you to walk straight on.' : ` It once expected you to end up ${big.e.toFixed(1)} m off your line. You were ${big.r.toFixed(1)} m off it.`;
+  say((how === 'hit' ? 'It hit you.' : how === 'late' ? 'The robot gave up waiting.' : `You made it. The closest it came was ${(g.near - TOUCH).toFixed(1)} m from touching you.`) + moral, how === 'hit');
+  $('none').hidden = true; $('scores').hidden = false; const f = (v, k) => k ? (v / k).toFixed(2) + ' m' : 'Too short to tell';
+  $('rows').innerHTML = Object.entries(tally).map(([n, s]) => `<tr><td>${MINDS[n][0]}</td><td>${s.n}</td><td>${f(s.model, s.k)}</td><td>${f(s.straight, s.k)}</td></tr>`).join('');
+}
+
+const tall = () => innerWidth <= 640; let C = {}, M = 1, H = 1;
+const paint = () => { for (const n of ['road', 'line', 'ink', 'bot', 'hit', 'soft', 'us']) { const s = document.createElement('i'); s.style.color = `var(--${n})`; document.body.append(s); C[n] = getComputedStyle(s).color; s.remove() } };
+const P = (x, y) => tall() ? [(3.1 - y) * M, H - (x + .6) * M] : [(x + .6) * M, (3.1 - y) * M];
+const back = (a, b) => tall() ? [(H - b) / M - .6, 3.1 - a / M] : [a / M - .6, 3.1 - b / M];
+const A = a => tall() ? -a - Math.PI / 2 : -a;
+function draw(q) {
+  const w = c.clientWidth, d = devicePixelRatio || 1; M = tall() ? w / 6.2 : w / 7.4; H = tall() ? M * 7.4 : M * 6.2;
+  if (c.width !== Math.round(w * d) || c.height !== Math.round(H * d)) { c.width = Math.round(w * d); c.height = Math.round(H * d); c.style.height = H + 'px' }
+  const g = c.getContext('2d'), s = now, z = s.was, mix = (a, b) => a + (b - a) * q; g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = C.road; g.fillRect(0, 0, w, H);
+  g.fillStyle = C.line; for (let y = -3.1; y < 3.1; y += .8) { const [a, b] = P(6.08, y), [e, r] = P(6.32, y + .4); g.fillRect(Math.min(a, e), Math.min(b, r), Math.abs(a - e), Math.abs(b - r)) }
+  const me = [mix(z.me[0], s.me[0]), mix(z.me[1], s.me[1])], bot = [mix(z.bot.x, s.bot.x), mix(z.bot.y, s.bot.y)], line = (pts, dash) => { g.setLineDash(dash || []); g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...P(...p))); g.stroke(); g.setLineDash([]) };
+  g.strokeStyle = C.ink; g.lineWidth = 3; g.beginPath(); g.arc(...P(...s.ring), .4 * M, 0, 7); g.stroke();
+  if (best && !s.over) {
+    const gone = Math.max(0, s.saw.length - 1 - best.at); g.lineWidth = 2.5; g.strokeStyle = C.us; g.globalAlpha = .8; for (const f of best.futures) line([me, ...f.slice(gone + 1)]); g.globalAlpha = 1;
+    if (best.swerve && $('if').checked) { g.lineWidth = 2.5; g.strokeStyle = C.bot; best.swerve.forEach((fs, i) => { const m = [...Array(FUTURE)].map((_, t) => [0, 1].map(j => fs.reduce((a, f) => a + f[t][j], 0) / 3)); line([me, ...m.slice(gone + 1)], i ? [3, 6] : [12, 6]) }) }
+  }
+  g.strokeStyle = C.bot; g.lineWidth = 3; line([...s.trail, bot]);
+  const [a, b] = P(...me), r = .25 * M; g.save(); g.translate(a, b); g.rotate(A(z.head + wrap(s.head - z.head) * q)); g.fillStyle = C.ink; g.beginPath(); g.moveTo(r * .7, -r * .65); g.lineTo(r * 1.65, 0); g.lineTo(r * .7, r * .65); g.fill(); g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore();
+  const [u, v] = P(...bot); g.save(); g.translate(u, v); g.rotate(A(s.bot.yaw)); g.fillStyle = C.bot; g.beginPath(); g.roundRect(-r, -r, 2 * r, 2 * r, r * .35); g.fill(); g.restore();
+  if (s.over === 'hit') { g.strokeStyle = C.hit; g.lineWidth = 4; g.beginPath(); g.arc((a + u) / 2, (b + v) / 2, .62 * M, 0, 7); g.stroke() }
+}
+function frame(t) { const d = Math.min(.25, (t - last) / 1000); last = t; if (ready && !now.over) { bank += d; while (bank >= DT && !now.over) { if (step() === false) { bank = DT; break } bank -= DT } } draw(now.over ? 1 : Math.min(1, bank / DT)); requestAnimationFrame(frame) }
+
+const point = e => { const r = c.getBoundingClientRect(); held = back(e.clientX - r.left, e.clientY - r.top) };
+c.onpointerdown = e => { c.setPointerCapture(e.pointerId); if (now.over) fresh(); point(e) }; c.onpointermove = e => { if (e.pointerType === 'mouse' || e.buttons) point(e) }; c.onpointerup = e => { if (e.pointerType !== 'mouse') held = null }; c.onpointerleave = () => held = null;
+const look = v => { gaze = v; $('look').setAttribute('aria-pressed', v) };
+c.onkeydown = e => { if (e.key.startsWith('Arrow')) { e.preventDefault(); if (now.over && !e.repeat) fresh(); keys.add(e.key) } if (e.key === ' ') { e.preventDefault(); look(true) } }; addEventListener('keyup', e => { keys.delete(e.key); if (e.key === ' ' && document.activeElement === c) look(false) }); c.onblur = () => keys.clear();
+$('look').onclick = () => look(!gaze); $('again').onclick = fresh;
+async function choose(n) {
+  mind = n; ready = false; document.querySelectorAll('#minds button').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === n)); $('about').textContent = MINDS[n][1]; fresh();
+  try { await Promise.all(crew.map(w => ask(w, { name: n })));
+    const still = [...Array(HISTORY)].map((_, t) => [4, -2.6 + t * .13]), warm = { name: n, person: still, head: still.map(() => [0, 0, 1.58, 1.6]), robot: still.map(() => [0, 0]), dice: new Float32Array(16), paths: [...Array(8)].map(() => roll({ x: 0, y: 0, yaw: 0, speed: 0 }, Array(6).fill([1, 0]))) };
+    await Promise.all(crew.map(w => ask(w, warm))); // browsers run code faster the second time
+    if (mind === n) { ready = true; fresh() } } catch (e) { say('The model did not load. Open this page through a web server, in an up-to-date browser.', true); console.error(e) }
+}
+$('minds').innerHTML = Object.entries(MINDS).map(([n, [t]]) => `<button data-n="${n}">${t}</button>`).join(''); $('minds').onclick = e => { const n = e.target.dataset?.n; if (n) choose(n) };
+paint(); new MutationObserver(paint).observe(document.documentElement, { attributes: true }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', paint);
+choose('five'); requestAnimationFrame(t => { last = t; frame(t) });
+</script></body></html>
