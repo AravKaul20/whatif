@@ -81,11 +81,11 @@ def run_to_scenes(run, stand_ins=False):
             others += [(r, False) for o, (r, _) in tracks.items()
                        if o != who and not walk_together(run.roles.get(o, ""), run.roles.get(who, ""))]
         for other, is_robot in others:
-            r, b, o, _ = cut_scenes(root, yaw, other)
-            parts.append((r, b, o, np.full(len(r), is_robot)))
+            r, b, o, start = cut_scenes(root, yaw, other)
+            parts.append((r, b, o, np.full(len(r), is_robot), start))
     if not parts:
         raise ValueError(f"{run.name}: nobody walked enough to use")
-    root, body, other, is_robot = (np.concatenate(x) for x in zip(*parts))
-    return dict(root=root, body=body, robot=other, is_robot=is_robot,
+    root, body, other, is_robot, start = (np.concatenate(x) for x in zip(*parts))
+    return dict(root=root, body=body, robot=other, is_robot=is_robot, start=start,
                 day=np.full(len(root), run.day), run=np.full(len(root), run.name),
                 scenario=np.full(len(root), run.scenario))

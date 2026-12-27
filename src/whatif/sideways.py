@@ -9,7 +9,7 @@ Nobody can have reacted to that one, so whatever the count shows then is luck or
 """
 import numpy as np
 
-from .toy import DT
+from .toy import DT, STEPS
 
 NOW = 4            # we watch frames 0 to 4. Later, many people would already have begun to step aside
 CLOSE = 1.5        # metres. The same distance as a close encounter
@@ -42,12 +42,15 @@ def encounters(root, robot):
     return walking & not_yet & (distance < CLOSE), walking & (distance > CLEAR), np.where(robot_left, -1, 1)
 
 
-def away_share(root, robot, run):
+def away_share(root, robot, run, count=None):
     """Which share of people ended up further to the side away from the robot than people who walk alike?
 
-    Returns the share and how many people it is based on.
+    Returns the share and how many people it is based on. `count` limits who is counted, but not
+    who they are compared with.
     """
     who, compare, away = encounters(root, robot)
+    if count is not None:
+        who = who & count
     who, compare = np.flatnonzero(who), np.flatnonzero(compare)
     walk = (root[:, NOW] - root[:, 0]) / (NOW * DT)
     speed = np.linalg.norm(walk, axis=-1, keepdims=True)
@@ -76,3 +79,30 @@ def shuffle_robots(robot, run, seed):
         start = rng.integers(len(where[k]))
         shuffled[rows] = robot[where[k][(start + np.arange(len(rows))) % len(where[k])]]
     return shuffled
+
+
+def robot_from_another_time(track, start, seed, least=150):
+    """The same recording's robot, but at least 15 seconds earlier or later. Nobody can react to that one.
+
+    track (T, 2) is the robot over the whole recording, start (N,) the first frame of each scene.
+    Every scene shifts by the same amount, so the robot keeps driving as it did.
+    Returns the robot paths and the frame each one starts at. Untracked stretches stay NaN.
+    """
+    length = len(track) - STEPS + 1
+    lag = np.random.default_rng(seed).integers(least, length - least + 1)
+    moved = (start + lag) % length
+    return track[moved[:, None] + np.arange(STEPS)], moved
+
+
+def not_steered(track, start, seconds=3.0, within=0.1):
+    """Had the robot stood still or kept straight on at a steady speed, up to the last frame we watch? Shape (N,).
+
+    Then the driver was not steering it around anyone during those seconds.
+    """
+    back = round(seconds / DT)
+    frames = np.asarray(start)[:, None] + np.arange(-back, NOW + 1)
+    path = track[np.maximum(frames, 0)]
+    path = np.where((frames < 0)[..., None], np.nan, path)  # before the recording began: unknown, so not counted
+    part = np.linspace(0, 1, path.shape[1])[None, :, None]
+    straight_on = path[:, :1] + part * (path[:, -1:] - path[:, :1])
+    return np.linalg.norm(path - straight_on, axis=-1).max(1) < within

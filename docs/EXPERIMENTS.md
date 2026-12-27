@@ -456,3 +456,32 @@ What each outcome would mean:
 - The shuffles assume that a robot from another recording is a fair stand-in. The real driver could see everyone and may have steered around them, which could move the count without any reaction. So the real test needs a placebo as well.
 
 **Before using it on real people:** fix the rule and the placebo first. There are 610 such moments with people's own robot in Scenario 3 and 205 in Scenario 4. We counted them without looking at how those people moved.
+
+### Do people move aside for the real robot?
+
+**This is the first time the simple test looks at people and their own robot.** Everything in this part was written before that count was made. `scripts/sideways_real.py` only makes it when given `--look`.
+
+**The planned placebo turned out to be empty.** We wanted to repeat the count for people who could not see the robot. There are none in Scenario 3 and one in Scenario 4: the test only counts people the robot will meet within 5 seconds, and all of them have it in view. Two other checks replace it.
+
+1. **The same robot at another time.** Each recording keeps its own robot, but from at least 15 seconds earlier or later, and only people whose real robot was out of the way are counted. Nobody can have reacted to that robot. It has the same room, day, driver and habits, so it is a stricter picture of luck than a robot from another recording. The real count has to beat both.
+2. **Only robots that were not being steered.** The driver could see everyone, and may have steered to the side a person was not going to. So we count again using only moments when the robot had stood still or kept straight on at a steady speed for the last 3 seconds (never more than 0.1 m off).
+
+**How many, and what we could notice.** Worked out with robots from other recordings, before looking.
+
+| | Moments with the real robot | 0.3 m step found | 0.6 m step found |
+|---|---|---|---|
+| Scenario 3, everyone | 610, from 16 recordings | 82% | 100% |
+| Scenario 3, robot not being steered | 386, from 16 recordings | 68% | 100% |
+| Scenario 4, everyone | 205, from 8 recordings | 8% | 92% |
+| Scenario 4, robot not being steered | 161, from 8 recordings | 8% | 84% |
+
+The 3 seconds and 0.1 m were chosen by the number of moments alone. A first version with parked robots only had 63 moments, which was too few.
+
+**The rule.** Scenario 3, 400 new shuffles of each kind. "Found" means the real count is higher than in 95% of the shuffles of both kinds.
+
+- **Found for everyone, and also when the robot was not being steered:** people move aside for this robot. The next question is how much of that a model can predict, judged against what is reachable.
+- **Found for everyone only:** people end up further away, but we cannot tell their reaction from the driver's steering.
+- **Not found for everyone:** no sign that people move aside, whatever the second check says. A step of 0.6 m by everyone would then be ruled out, and one of 0.3 m would be unlikely. Smaller or rarer reactions, slowing down and stopping stay possible.
+- **Lower than in 95% of the shuffles of both kinds:** people end up nearer the robot. Reported as such, and not as a reaction we were looking for.
+
+Scenario 4 is reported beside it and does not count. Most people there were told to follow the robot, and the test is too weak there for a small step.

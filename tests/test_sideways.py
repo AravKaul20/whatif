@@ -1,6 +1,6 @@
 import numpy as np
 
-from whatif.sideways import away_share, encounters, shuffle_robots
+from whatif.sideways import away_share, encounters, not_steered, robot_from_another_time, shuffle_robots
 from whatif.toy import STEPS
 
 TIME = np.arange(STEPS) * 0.1
@@ -49,3 +49,32 @@ def test_shuffled_robots_come_from_another_recording_and_keep_driving_smoothly()
         assert (run[row] != run).all()
         assert (np.diff(row) == 1).mean() > 0.9  # neighbours stay neighbours
     assert np.array_equal(shuffle_robots(robot, run, 3), shuffle_robots(robot, run, 3))
+
+
+def test_only_the_people_asked_for_are_counted():
+    root, robot, run = room(0.5)
+    first = np.arange(len(root)) < 10
+    share, people = away_share(root, robot, run, count=first)
+    assert people == 10 and share > 0.95
+
+
+def test_robot_from_another_time_is_far_off_in_time_and_drives_on_smoothly():
+    track = np.arange(1000)[:, None] * np.ones(2)  # the robot's position is the frame number
+    start = np.arange(0, 900, 5)
+    for seed in range(50):
+        robot, moved = robot_from_another_time(track, start, seed)
+        assert np.array_equal(robot[:, 0, 0], moved)
+        assert (np.abs(robot[:, 0, 0] - start) >= 150).all()
+        assert (np.diff(robot[..., 0], axis=1) == 1).all()
+
+
+def test_not_steered_uses_the_past_only_and_needs_a_known_past():
+    track = np.zeros((300, 2))
+    track[:, 0] = np.minimum(np.arange(300), 100) * 0.03   # drives straight on, and stops at frame 100
+    track[200:, 1] = np.arange(100) * 0.03                 # drives off to the side after frame 200
+    #                                     driving, stopping, parked, about to leave, leaving
+    assert not_steered(track, np.array([50, 110, 150, 196, 215])).tolist() == [True, False, True, True, False]
+    assert not_steered(track, np.array([5, 40])).tolist() == [False, True]
+    lost = np.zeros((200, 2))
+    lost[70] = np.nan
+    assert not not_steered(lost, np.array([90]))[0]
