@@ -20,7 +20,8 @@ def test_the_two_plans_share_the_past():
 
 def test_someone_who_says_nobody_reacts_scores_zero():
     model = ReactionModel("head", use_plan=False)  # imagines the same people whatever the plan
-    wrong, true, n = errors({"m": model}, "random", 1, 30, 3)
+    wrong, size, true, n = errors({"m": model}, "random", 1, 30, 3)
+    assert size["m"].sum() < 1e-6 < size["knows the rules"].sum()
     assert n > 0 and abs(score(wrong["m"], true)[0]) < 1e-6
     assert score(wrong["knows the rules"], true)[0] > 0
 

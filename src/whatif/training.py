@@ -10,18 +10,21 @@ TEST_SEED = 10_000_000  # training seeds must stay below this
 BODY_WEIGHT = 0.2  # the body has 69 numbers per frame, the path has 2. Keep the path in charge
 
 
-def scenes(seed, n, policy="random", plans=1):
+def scenes(seed, n, policy="random", plans=1, kinds=None):
     """List of Batches, one per plan, plus who was attentive."""
-    raw = make_scenes(seed, n, policy, plans)
+    raw = make_scenes(seed, n, policy, plans, kinds)
     batches = [to_person_frame(raw["root"][k], raw["body"][k], raw["robot"][k])
                for k in range(plans)]
     return batches, torch.as_tensor(raw["attentive"])
 
 
-def train(inputs="body", use_plan=True, policy="random", n_train=20_000, seed=0, **kw):
-    """Train on the toy world, with new scenes every 150 steps so nothing is memorised."""
+def train(inputs="body", use_plan=True, policy="random", n_train=20_000, seed=0, kinds=None, **kw):
+    """Train on the toy world, with new scenes every 150 steps so nothing is memorised.
+
+    kinds: which kinds of people it meets, from toy.KINDS. None is the world of chapter 1.
+    """
     def fresh(k):
-        return scenes(1000 * seed + k, n_train, policy)[0][0]
+        return scenes(1000 * seed + k, n_train, policy, kinds=kinds)[0][0]
     return fit(fresh(0), inputs, use_plan, seed=seed, fresh=fresh, **kw)
 
 
@@ -68,14 +71,14 @@ def fit(data, inputs="body", use_plan=True, steps=1500, batch_size=128, samples=
 
 
 @torch.no_grad()
-def grade(model, n_test=1000, samples=16, seed=TEST_SEED, device="cpu"):
+def grade(model, n_test=1000, samples=16, seed=TEST_SEED, device="cpu", kinds=None):
     """Grade on the same people replayed with two different random robot plans.
 
     Test plans are always random, whatever the model was trained on: we want to
     know what happens if the robot does something the operator would not do.
     model=None grades the constant-velocity baseline.
     """
-    (a, b), attentive = scenes(seed, n_test, "random", plans=2)
+    (a, b), attentive = scenes(seed, n_test, "random", 2, kinds)
     if model is None:
         pred_a, pred_b = constant_velocity(a), constant_velocity(b)
     else:

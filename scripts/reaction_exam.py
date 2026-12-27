@@ -62,7 +62,7 @@ def knows_the_rules(now, plans, rng, draws=32):
 
 
 def errors(models, kind, seed, streets, people):
-    """Per street: squared error of each predicted change, and the squared size of the true change."""
+    """Per street: squared error and squared size of each predicted change, and the squared size of the true one."""
     rng = np.random.default_rng(seed)
     street = make_street(seed, streets, people)
     plans = two_plans(kind, streets, rng)
@@ -81,7 +81,8 @@ def errors(models, kind, seed, streets, people):
     for name, model in models.items():
         made = imagines_with(model, samples=16)(now, np.stack(seen, 1)[:, past], plans[0][:, past], bodies[past])(paths).mean(0)
         guesses[name] = (made[:, 1] - made[:, 0]).transpose(0, 2, 1, 3)
-    return {name: add(guess - true) for name, guess in guesses.items()}, add(true), int(near.sum())
+    return ({name: add(guess - true) for name, guess in guesses.items()},
+            {name: add(guess) for name, guess in guesses.items()}, add(true), int(near.sum()))
 
 
 def score(wrong, true, draws=5000):
@@ -103,13 +104,15 @@ def main():
     models = {f.stem: load(f, args.device) for f in args.models}
     rows = []
     for kind in ("random", "go or stop"):
-        wrong, true, n = errors(models, kind, args.seed, args.streets, args.people)
-        wrong["average of the models"] = np.mean([wrong[m] for m in models], 0)
+        wrong, size, true, n = errors(models, kind, args.seed, args.streets, args.people)
+        for x in (wrong, size):
+            x["average of the models"] = np.mean([x[m] for m in models], 0)
         for name, w in wrong.items():
             s, lo, hi = score(w, true)
             rows.append({"plans": kind, "who": name, "score": s, "low": lo, "high": hi, "people": n,
+                         "boldness": float((size[name].sum() / true.sum()) ** 0.5),
                          "wrong": w.tolist(), "true": true.tolist()})
-            print(f"{kind:10s}  {name:24s}  {s:+.2f}  ({lo:+.2f} to {hi:+.2f})   {n} people", flush=True)
+            print(f"{kind:10s}  {name:24s}  {s:+.2f}  ({lo:+.2f} to {hi:+.2f})   boldness {rows[-1]['boldness']:.2f}   {n} people", flush=True)
     if args.out:
         args.out.write_text(json.dumps(rows))
 

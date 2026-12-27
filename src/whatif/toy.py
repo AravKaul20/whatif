@@ -21,6 +21,14 @@ STEPS = HISTORY + FUTURE
 COMFORT = 1.5   # metres of space an attentive person tries to keep
 LOOK_AHEAD = 2.0  # seconds before a near miss that they start to move
 
+# Chapter 2: other things people could do about a robot. "turner" is the only kind in chapter 1.
+#                 turn (degrees, + is away)   which way         change of speed
+KINDS = {"turner": (75, "away from the robot", -0.6),
+         "slower": (0, None, -0.85),
+         "hurrier": (0, None, 0.7),
+         "same-sider": (75, "always their own side", 0.0),
+         "curious": (-35, "away from the robot", -0.4)}
+
 
 @dataclass
 class People:
@@ -32,18 +40,24 @@ class People:
     wander: np.ndarray      # (N, STEPS) natural wobble in heading
     glance: np.ndarray      # (N, STEPS) is an attentive person looking right now?
     head_noise: np.ndarray  # (N, STEPS)
+    kind: np.ndarray        # which of KINDS, by number
+    comfort: np.ndarray     # metres of space they want
+    look_ahead: np.ndarray  # seconds
+    strength: np.ndarray    # how strongly they react. 1 in chapter 1
 
     @property
     def n(self):
         return len(self.speed)
 
 
-def sample_people(rng, n) -> People:
+def sample_people(rng, n, kinds=None) -> People:
+    """kinds: names from KINDS, equally common, with settings that differ from person to person.
+    None gives the people of chapter 1, who all follow one rule with one setting."""
     wander = np.zeros((n, STEPS))
     for t in range(1, STEPS):
         wander[:, t] = 0.95 * wander[:, t - 1] + rng.normal(0, 0.015, n)
     blocks = rng.random((n, STEPS // 5 + 1)) < 0.7
-    return People(
+    people = People(
         speed=rng.uniform(0.9, 1.5, n),
         attentive=rng.random(n) < 0.5,
         side=rng.choice([-1.0, 1.0], n),
@@ -51,7 +65,15 @@ def sample_people(rng, n) -> People:
         wander=wander,
         glance=np.repeat(blocks, 5, axis=1)[:, :STEPS],
         head_noise=rng.normal(0, 0.2, (n, STEPS)),
+        kind=np.zeros(n, int), comfort=np.full(n, COMFORT), look_ahead=np.full(n, LOOK_AHEAD), strength=np.ones(n),
     )
+    if kinds is not None:
+        names = list(KINDS)
+        people.kind = rng.choice([names.index(k) for k in kinds], n)
+        people.comfort = rng.uniform(0.8, 2.5, n)
+        people.look_ahead = rng.uniform(1.0, 3.5, n)
+        people.strength = rng.uniform(0.6, 1.3, n)
+    return people
 
 
 def robot_approach(rng, people):
@@ -115,6 +137,9 @@ def simulate(people: People, robot: np.ndarray):
     body_yaw, head_yaw, phase = np.zeros(n), np.zeros(n), people.phase.copy()
     root = np.zeros((n, STEPS, 2))
     body = np.zeros((n, STEPS, 23, 3), dtype=np.float32)
+    turn = np.deg2rad([k[0] for k in KINDS.values()])[people.kind]
+    own_side = np.array([k[1] == "always their own side" for k in KINDS.values()])[people.kind]
+    pace = np.array([k[2] for k in KINDS.values()])[people.kind]
 
     for t in range(STEPS):
         robot_vel = (robot[:, t] - robot[:, t - 1]) / DT if t else (robot[:, 1] - robot[:, 0]) / DT
@@ -124,14 +149,14 @@ def simulate(people: People, robot: np.ndarray):
         bearing = _wrap(np.arctan2(gap[:, 1], gap[:, 0]) - body_yaw)
         in_view = np.abs(bearing) < np.deg2rad(100)
 
-        urgency = (np.clip(1 - np.linalg.norm(miss, axis=-1) / COMFORT, 0, 1)
-                   * np.clip(1 - when / LOOK_AHEAD, 0, 1) ** 0.5)
-        urgency = urgency * people.attentive * in_view
+        urgency = (np.clip(1 - np.linalg.norm(miss, axis=-1) / people.comfort, 0, 1)
+                   * np.clip(1 - when / people.look_ahead, 0, 1) ** 0.5)
+        urgency = urgency * people.attentive * in_view * people.strength
         lateral = miss[:, 1]  # everyone walks along +x, so +y is their left
-        dodge = np.where(np.abs(lateral) < 0.15, people.side, -np.sign(lateral))
+        dodge = np.where(own_side | (np.abs(lateral) < 0.15), people.side, -np.sign(lateral))
 
-        want_yaw = people.wander[:, t] + dodge * urgency * np.deg2rad(75)
-        want_speed = people.speed * (1 - 0.6 * urgency)
+        want_yaw = people.wander[:, t] + dodge * urgency * turn
+        want_speed = people.speed * np.clip(1 + pace * urgency, 0.15, 1.6)
         want_vel = want_speed[:, None] * np.stack([np.cos(want_yaw), np.sin(want_yaw)], -1)
 
         # The body turns quickly, the path follows more slowly.
@@ -150,13 +175,13 @@ def simulate(people: People, robot: np.ndarray):
     return root, body
 
 
-def make_scenes(seed, n, policy="random", plans=1):
+def make_scenes(seed, n, policy="random", plans=1, kinds=None):
     """N scenes, each replayed with `plans` different robot plans.
 
     Returns a dict of arrays. Leading axes are (plans, N).
     """
     rng = np.random.default_rng(seed)
-    people = sample_people(rng, n)
+    people = sample_people(rng, n, kinds)
     approach, heading, speed = robot_approach(rng, people)
     out = {"root": [], "body": [], "robot": []}
     for _ in range(plans):
@@ -168,4 +193,5 @@ def make_scenes(seed, n, policy="random", plans=1):
         out["robot"].append(robot)
     out = {k: np.stack(v) for k, v in out.items()}
     out["attentive"] = people.attentive
+    out["kind"] = people.kind
     return out
