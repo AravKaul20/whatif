@@ -632,3 +632,27 @@ Against "keeps walking", with 95% ranges over streets:
 For about the same time as the models (9.25 s), extra space did not lower collisions. So the models seem to add something beyond caution, but 120 streets have only a handful of collisions, and this needs the larger run.
 
 **What to expect from the gate.** As written it asks for fewer collisions *without taking longer*. On these streets the models took about 0.3 s longer, so they will probably fail that half. The rule must not be loosened because of this.
+
+### The gate: the rule, written before the run
+
+*27 December 2026. Committed before any of these streets were driven.*
+
+**The run.** 600 streets nobody has used (seeds from 1,000,000, in batches of 60), 7 people each, driven once by "keeps walking", three models with the plan and three without. Nothing about the models, the planner or the scoring changes from the trial above.
+
+**The gate** is about the model with the plan, because that is the idea this project set out to test. It passes only if all of these hold:
+
+1. Averaged over the three models, it has fewer collisions than "keeps walking", and the whole 95% range is below zero.
+2. Each of the three models has fewer collisions than "keeps walking".
+3. On average it takes no longer to arrive.
+
+The 95% ranges come from redrawing whole streets. They do not cover the luck of training only three models of each kind.
+
+**Reported beside it, whatever the gate says:**
+
+- The same three lines for the model without the plan. This cannot pass the gate for the project.
+- With the plan against without it. The plan helps if the 95% range for collisions or for time is wholly on the better side, and the other is not clearly worse.
+- Is it more than caution? "Keeps walking" is told to leave 0.1, 0.15, 0.2, 0.3, 0.4 or 0.5 m of space on the same streets. Each kind of model is compared with the fastest of these that takes at least as long as it does. The model adds something beyond caution if it has fewer collisions than that, with the whole 95% range below zero.
+
+**What I expect:** not passed. On the trial streets the models took about 0.3 s longer. The rule stays as it is.
+
+Graded by `scripts/planner_gate.py`, which was checked on the trial streets first.

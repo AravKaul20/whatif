@@ -4,6 +4,8 @@ Five stages. Each ends with something finished that you could show someone, and 
 
 There are no dates here. Set them once Stage 1 shows how long training takes on your machine.
 
+**New direction, 27 December 2026.** Arav wants this as a portfolio piece, and the original idea is not supported so far. So the question is now: *how can you tell if a robot really understands people, or only looks like it does?* The plan is to run the Stage 2 gate once, build a demo of three robots on the same street, and write up what worked, what broke and why. Stages 3 and 4 are on hold.
+
 ## Stage 0: a toy world with a rewind button (done)
 
 One person and one robot in simulation. The same person can be replayed with a different robot plan, so the true reaction is known.
