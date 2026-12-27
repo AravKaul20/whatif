@@ -404,3 +404,32 @@ At 0.3 m it is much the same: 0.12 and 5.8 times. This is an estimate and not a 
 **What this means for H1.** Even if everyone took a full step aside every time, only about a tenth of the change could be predicted from the first second. So on real people, any reaction score will be small at best, and a test for H1 has to be judged against what is reachable.
 
 **A next check:** ask a simpler question that needs no large model. In close encounters, do people end up further to the side away from the robot than people who walk alike but are not in its way? Try it on the planted 0.6 m and 0.3 m reactions first. Only if it finds those, by a rule fixed in advance, use it on the real recordings. It would show whether people move aside at all. It would not yet show that a model can predict it, and since the driver could see everyone (H3), it needs a placebo as well.
+
+### A simpler test: do people move aside at all?
+
+**Why.** Real walking hides the planted reaction from the large model. A simple count over many people may still see it. This section only checks the test on planted reactions. It is never evidence about people.
+
+**The test** (`src/whatif/sideways.py`). Nothing is trained.
+
+1. Watch the first five frames, 0.4 seconds. Pick everyone the robot is heading for: if both go on as they are, it passes within 1.5 m in the next 5 seconds, but not yet within 2.
+2. Look where they are 1 to 2.5 seconds later. Compare that with 20 people from other recordings who walked at the same speed, in the same direction and place, with no robot within 2.5 m of their way.
+3. Count how many ended up further to the side away from the robot than those 20 did on average. If nobody reacts, that should be about half.
+4. To see what luck looks like, give every recording the robot of another recording and count again, many times. Nobody can have reacted to that robot.
+
+**What we plant.** Every robot in this check comes from another recording, and people are given a made-up reaction to it. So the planted reaction is the only one there. The script never looks at how people moved around their own robot, which keeps the real question untouched.
+
+**How it was designed.** We tried several versions on such shuffled recordings and kept the one that saw the 0.3 m step best. The first version pointed the wrong way: many people had already begun to step aside in the second we watched, so they seemed to turn back. That is why the test now starts from the first 0.4 seconds. The tuning used Scenario 3, so the rule below uses new shuffles. Scenario 4 was not used for tuning and is reported as an extra check.
+
+**The rule, written before the final run.** Scenario 3, 200 new shuffles per case. A reaction counts as found in a shuffle if the count is higher than in 95% of 400 other shuffles with nothing planted. The test is good enough to use on real people if all of these hold:
+
+1. The 0.6 m step is found in at least 80% of the shuffles.
+2. The 0.3 m step is found in at least 80% of the shuffles.
+3. With nothing planted, "found" comes up in at most 10% of them. By design it should be about 5%.
+
+Reported, but not part of the rule: 0.6 m when only half the people react, and all of it again in Scenario 4.
+
+What each outcome would mean:
+
+- **All three hold:** we can ask the real recordings, with their own rule and placebo fixed first.
+- **Only 1 and 3 hold:** the test can show a full step aside but not a small one. A miss on real people would then only rule out large reactions.
+- **1 or 3 fails:** this test is no use here either.
