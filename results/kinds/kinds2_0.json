@@ -1,0 +1,26 @@
+{
+ "name": "kinds2_0",
+ "seed": 120,
+ "kinds": [
+  "turner",
+  "slower"
+ ],
+ "steps": 6000,
+ "minutes": 3.1305596470832824,
+ "mix": {
+  "path_error_m": 0.10135055333375931,
+  "crps": 0.042393624782562256,
+  "spread_ratio": 0.7276079058647156,
+  "reaction_score": 0.05737102031707764,
+  "imagined_change_attentive_m": 0.08592849969863892,
+  "imagined_change_inattentive_m": 0.02930125594139099,
+  "true_change_attentive_m": 0.15435944497585297
+ },
+ "on": {
+  "turner": 0.30513906478881836,
+  "slower": 0.43652474880218506,
+  "hurrier": -1.1516432762145996,
+  "same-sider": 0.030905842781066895,
+  "curious": -0.03525269031524658
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "name": "kinds5_3",
+ "seed": 153,
+ "kinds": [
+  "same-sider",
+  "curious",
+  "turner",
+  "slower",
+  "hurrier"
+ ],
+ "steps": 6000,
+ "minutes": 3.232229248682658,
+ "mix": {
+  "path_error_m": 0.10264474153518677,
+  "crps": 0.04466252028942108,
+  "spread_ratio": 0.9078598022460938,
+  "reaction_score": 0.05532795190811157,
+  "imagined_change_attentive_m": 0.03605038672685623,
+  "imagined_change_inattentive_m": 0.015631090849637985,
+  "true_change_attentive_m": 0.15435944497585297
+ },
+ "on": {
+  "turner": 0.0663219690322876,
+  "slower": 0.26219362020492554,
+  "hurrier": -0.3949742317199707,
+  "same-sider": 0.01246267557144165,
+  "curious": 0.13493502140045166
+ }
+}
