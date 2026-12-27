@@ -97,6 +97,17 @@ class ReactionModel(nn.Module):
         return path.view(samples, b, *path.shape[1:]), body.view(samples, b, *body.shape[1:])
 
 
+def save(model: ReactionModel, path):
+    torch.save({"config": model.config, "weights": model.state_dict()}, path)
+
+
+def load(path, device="cpu") -> ReactionModel:
+    saved = torch.load(path, map_location=device, weights_only=True)
+    model = ReactionModel(**saved["config"]).to(device)
+    model.load_state_dict(saved["weights"])
+    return model.eval()
+
+
 def constant_velocity(batch: Batch):
     """The baseline to beat: everyone keeps walking exactly as they were."""
     root = batch.root[:, :HISTORY]

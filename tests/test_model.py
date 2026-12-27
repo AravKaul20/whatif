@@ -100,3 +100,16 @@ def test_robot_behind_someones_back_is_out_of_view(batch):
     body[:, :, 22, 0] = 0.12  # everyone looks along +x
     assert ever_sees_robot(change(batch, robot=ahead, body=body)).all()
     assert not ever_sees_robot(change(batch, robot=behind, body=body)).any()
+
+
+def test_a_saved_model_comes_back_the_same(tmp_path):
+    from whatif.model import load, save
+    from whatif.training import scenes, train
+    model = train("head", use_plan=False, n_train=64, steps=3, batch_size=8, log=None)
+    save(model, tmp_path / "model.pt")
+    again = load(tmp_path / "model.pt")
+    batch = scenes(5, 6)[0][0]
+    z = torch.randn(4, 6, model.noise)
+    assert again.config == model.config and not again.training
+    for a, b in zip(model.imagine(batch, 4, z), again.imagine(batch, 4, z)):
+        assert torch.equal(a, b)
