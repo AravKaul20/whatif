@@ -164,6 +164,29 @@ So a good part of what expecting reactions did for the old robot is now done by 
 
 The fixes were found and tested in the same simulated crowd, so they may be partly fitted to how it moves. There is still room to improve: the robot that knew everything hit someone in 0.6% of 160 practice crossings, though in the Python version of the crossing, with the old settings.
 
+## Crowds that move by other rules
+
+The fixes were found and tested in one crowd. The models in chapters 1 to 3 looked good until people followed other rules, so the same question goes to this robot. `demo/crowds.js` has three other crowds:
+
+| Crowd | What is different |
+| --- | --- |
+| **Timers** | People care about how *soon* they would collide, not how close they are (the force from Karamouzas, Skinner and Guy, 2014) |
+| **Seekers** | People look along 15 directions, pick the clearest one towards where they are going, and slow down when it is blocked. Nothing pushes them at a distance (after Moussaïd, Helbing and Theraulaz, 2011) |
+| **Wild** | They move like the usual crowd, but a third come in groups, people stop dead for 1 to 3 seconds, some turn left or right half way, and 15% come over to look at the robot |
+
+In all three, as before, half of the people make way for the robot, 30% stop and wait, 20% never make way, and it takes them a moment to notice it.
+
+**Checked without the robot only.** With 100 people the crowds have 33 to 41 people inside the crossing (the usual one: 38), walk at 74% to 99% of the speed they want (88%), and rarely overlap. Nothing about the robot was changed or tried in them before the rule below was written.
+
+### The test
+
+*Written before running it.* 1,000 crossings in each crowd, 100 people, from 5,000,000 (Timers), 5,100,000 (Seekers) and 5,200,000 (Wild), once, with `scripts/crossing_fixes_test.js` and `scripts/grade_crossing_fixes.py`. The robot is exactly the one on the page.
+
+1. **Do the fixes hold up?** Yes, if in *all three* crowds the new robot hits someone in fewer crossings than the old one, with the whole 95% range of the difference below zero, and is not clearly slower.
+2. **Does expecting reactions help?** The same rule against the new robot with no reactions, answered for each crowd by itself.
+
+What I expect: the fixes hold up with Timers and Wild. Seekers may be the exception, because they walk straighter, so there is less for the robot to gain from expecting people to make way for each other. Wild should have the most bumps.
+
 ## Next
 
 - [x] The crossing, the robots and the first check

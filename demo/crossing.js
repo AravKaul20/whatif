@@ -30,10 +30,27 @@ export class Crowd {
     return { id: this.count++, ax, ay, x: mx - ax * OUT, y: my - ay * OUT, vx: ax * speed, vy: ay * speed, gx: mx + ax * 60, gy: my + ay * 60, speed, kind: k < .5 ? ASIDE : k < .8 ? WAIT : CARRY_ON,
       patience: -.6 * Math.log(1 - d.next()), shown: 0, push: d.between(1.5, 4), body: a, head: a, wander: 0, glance: 0, looks: false, clock: d.next() * 8 | 0 };
   }
-  copy() { const c = Object.create(Crowd.prototype); return Object.assign(c, this, { dice: new Dice(this.dice.s), people: this.people.map(p => ({ ...p })) }) }
+  copy() { const c = Object.create(Object.getPrototypeOf(this)); return Object.assign(c, this, { dice: new Dice(this.dice.s), people: this.people.map(p => ({ ...p })) }) }
+  /** What a person makes of the robot. shown grows until it passes their patience, and then they have noticed it. */
+  see(p, bot, parked) {
+    const x = p.x - bot.x, y = p.y - bot.y, d = Math.hypot(x, y), turn = wrap(Math.atan2(-y, -x) - p.body), view = Math.abs(turn) < SEE, nearing = (p.vx - bot.vx) * x + (p.vy - bot.vy) * y < 0;
+    if (view) p.shown += DT * clip(1 - d / FAR, 0, 1) * (nearing ? 1 : .3);
+    const sees = parked || p.shown > p.patience; p.looking = sees && view && p.looks; p.avoids = sees; return { x, y, d, turn, view, nearing, sees };
+  }
+  /** Move the body and head after a step. look: where the robot is, seen from the body. */
+  turn(p, look) {
+    const pace = Math.hypot(p.vx, p.vy); if (pace > .15) p.body = wrap(p.body + wrap(Math.atan2(p.vy, p.vx) - p.body) * DT / .3);
+    p.head = wrap(p.head + wrap(p.body + (p.looking ? look : p.glance) - p.head) * DT / .2);
+  }
+  /** Chance, people who leave and people who arrive. Each person has dice of their own, so that the robot never changes what anyone else does by chance. */
+  after() {
+    for (const p of this.people) { p.dice ??= p.id * 7919 + 13; const d = new Dice(p.dice); p.wander = .95 * p.wander + .03 * d.normal(); if (++p.clock % 8 === 0) { p.glance = .35 * d.normal(); p.looks = d.next() < .6 } p.dice = d.s }
+    this.people = this.people.filter(p => p.x * p.ax + p.y * p.ay < OUT);
+    for (let k = this.poisson(this.busy * DT / WINDOW); k--;) this.people.push(this.arrive());
+  }
   /** A tenth of a second. bot: { x, y, vx, vy }, or null for no robot. A parked robot is like a lamppost: everyone walks round it, and nobody waits for it. */
   step(bot, parked = false) {
-    const { people: P, dice } = this, n = P.length, fx = new Float64Array(n), fy = new Float64Array(n);
+    const { people: P } = this, n = P.length, fx = new Float64Array(n), fy = new Float64Array(n);
     for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) { // people avoid each other
       const x = P[i].x - P[j].x, y = P[i].y - P[j].y; let d = x * x + y * y; if (d > 16) continue; d = Math.sqrt(d);
       const f = 2 * Math.exp((TOUCH - d) / .35) / Math.max(d, 1e-6); fx[i] += f * x; fy[i] += f * y; fx[j] -= f * x; fy[j] -= f * y;
@@ -43,28 +60,21 @@ export class Crowd {
       const p = P[i]; let tx = p.gx - p.x, ty = p.gy - p.y; const far = Math.max(Math.hypot(tx, ty), 1e-6); tx /= far; ty /= far;
       let wx = p.speed * tx - p.wander * ty, wy = p.speed * ty + p.wander * tx, look = 0, rx = 0, ry = 0; // r: what the robot itself makes them do
       if (bot) {
-        const x = p.x - bot.x, y = p.y - bot.y, d = Math.hypot(x, y), turn = wrap(Math.atan2(-y, -x) - p.body), view = Math.abs(turn) < SEE, nearing = (p.vx - bot.vx) * x + (p.vy - bot.vy) * y < 0;
-        if (view) p.shown += DT * clip(1 - d / FAR, 0, 1) * (nearing ? 1 : .3);
-        const sees = parked || p.shown > p.patience, e = Math.max(d, 1e-6), ux = x / e, uy = y / e; look = turn;
+        const { x, y, d, turn, view, nearing, sees } = this.see(p, bot, parked), e = Math.max(d, 1e-6), ux = x / e, uy = y / e; look = turn;
         if (sees && !parked && p.kind === WAIT && view && nearing && d < 3) { rx = -wx / .6; ry = -wy / .6; wx = wy = 0 }
         if (sees && p.kind !== CARRY_ON) { // the robot pushes along the gap, and a little to the side it is not heading for
           const cx = bot.vx / speed, cy = bot.vy / speed, k = ux * cx + uy * cy, s = p.push * Math.exp((TOUCH - d) / .8) * (view ? 1 : .3); const a = s * (2 * ux - k * cx), b = s * (2 * uy - k * cy); fx[i] += a; fy[i] += b; rx += a; ry += b;
         }
-        p.looking = sees && view && p.looks; p.avoids = sees;
       } else p.looking = p.avoids = false;
       p.vx += (fx[i] + (wx - p.vx) / .6) * DT; p.vy += (fy[i] + (wy - p.vy) / .6) * DT;
       const slow = Math.min(1, 1.4 * p.speed / Math.max(Math.hypot(p.vx, p.vy), 1e-6)); p.vx *= slow; p.vy *= slow; p.x += p.vx * DT; p.y += p.vy * DT;
-      const pace = Math.hypot(p.vx, p.vy); if (pace > .15) p.body = wrap(p.body + wrap(Math.atan2(p.vy, p.vx) - p.body) * DT / .3);
-      p.head = wrap(p.head + wrap(p.body + (p.looking ? look : p.glance) - p.head) * DT / .2);
+      this.turn(p, look);
       if (p.avoids) { // nobody who sees the robot walks into it
         const x = p.x - bot.x, y = p.y - bot.y, d = Math.max(Math.hypot(x, y), 1e-6), s = 2 * Math.exp((TOUCH - d) / .35) / d * DT; rx += s * x / DT; ry += s * y / DT; p.vx += s * x; p.vy += s * y; p.x += s * x * DT; p.y += s * y * DT;
       }
       p.gave = (p.gave || 0) + Math.hypot(rx, ry) * DT;
     }
-    // Each person has dice of their own, so that the robot never changes what anyone else does by chance.
-    for (const p of P) { p.dice ??= p.id * 7919 + 13; const d = new Dice(p.dice); p.wander = .95 * p.wander + .03 * d.normal(); if (++p.clock % 8 === 0) { p.glance = .35 * d.normal(); p.looks = d.next() < .6 } p.dice = d.s }
-    this.people = P.filter(p => p.x * p.ax + p.y * p.ay < OUT);
-    for (let k = this.poisson(this.busy * DT / WINDOW); k--;) this.people.push(this.arrive());
+    this.after();
   }
 }
 
@@ -150,7 +160,7 @@ export const REACTS = { wills: [.2, .5, .8], dodge: 3, fade: .7, every: 1, tries
 
 /** One crossing with its robot. The robot sees where people are and were, and nothing else about them. */
 export class World {
-  constructor(seed, busy) { this.crowd = new Crowd(seed, busy); this.bot = { x: 0, y: -HALF, yaw: Math.PI / 2, speed: 0, vx: 0, vy: 0 }; this.goal = null; this.t = 0; this.was = []; this.dice = new Dice(seed + 1); this.trip = null; for (let i = 0; i < 40; i++) this.step({}) }
+  constructor(seed, busy, Kind = Crowd) { this.crowd = new Kind(seed, busy); this.bot = { x: 0, y: -HALF, yaw: Math.PI / 2, speed: 0, vx: 0, vy: 0 }; this.goal = null; this.t = 0; this.was = []; this.dice = new Dice(seed + 1); this.trip = null; for (let i = 0; i < 40; i++) this.step({}) }
   copy() { const w = Object.create(World.prototype); return Object.assign(w, this, { crowd: this.crowd.copy(), bot: { ...this.bot }, was: this.was.slice(), dice: new Dice(this.dice.s), trip: null, best: null }) }
   /** Put the robot down here. Anyone about to walk over that spot is taken away, as in clear_start in crossing.py. */
   place(x, y) { this.bot = { ...this.bot, x, y, speed: 0, vx: 0, vy: 0 }; this.goal = this.trip = this.best = null; this.crowd.people = this.crowd.people.filter(p => { for (let t = 0; t < 2.5; t += DT) if (Math.hypot(p.x + p.vx * t - x, p.y + p.vy * t - y) < 1) return false; return true }) }

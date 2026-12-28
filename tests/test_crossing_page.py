@@ -16,11 +16,11 @@ pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
 def node(tmp_path, script, ask=None):
-    for name in ("mind.js", "crossing.js"):
+    for name in ("mind.js", "crossing.js", "crowds.js"):
         (tmp_path / name).write_bytes((DEMO / name).read_bytes())
     (tmp_path / "package.json").write_text('{"type":"module"}')
     (tmp_path / "ask.json").write_text(json.dumps(ask))
-    (tmp_path / "run.js").write_text("import * as C from './crossing.js'; import { readFileSync } from 'node:fs';\n"
+    (tmp_path / "run.js").write_text("import * as C from './crossing.js'; import * as K from './crowds.js'; import { readFileSync } from 'node:fs';\n"
                                      "const q = JSON.parse(readFileSync('ask.json'));\n" + script)
     done = subprocess.run(["node", "run.js"], capture_output=True, text=True, cwd=tmp_path)
     assert done.returncode == 0, done.stderr
@@ -94,6 +94,20 @@ def test_the_same_crowd_can_be_played_again(tmp_path):
         seen.append((np.abs(crowd.pos) < 6).all(-1).sum(-1).mean())
         crowd.step(np.full((20, 2), 1e3), np.zeros((20, 2)))
     assert abs(np.mean(seen[60:]) - busy) < 5  # as busy as the crossing the robot was tested on
+
+
+@pytest.mark.parametrize("kind", ["Timers", "Seekers", "Wild"])
+def test_the_other_crowds_behave(kind, tmp_path):
+    deep, inside, pace, a, b, c, walked_into = node(tmp_path, """
+        const Kind = K[q]; let deep = 0, n = 0, pace = 0, steps = 0, into = 0;
+        for (let s = 0; s < 4; s++) { const w = new Kind(s, 100); for (let t = 0; t < 200; t++) { w.step(null); steps++; const P = w.people.filter(p => Math.abs(p.x) < 6 && Math.abs(p.y) < 6); n += P.length;
+          for (const p of P) { pace += Math.hypot(p.vx, p.vy); deep += P.some(o => o !== p && Math.hypot(o.x - p.x, o.y - p.y) < .3) } } }
+        const go = (w, bot) => { w = w.copy(); for (let t = 0; t < 30; t++) w.step(bot, true); return w.people.map(p => [p.id, p.x, p.y]) }, w = new C.World(3, 100, Kind).crowd;
+        for (let t = 0; t < 150; t++) { w.step({ x: 0, y: 0, vx: 0, vy: 0 }, true); if (t > 30) into += w.people.filter(p => Math.hypot(p.x, p.y) < .35).length }
+        console.log(JSON.stringify([deep / n, n / steps, pace / n, go(w, { x: 0, y: 0, vx: 0, vy: 0 }), go(w, { x: 0, y: 0, vx: 0, vy: 0 }), go(w, { x: 2, y: 1, vx: 0, vy: 0 }), into]));""", kind)
+    assert deep < 0.02 and 25 < inside < 55 and 0.6 < pace < 1.3
+    assert a == b != c
+    assert walked_into == 0  # everyone walks round a parked robot
 
 
 @pytest.mark.parametrize("page", ["index.html", "first.html"])
