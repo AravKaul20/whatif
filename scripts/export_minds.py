@@ -17,7 +17,7 @@ def export(models, folder):
     for name, model in models.items():
         parts = {k: v.cpu().numpy().astype("<f4").ravel() for k, v in model.state_dict().items() if k not in ("visible", "causal")}
         np.concatenate(list(parts.values())).tofile(folder / f"{name}.bin")
-        info[name] = {"use_plan": model.use_plan, "parts": [[k, len(v)] for k, v in parts.items()]}
+        info[name] = {"use_plan": model.use_plan, "remembers": model.remembers, "parts": [[k, len(v)] for k, v in parts.items()]}
     (folder / "minds.json").write_text(json.dumps(info))
 
 

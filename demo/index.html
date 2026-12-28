@@ -85,13 +85,25 @@ a.go{display:inline-block;font-weight:600;background:var(--sign);color:#fff;text
 <div class="scroll"><table id="f7"></table></div>
 <p class="small" style="margin-top:10px">Reaction scores in new scenes. The last row averages five models. The last column is the second simulation, on 600 streets not used before, where the first model scored −0.15. Even models that met all five kinds do badly with hurriers.</p>
 </div></div>
+<div class="band"><div class="in" style="border-top:4px solid var(--ink);padding-top:clamp(24px,4vw,44px)">
+<h2>What if it could remember you?</h2>
+<p>Two people can look the same and still do opposite things. So I trained five models with a memory. Before each test, they could watch up to three earlier meetings with the same person from start to finish.</p>
+<div class="steps" style="margin-top:32px">
+<section><h2>Where it learned, memory worked</h2>
+<figure><figcaption>Reaction score with new people of the five kinds it grew up with. Each dot is one model, the upright bar is their average, and the dashed line is "nobody reacts"</figcaption><div id="f8"></div></figure>
+<p>The last row is the trick test. The model gets someone else's memories without being told, and its score drops below zero. So it really was using what it knew about that person.</p></section>
+<section><h2>With people who follow new rules, it backfired</h2>
+<figure><figcaption>The same five models in the second simulation, on 600 streets not used before, on the same scale</figcaption><div id="f9"></div></figure>
+<p>The more it remembered, the worse it did. Its guesses grew from <b id="b0"></b> to <b id="b3"></b> of the true size, but still pointed the right way no more often than chance. The models got bolder, not wiser, and failed the pass rule. Perhaps they took new behaviour for the closest thing they already knew, but I haven't tested that.</p></section>
+</div>
+</div></div>
 <div class="band sign" style="padding-bottom:clamp(24px,4vw,52px)"><div class="in">
 <h2>Try it on yourself</h2>
-<p>Cross the street in front of one of these robots, and see where it thinks you'll go. The model runs in your browser.</p>
+<p>Cross the street in front of one of these robots, and see where it thinks you'll go. One of them remembers your last three crossings. The model runs in your browser.</p>
 <a class="go" style="background:#fff;color:#0b57a4;margin-top:18px" href="you.html">Walk past the robot</a>
 </div></div>
 <div class="band"><div class="in">
-<h2>Six checks worth running</h2>
+<h2>Seven checks worth running</h2>
 <p>The first test alone would have made this look like a success. These are worth asking of any robot that claims to understand people.</p>
 <ol>
 <li><b>Test it somewhere it didn't learn.</b> The reaction score fell from 0.39 to −0.17 when the people followed different rules.</li>
@@ -100,6 +112,7 @@ a.go{display:inline-block;font-weight:600;background:var(--sign);color:#fff;text
 <li><b>Plant a reaction you know is there.</b> If the test can't find it, finding nothing in real people means nothing.</li>
 <li><b>Fix the pass rule before looking.</b> Otherwise the result with fewer crashes is easy to call a win.</li>
 <li><b>Ask if it got wiser or just quieter.</b> A better score can come from smaller guesses. Check their size and direction separately.</li>
+<li><b>Swap in a stranger's memories.</b> If nothing changes, it isn't really using them. Then run the swap somewhere new. The gap was large where the model learned and almost gone in the second simulation.</li>
 </ol>
 <h2 style="margin-top:36px">What this doesn't show</h2>
 <p>All the driving was in simulation, so none of it says a robot would be safe around real people. The recordings cover one room, and people there may respond in ways a sideways count misses, such as slowing down.</p>
@@ -169,5 +182,9 @@ bars('f6',0,1.1,[...steps.map((s,i)=>[name(i+1),s.boldness,(100*s.boldness).toFi
 $('m1').textContent=n(steps[0].match);$('m5').textContent=n(steps[4].match);$('m0').textContent=n(first.match);
 const T=['Turners','Slowers','Hurriers','Same-siders','The curious'];
 $('f7').innerHTML='<thead><tr><th scope="col">Learned from</th>'+[...T,'New rules'].map(t=>`<th scope="col" style="text-align:center">${t}</th>`).join('')+'</tr></thead><tbody>'+table.map((r,i)=>`<tr><th scope="row">${T[i]||'All five'}</th>`+r.map(v=>`<td style="background:color-mix(in oklab,var(--${v<0?'bot':'us'}) ${Math.round(Math.min(Math.abs(v)/.6,1)*50)}%,var(--road))">${n(v)}</td>`).join('')+'</tr>').join('')+'</tbody>'}).catch(()=>{$('f5').textContent='The results did not load. Open this page through a web server.'});
+fetch('chapter3.json').then(r=>r.json()).then(({practice,exam})=>{
+const n=v=>(v<0&&+v.toFixed(2)?'−':'')+Math.abs(v).toFixed(2),x=v=>(v+.35)/.9*96+2,T=['Never met','1 meeting','2 meetings','3 meetings','A stranger’s 3'];
+for(const[id,rows]of[['f8',practice],['f9',exam]])$(id).innerHTML=rows.map((s,i)=>`<div class="l"><span>${T[i]}</span><div class="d" role="img" aria-label="${s.models.map(n).join(', ')}"><s style="left:${x(0)}%"></s>${s.models.map(v=>`<i style="left:${x(v)}%" title="${n(v)}"></i>`).join('')}<u style="left:${x(s.score)}%"></u></div><b>${n(s.score)}</b></div>`).join('');
+$('b0').textContent=(100*exam[0].boldness).toFixed(0)+'%';$('b3').textContent=(100*exam[3].boldness).toFixed(0)+'%'}).catch(()=>{$('f8').textContent='The results did not load. Open this page through a web server.'});
 }
 </script></body></html>

@@ -65,10 +65,10 @@ Only if the exam is passed. 600 other unused streets (seed 5,000,000). The plann
 - [x] **2. Meetings in the practice world,** tests first. The chapter 1 and 2 worlds must not change.
 - [x] **3. The memory,** tests first: it is not used when there are no meetings, empty places are ignored, and the prediction still never looks ahead at the robot.
 - [x] **4. The exam and its grading script,** tried on practice streets with an untrained model.
-- [ ] **5. Train** five models. GPU, after asking CAVEAT.
-- [ ] **6. The exam,** once, then a separate recheck.
-- [ ] **7. If passed:** drive.
-- [ ] **8. Write it up,** let visitors be remembered on the demo page, and publish.
+- [x] **5. Train** five models. GPU, after asking CAVEAT.
+- [x] **6. The exam,** once, then a separate recheck. **Not passed.**
+- [ ] **7. If passed:** drive. **Not done, because the exam was not passed.**
+- [x] **8. Write it up,** let visitors be remembered on the demo page, and publish.
 
 ## Rules that must not bend
 
@@ -77,3 +77,5 @@ Only if the exam is passed. 600 other unused streets (seed 5,000,000). The plann
 - If the exam is failed, it stays failed.
 
 **What I expect:** a clear gain in the practice world. In the exam world I expect the stranger swap to hurt, but the score to stay well below 0.45, because the model has to recognise reactions it has never seen.
+
+**What happened, 28 December 2026:** the first half was right and the second was wrong. Memory worked in the practice world (0.10 to 0.47). In the exam world it made the guesses bigger but no better, so the score fell from −0.03 to −0.20, and the stranger swap hardly mattered. See [EXPERIMENTS.md](../EXPERIMENTS.md).

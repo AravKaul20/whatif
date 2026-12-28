@@ -19,6 +19,7 @@ I trained a model to predict how people will react to a robot's plan before the 
 | Find real people responding when a real robot turns | 51.4%, where luck gives 50.6% |
 | Drive a robot down 600 new simulated streets | Did not pass |
 | Learn from five kinds of simulated people, then predict people who follow new rules | −0.06, did not pass |
+| Remember three earlier meetings with a person, then predict their next reaction, with new rules | −0.20, did not pass |
 
 The driving test, with its pass rule fixed before the run:
 
@@ -46,9 +47,23 @@ Would meeting more kinds of people fix it? I trained 25 more models on one to fi
 
 The score rose at every step, which looks like progress. But the guesses only got smaller. They never pointed the right way more often. The models learned to say less, not to read people.
 
+## Bolder, not wiser
+
+What if the robot could get to know you? I trained five models that remember up to three earlier meetings with the same person.
+
+| What it remembers | Score where it learned | Score with people who follow new rules | Size of its guesses there |
+| --- | --- | --- | --- |
+| Nothing | 0.10 | −0.03 | 19% |
+| One meeting | 0.36 | −0.14 | 43% |
+| Two meetings | 0.43 | −0.18 | 45% |
+| Three meetings | 0.47 | −0.20 | 46% |
+| Three meetings with someone else | −0.28 | −0.21 | 46% |
+
+Where it learned, memory worked, and swapping in a stranger's memories ruined it. So it really had learned to use what it knows about a person. With people who follow new rules, every extra meeting made it more confident and more wrong. Perhaps it took new behaviour for the closest thing it already knew, but I haven't tested that.
+
 **[Walk past one of these robots yourself](https://aravkaul20.github.io/whatif/demo/you.html)** and see where it thinks you'll go. The model runs in your browser.
 
-## Six checks worth running
+## Seven checks worth running
 
 1. **Test it somewhere it didn't learn.** A second simulation has people who follow different rules.
 2. **Take away the clever part.** Train the same model without the robot's plan and compare.
@@ -56,6 +71,7 @@ The score rose at every step, which looks like progress. But the guesses only go
 4. **Plant a reaction you know is there.** A made-up 10 cm sidestep was hidden in the real recordings. The test found it in 94% of tries, so it could have found a real one.
 5. **Fix the pass rule before looking.** The driving test's rule was committed before the run, so the fewer crashes couldn't be called a win afterwards.
 6. **Ask if it got wiser or just quieter.** A better score can come from smaller guesses, so check their size and direction separately.
+7. **Swap in a stranger's memories.** If nothing changes, the model isn't really using them. Then repeat the swap somewhere it didn't learn.
 
 [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) has every rule and result, including the ones that failed.
 
@@ -107,7 +123,7 @@ The install picks up a CPU build of PyTorch on some systems. For an NVIDIA GPU, 
 
 ## Status
 
-Finished: the toy world (passed), the test on real recordings (not passed) the driving test (not passed) and learning from many kinds of people (not passed). Work on whole bodies and longer predictions is on hold. The [roadmap](docs/ROADMAP.md) has the details.
+Finished: the toy world (passed), the test on real recordings (not passed), the driving test (not passed), learning from many kinds of people (not passed) and remembering people (not passed). Work on whole bodies and longer predictions is on hold. The [roadmap](docs/ROADMAP.md) has the details.
 
 ## Credit
 

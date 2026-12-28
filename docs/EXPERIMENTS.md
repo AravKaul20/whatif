@@ -732,3 +732,56 @@ Reaction scores in new scenes. Rows are what the model learned from, columns are
 Each model is good with its own kind and often bad with the others. The models that met all five are never as good with a kind as the model raised on it, and still get hurriers wrong. One reason that fits, not tested: the kinds react in opposite ways, and nothing the model sees tells them apart before the robot moves.
 
 All of this is in simulation, so it says nothing yet about real people.
+
+## Chapter 3: does it help to have met someone before?
+
+*28 December 2026. Run once, 600 streets (seed 4,000,000), 2,314 people within 4 m who had met the robot three times before. The rule is in [plans/chapter-3-getting-to-know-you.md](plans/chapter-3-getting-to-know-you.md), committed before training. **Not passed.***
+
+Five models, each asked with 0 to 3 earlier meetings with the same person, and with three meetings that belong to a stranger.
+
+| What it remembers | Practice world | Exam world (95% range) | Each model in the exam | Size of guesses | Match in direction |
+| --- | --- | --- | --- | --- | --- |
+| Nothing | 0.10 | −0.035 (−0.045 to −0.025) | −0.02, −0.05, −0.05, −0.01, −0.05 | 0.19 | 0.01 |
+| 1 meeting | 0.36 | −0.142 (−0.172 to −0.112) | −0.20, −0.16, −0.12, −0.07, −0.17 | 0.43 | 0.05 |
+| 2 meetings | 0.43 | −0.178 (−0.211 to −0.146) | −0.23, −0.22, −0.14, −0.10, −0.20 | 0.45 | 0.03 |
+| 3 meetings (the exam) | 0.47 | −0.198 (−0.230 to −0.166) | −0.24, −0.24, −0.16, −0.13, −0.23 | 0.46 | 0.02 |
+| A stranger's 3 meetings | −0.28 | −0.214 (−0.245 to −0.184) | −0.27, −0.25, −0.17, −0.14, −0.24 | 0.46 | 0.00 |
+| Chapter 2, five kinds, no memory | | −0.049 (−0.062 to −0.036) | −0.04, −0.11, −0.04, −0.02, −0.03 | 0.22 | 0.01 |
+| Knows the rules, not the person's kind | | 0.54 | | 0.72 | 0.73 |
+
+The rule's three lines:
+
+1. **Above 0: no.** The whole range is below it.
+2. **Own meetings beat a stranger's: no.** The gap is 0.016, and it could be luck (−0.003 to 0.035).
+3. **In every model: yes,** but by 0.01 to 0.03, which is too small to matter.
+
+By the wording fixed in advance: **watching someone first did not help with people from another world.**
+
+- **In the practice world, memory worked.** The score rose from 0.10 to 0.47 after three meetings and fell to −0.28 with a stranger's. An ideal observer went from 0.06 to 0.68. So the model had learned to work out who it was facing.
+- **In the exam world, memory did harm.** Three meetings scored 0.163 lower than none (0.137 to 0.189). Its guesses more than doubled in size, and their direction stayed at chance. With $S = 2cb - b^2$ and $c \approx 0$, all that is left is the cost of being bold: $-0.46^2 = -0.21$. Chapter 2 made the model humbler, not wiser. A memory made it **bolder, not wiser**.
+- **The sharper swap** (beside the rule): meetings with a stranger of the same kind scored 0.020 higher than with a stranger of another kind, which could be luck (−0.001 to 0.041).
+- **When the robot only goes on or stops** (beside the rule): −0.024 with no memory and −0.142 with three meetings. Here the right memories did beat a stranger's, by 0.044 (0.026 to 0.061). So a little of what it had learned carried over, but not enough to make up for the boldness.
+- **No driving test.** The plan allowed it only after a pass. Seeds from 5,000,000 are unused.
+- **Rechecked:** a separate script (`scripts/recheck_memory_exam.py`) differs by less than 0.01 for every model and gives the same answers.
+
+**My prediction was wrong.** I expected the stranger swap to hurt clearly in the exam world, and memory to help a little.
+
+### Which people it got wrong
+
+*Worked out after seeing the result, to describe it. Average of the five models.*
+
+| How they react | True change after 3 s | Guess, no memory | Guess, own 3 meetings | Guess, a stranger's | Direction, none → own |
+| --- | --- | --- | --- | --- | --- |
+| Step aside | 0.62 m | 0.09 m | 0.26 m | 0.25 m | −0.05 → −0.09 |
+| Wait | 0.69 m | 0.09 m | 0.28 m | 0.23 m | 0.09 → 0.18 |
+| Carry on | 0.16 m | 0.09 m | 0.18 m | 0.25 m | −0.03 → 0.01 |
+
+(People who carry on still change a little, because they avoid the others.) The model picked up something from the meetings: it expected less from people who had carried on before than a stranger's memories suggested, and its direction was a little better for people who wait, the kind closest to the "slowers" it grew up with. For people who step aside, the most common kind, it guessed bigger changes that pointed, on average, slightly the wrong way. One reading that fits, not tested: it treats every new behaviour as the nearest of its five old ones.
+
+### Pretend visitors on the demo page
+
+*Beside the plan. One model, scripted visitors with one habit each, four crossings, 8 or 12 visitors per habit.*
+
+By the fourth crossing, remembering a visitor made the guess 1.5 s ahead at most 6 cm better than not remembering them, when the errors were 21 to 90 cm, and for some habits it made no difference. So the page does not claim that the robot learns you.
+
+All of this is in simulation, so it says nothing yet about real people.
