@@ -53,6 +53,8 @@ The same model with 0 meetings is the comparison without a memory, so nothing el
 
 Reported beside it, but not part of the rule: scores with 0, 1, 2 and 3 meetings, the size of the guesses and how well their direction matches, go-or-stop plans, the five chapter 2 models that met all five kinds, and the same tests in the practice world with new people.
 
+**Added before any model had finished training:** a stranger also walks at another speed, so losing to the stranger swap does not prove the model reads *behaviour*. A rehearsal with an untrained model showed a tiny gap too. So two sharper swaps are reported beside the rule: three meetings with a stranger of the **same kind** (steps aside, waits or carries on), and with a stranger of **another kind**. If the model learns how people react, the same kind should help almost as much as the person themselves. The rule itself has not changed.
+
 ## Does it drive better?
 
 Only if the exam is passed. 600 other unused streets (seed 5,000,000). The planner with memory against the same planner without, and against "keeps walking". The main question is whether memory gives fewer collisions without taking longer, or a quicker trip without more collisions. One of the two must have its whole 95% range on the better side, and the other must not be clearly worse.
@@ -60,9 +62,9 @@ Only if the exam is passed. 600 other unused streets (seed 5,000,000). The plann
 ## Tasks
 
 - [x] **1. Check that it could work.** No training.
-- [ ] **2. Meetings in the practice world,** tests first. The chapter 1 and 2 worlds must not change.
-- [ ] **3. The memory,** tests first: it is not used when there are no meetings, empty places are ignored, and the prediction still never looks ahead at the robot.
-- [ ] **4. The exam and its grading script,** tried on practice streets with an untrained model.
+- [x] **2. Meetings in the practice world,** tests first. The chapter 1 and 2 worlds must not change.
+- [x] **3. The memory,** tests first: it is not used when there are no meetings, empty places are ignored, and the prediction still never looks ahead at the robot.
+- [x] **4. The exam and its grading script,** tried on practice streets with an untrained model.
 - [ ] **5. Train** five models. GPU, after asking CAVEAT.
 - [ ] **6. The exam,** once, then a separate recheck.
 - [ ] **7. If passed:** drive.
