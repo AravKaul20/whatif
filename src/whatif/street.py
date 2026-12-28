@@ -60,12 +60,12 @@ class Street:
 
     def repeat(self, n):
         """n copies of every scene, next to each other: scene 0 n times, then scene 1, ..."""
-        return Street(**{f.name: np.repeat(getattr(self, f.name), n, 0) if f.name != "t" else self.t
+        return type(self)(**{f.name: np.repeat(getattr(self, f.name), n, 0) if f.name != "t" else self.t
                          for f in fields(self)})
 
     def pick(self, scenes):
         """Only these scenes."""
-        return Street(**{f.name: getattr(self, f.name)[scenes] if f.name != "t" else self.t for f in fields(self)})
+        return type(self)(**{f.name: getattr(self, f.name)[scenes] if f.name != "t" else self.t for f in fields(self)})
 
     def body(self):
         """The 22 joints and the face, relative to the floor under each person. Shape (S, K, 23, 3)."""
