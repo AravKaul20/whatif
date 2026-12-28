@@ -103,8 +103,9 @@ export function imagine(path, near, from, wills) {
   }));
 }
 
-/** Where people would go if there were no robot. dodge: how strongly they make way for each other (0: they walk straight on). */
-export function onTheirOwn(people, dodge = 0) {
+/** Where people would go if there were no robot. With neither of these they walk straight on.
+ *  dodge: how strongly they make way for each other. follow: how fast they take on the pace of people near them who walk the same way. */
+export function onTheirOwn(people, dodge = 0, follow = 0) {
   const P = people.map(p => ({ x: p.x, y: p.y, vx: p.vx, vy: p.vy, wx: p.vx, wy: p.vy, a: 0, b: 0, out: new Float64Array(2 * FUTURE) }));
   for (let t = 0; t < FUTURE; t++) {
     if (dodge) for (const p of P) {
@@ -114,6 +115,11 @@ export function onTheirOwn(people, dodge = 0) {
         const cx = q.vx - p.vx, cy = q.vy - p.vy, when = clip(-(gx * cx + gy * cy) / (cx * cx + cy * cy + 1e-6), 0, 2), mx = gx + cx * when, my = gy + cy * when, far = Math.max(Math.sqrt(mx * mx + my * my), .05);
         if (far < .8) { const k = dodge * (1 - far / .8) * (1 - when / 2) / far; p.a -= mx * k; p.b -= my * k }
       }
+    }
+    if (follow) for (const p of P) {
+      const s = Math.hypot(p.vx, p.vy) + 1e-6; let n = 0, a = 0, b = 0;
+      for (const q of P) { const gx = q.x - p.x, gy = q.y - p.y; if (q !== p && gx * gx + gy * gy < 4 && gx * p.vx + gy * p.vy > 0 && q.vx * p.vx + q.vy * p.vy > .3 * s * s) { n++; a += q.vx - p.vx; b += q.vy - p.vy } }
+      if (!dodge) p.a = p.b = 0; if (n) { p.a += follow * a / n; p.b += follow * b / n }
     }
     for (const p of P) { p.vx += p.a * DT; p.vy += p.b * DT; p.x += p.vx * DT; p.y += p.vy * DT; p.out[2 * t] = p.x; p.out[2 * t + 1] = p.y }
   }
@@ -167,16 +173,18 @@ export class World {
   /** Put the robot down here. Anyone about to walk over that spot is taken away, as in clear_start in crossing.py. */
   place(x, y) { this.bot = { ...this.bot, x, y, speed: 0, vx: 0, vy: 0 }; this.goal = this.trip = this.best = null; this.crowd.people = this.crowd.people.filter(p => { for (let t = 0; t < 2.5; t += DT) if (Math.hypot(p.x + p.vx * t - x, p.y + p.vy * t - y) < 1) return false; return true }) }
   send(x, y) { this.goal = [x, y]; this.best = null; this.k = 0; for (const p of this.crowd.people) p.gave = 0; this.trip = { t: 0, path: [[this.bot.x, this.bot.y]], made: new Set(), touching: new Set(), bumps: [] } }
-  near(dodge) { // the nearest people, with the speed they had over the last 0.3 seconds, and where they would go on their own
-    const back = this.was[this.was.length - 4], b = this.bot;
-    const all = this.crowd.people.map(p => { const q = back?.get(p.id); return { id: p.id, x: p.x, y: p.y, vx: q ? (p.x - q[0]) / (3 * DT) : 0, vy: q ? (p.y - q[1]) / (3 * DT) : 0, d: Math.hypot(p.x - b.x, p.y - b.y) } }).sort((p, q) => p.d - q.d).slice(0, 2 * NEAREST), own = onTheirOwn(all, dodge);
+  /** The nearest people, with their speed and where they would go on their own. look: how many tenths of a second their
+   *  speed is measured over, or as long as they have been in view if that is shorter. */
+  near({ dodge, follow, look = 3 }) {
+    const b = this.bot, last = this.was.length - 1;
+    const all = this.crowd.people.map(p => { let k = look; while (k > 3 && !this.was[last - k]?.has(p.id)) k--; const q = this.was[last - k]?.get(p.id); return { id: p.id, x: p.x, y: p.y, vx: q ? (p.x - q[0]) / (k * DT) : 0, vy: q ? (p.y - q[1]) / (k * DT) : 0, d: Math.hypot(p.x - b.x, p.y - b.y) } }).sort((p, q) => p.d - q.d).slice(0, 2 * NEAREST), own = onTheirOwn(all, dodge, follow);
     return all.slice(0, NEAREST).map((p, i) => ({ ...p, own: own[i] }));
   }
-  /** A tenth of a second. how: { wills, push, fade, walls, dodge, tries, rounds, every: how many tenths of a second it follows a plan for }. */
+  /** A tenth of a second. how: { wills, push, fade, walls, dodge, follow, look, tries, rounds, every: how many tenths of a second it follows a plan for }. */
   step(how) {
     const { bot, trip } = this;
-    this.was.push(new Map(this.crowd.people.map(p => [p.id, [p.x, p.y]]))); if (this.was.length > 4) this.was.shift();
-    if (this.goal && this.k % (how.every || 3) === 0) { this.best = { ...plan(bot, this.goal, this.near(how.dodge), { ...how, start: this.best?.actions, dice: this.dice }), at: this.t }; this.k = 0 }
+    this.was.push(new Map(this.crowd.people.map(p => [p.id, [p.x, p.y]]))); if (this.was.length > 11) this.was.shift();
+    if (this.goal && this.k % (how.every || 3) === 0) { this.best = { ...plan(bot, this.goal, this.near(how), { ...how, start: this.best?.actions, dice: this.dice }), at: this.t }; this.k = 0 }
     this.crowd.step(bot, !this.goal); this.t++;
     if (!this.goal) return;
     const [x, y, yaw, speed] = this.best.path[this.k++]; this.bot = { x, y, yaw, speed, vx: (x - bot.x) / DT, vy: (y - bot.y) / DT };

@@ -24,7 +24,7 @@ def to_frames(tracks, fastest=4.0):
     A jump faster than anyone here runs means the camera mixed two people up, so what follows counts as a new person.
     """
     start, end = min(t[0] for t, _ in tracks.values()), max(t[-1] for t, _ in tracks.values())
-    frames, new = [[] for _ in range(int(np.floor((end - start) / DT)) + 1)], 0
+    frames, new = [[] for _ in range(int(np.floor((end - start) / DT + 1e-9)) + 1)], 0
     for times, pos in tracks.values():
         order = np.argsort(times)
         times, pos = times[order] - start, pos[order]

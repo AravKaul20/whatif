@@ -266,6 +266,28 @@ Against the first version: −4.9 points (−7.7 to −2.0) and −0.11 s (−0.
 
 **A flaw.** Hitting a wall cost only as much as a bump, so a surrounded robot sometimes drove into one: 2.5% of trips for the page's robot, 3.5% for the first version, and up to 16% for the others. The answer to the second question stays the same without those trips (−5.8 points, −8.8 to −2.8) and with a wall counted as a hit (−5.2, −8.1 to −2.4). This check was added after seeing the result.
 
+## A rule learned from real people
+
+The avoiding rule was wrong about real people, so this looks for a better one in the seven runs already used above. About 190 variants were tried.
+
+- **Most of the error was not about avoiding.** People sway as they walk. The robot measured their direction over 0.3 seconds, so it took sway for a change of direction. Measuring over a full second cuts the miss at 1.5 seconds from 31.9 to 27.7 cm.
+- **People take on the pace of those ahead who walk the same way.** Adding that brings it to 26.1 cm.
+- **Avoiding adds next to nothing on top.** The old rule misses by 34.5 cm.
+
+The new rule is those two things and no avoiding: `look: 10, follow: .4, dodge: 0`.
+
+**It does not suit the simulated crowds.** In 150 practice crossings each, the robot with the new rule hit someone in 15.3% of the unpredictable crowd against 4.7% now, 4.7% against 1.3% among careful people, and about the same in the other two. Simulated people do not sway, and some stop dead, which a one-second look notices late. Using the short look when someone suddenly changes closed only part of the gap in the guesses. So whatever the test says, **the page keeps its present robot**, because the page's people are simulated.
+
+### The test
+
+*Written before running it.* The runs nobody has used, chosen by the same rule as before (at least 10 starting moments between 0.15 and 0.6 people per square metre): `b_02`, `b_03`, `b_07`, `e_1`, `e_2`, `e_3` and `e_4`, 345 moments. They differ from the runs the rule was learned from in one way: people were shown a roundabout sign. Run once, with `scripts/crossing_real_test.js <recordings> <result> rule` and `scripts/grade_walking_rule.py`. All ranges redraw blocks of 20 seconds.
+
+1. **Is the new rule closer than "they walk straight on"?** Yes, if its miss 1.5 seconds ahead is smaller, with the whole 95% range below zero.
+2. **Does following add anything to the longer look?** The same, against walking straight on with the direction measured over a full second.
+3. **Does the robot hit fewer people with the new rule than with the page's?** Yes, if it does so in fewer trips, with the whole range below zero, and is not clearly slower.
+
+What I expect: yes to the first and a narrow yes to the second. The third could go either way. In 122 practice trips it was 54.9% against 59.0%, but 0.3 s slower.
+
 ## Next
 
 - [x] The crossing, the robots and the first check

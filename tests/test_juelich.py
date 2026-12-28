@@ -28,3 +28,9 @@ def test_frames_use_nobody_twice_and_split_at_jumps():
 def test_how_busy_counts_only_the_floor():
     busy = how_busy([[], [[0, 0, 0], [1, 5, 0], [2, 4, 4], [3, 9, 0]]], (-6, 6, -6, 6))
     assert np.allclose(busy, [0, 2 / 80], atol=1e-3)
+
+
+def test_the_last_frame_survives_rounding():
+    for n in range(2, 200):
+        t = 0.1 * 7 + np.arange(n) * 0.1  # (end - start) / 0.1 often lands just under a whole number
+        assert sum(map(len, to_frames({1: (t, np.zeros((n, 2)))}))) == n

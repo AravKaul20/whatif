@@ -96,6 +96,24 @@ def test_the_same_crowd_can_be_played_again(tmp_path):
     assert abs(np.mean(seen[60:]) - busy) < 5  # as busy as the crossing the robot was tested on
 
 
+def test_following_only_copies_people_ahead_who_walk_the_same_way(tmp_path):
+    """A slow walker ahead slows you down. Someone behind you, or coming towards you, or far off, does not."""
+    ends = node(tmp_path, """
+        const me = { x: 0, y: 0, vx: 1.4, vy: 0 }, end = o => C.onTheirOwn([me, o], 0, .4)[0].slice(-2);
+        console.log(JSON.stringify([[1, .3, .7, 0], [-1, .3, .7, 0], [1, .3, -1.4, 0], [5, .3, .7, 0]].map(([x, y, vx, vy]) => [...end({ x, y, vx, vy })])));""", None)
+    slower, *others = np.array(ends)
+    assert slower[0] < 3.7 and np.allclose(others, [[4.2, 0]] * 3)
+
+
+def test_speed_is_measured_over_the_time_asked_for(tmp_path):
+    """Someone who sways: a longer look sees where they are really going. Newcomers get as long as they have been in view."""
+    long, short, new = node(tmp_path, """
+        const w = new C.World(1, 0); let t = 0; w.crowd.step = () => { t++; w.crowd.people = [{ id: 1, x: .1 * t, y: .05 * Math.sin(2 * Math.PI * t / 10) }].concat(t >= 6 ? [{ id: 2, x: .1 * t, y: 3 }] : []) };
+        w.crowd.people = []; for (let i = 0; i < 12; i++) w.step({}); w.was.push(new Map(w.crowd.people.map(p => [p.id, [p.x, p.y]]))); w.was.shift();
+        const v = (look, id) => { const p = w.near({ look }).find(p => p.id === id); return [p.vx, p.vy] }; console.log(JSON.stringify([v(10, 1), v(3, 1), v(10, 2)]));""", None)
+    assert np.allclose(long, [1, 0], atol=1e-6) and abs(short[1]) > 0.05 and np.allclose(new, [1, 0])
+
+
 def test_a_recording_can_be_driven_through(tmp_path):
     """People follow the recording whatever the robot does, and the robot keeps out of the walls."""
     (tmp_path / "real.js").write_bytes((DEMO.parent / "scripts" / "crossing_real_test.js").read_bytes())
