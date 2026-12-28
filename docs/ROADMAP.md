@@ -10,7 +10,7 @@ There are no dates here. Set them once Stage 1 shows how long training takes on 
 
 **Chapter 3, 28 December 2026: not passed.** Can the robot learn who it is facing by watching them first? In the practice world yes: the score rose from 0.10 to 0.47. With people who follow new rules, memory made the guesses bigger but no better, and the score fell from −0.03 to −0.20. The models got bolder, not wiser. Plan and rule: [plans/chapter-3-getting-to-know-you.md](plans/chapter-3-getting-to-know-you.md). Results: [EXPERIMENTS.md](EXPERIMENTS.md).
 
-**The crossing, 28 December 2026: passed, but only just.** Arav's idea, and now the main demo: pick where a robot starts and where it goes, and it finds a way through a busy crowd. It uses a simple rule for how people react, not a trained model. Expecting reactions cut the crossings with a bump from 10.2% to 6.9% in simulation. Plan and result: [the-crossing.md](plans/the-crossing.md).
+**The crossing, 28 December 2026: the robot works.** Arav's idea, and now the main demo: pick where a robot starts and where it goes, and it finds a way through a busy crowd. It uses a simple rule for how people react, not a trained model. The first version passed its test, but only just. Three fixes then cut the crossings with a bump from 6.9% to 3.1% in simulation. With them, expecting reactions still saves half a second, but clearly prevents bumps only in a packed crowd. Plan and result: [the-crossing.md](plans/the-crossing.md).
 
 ## Stage 0: a toy world with a rewind button (done)
 

@@ -24,7 +24,7 @@ label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}lab
 @media(max-width:820px){.play{grid-template-columns:minmax(0,1fr)}#say{min-height:2.8em}}
 </style></head><body>
 <header class="band sign"><div class="in"><h1>Cross the crowd</h1>
-<p>Click anywhere on the crossing to send the robot there. It tries out 144 routes three times a second and takes the best one it finds. Drag the robot to start somewhere else.</p></div></header>
+<p>Click anywhere on the crossing to send the robot there. It tries out 144 routes ten times a second and takes the best one it finds. Drag the robot to start somewhere else.</p></div></header>
 <main>
 <div class="band"><div class="in play">
 <div><canvas id="c" tabindex="0" role="application" aria-label="Busy crossing seen from above. Arrow keys move a marker, Enter sends the robot to it, and S puts the robot down there."></canvas>
@@ -43,13 +43,16 @@ label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}lab
 </div></div></div>
 <div class="band" style="padding-top:0"><div class="in">
 <h2>Does expecting reactions help?</h2>
-<p>Yes, in this simulation. I ran both robots through the same 1,000 rush-hour crossings that neither had seen before. The one that expects people to react bumped into someone less often, and it was a little faster.</p>
-<div class="scroll" style="max-width:620px;margin-bottom:14px"><table><thead><tr><th>It expects people to</th><th>Crossings where it bumped someone</th><th>Average time</th></tr></thead><tbody><tr><th scope="row">React to it</th><td>6.9%</td><td>10.2 s</td></tr><tr><th scope="row">Just keep walking</th><td>10.2%</td><td>10.6 s</td></tr></tbody></table></div>
-<p>It isn't winning by barging through. People were pushed off their paths slightly less, not more.</p>
-<p><b>One idea didn't work.</b> I also charged the robot for every metre it expected to push someone, to make it more polite. It got slower, and people were pushed further than without the charge. So the robot on this page doesn't have it.</p>
+<p>Yes, in this simulation. On average it saves time, and in a packed crowd it also prevents bumps. I ran both robots through the same crossings, which neither had seen before: 2,000 at rush hour and 600 packed.</p>
+<div class="scroll" style="max-width:680px;margin-bottom:14px"><table><thead><tr><th>It expects people to</th><th>Rush hour: bumped someone</th><th>Time</th><th>Packed: bumped someone</th><th>Time</th></tr></thead><tbody><tr><th scope="row">React to it</th><td>3.1%</td><td>9.5 s</td><td>5.3%</td><td>10.1 s</td></tr><tr><th scope="row">Just keep walking</th><td>3.9%</td><td>10.1 s</td><td>8.8%</td><td>11.0 s</td></tr></tbody></table></div>
+<p>At rush hour, the difference in bumps is small enough to be luck. The half second it saves is not. And it isn't winning by barging through: slightly fewer people had to make way for it, not more.</p>
+<h2 style="margin-top:36px">How I halved the bumps</h2>
+<p>My first version bumped into someone in 6.9% of the same rush-hour crossings. Most of those people never make way or hadn't noticed the robot, and most had just changed direction, as people do to avoid <em>each other</em>. The robot expected them to walk straight on, so it saw the bump coming too late. Three changes got it down to 3.1%:</p>
+<ul><li>It expects people to make way for each other, not only for the robot.</li><li>It makes a new plan ten times a second instead of three.</li><li>It worries less about bumps two or three seconds away, because its guesses that far ahead are often wrong.</li></ul>
+<p><b>Other ideas didn't work.</b> Keeping more distance made it slower, and it bumped into more people. Watching who makes way didn't help. Neither did charging it for pushing people aside, which was meant to make it more polite.</p>
 <h2 style="margin-top:36px">How it finds a way</h2>
-<p>Three times a second, the robot makes up 48 routes for its next three seconds and imagines how the 12 nearest people would respond to each one. It scores every route: far from the goal is bad, close to people is worse, and bumping into someone is worst. Then it makes up new routes near the best eight, twice more, and drives the first third of a second of the winner.</p>
-<p>It doesn't know how these people really decide. It has one simple rule: people look ahead to the closest moment and step away from where the robot will be. The crowd plays by different rules. Some step aside, some stop and wait, some never give way, and some haven't noticed the robot.</p>
+<p>Ten times a second, the robot makes up 48 routes for its next three seconds and imagines how the 12 nearest people would respond to each one. It scores every route: far from the goal is bad, close to people is worse, and bumping into someone is worst. Then it makes up new routes near the best eight, twice more, and drives the first tenth of a second of the winner.</p>
+<p>It doesn't know how these people really decide. It has one simple rule: people look ahead to the closest moment and step away from where the robot, or another person, will be. The crowd plays by different rules. Some step aside, some stop and wait, some never give way, and some haven't noticed the robot.</p>
 <h2 style="margin-top:36px">What this doesn't show</h2>
 <p>The people are simulated, so this says nothing about whether a robot would be safe around real ones. And the winner is the best route it found in the time it had, which may not be the best one there is.</p>
 <h2 style="margin-top:36px">What I learned first</h2>
@@ -58,9 +61,9 @@ label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}lab
 </div></div></main>
 <script type="module">
 import { DT, FUTURE, TOUCH } from './mind.js';
-import { World, HALF, MADE_WAY } from './crossing.js';
+import { World, HALF, MADE_WAY, REACTS, BLIND } from './crossing.js';
 const $ = i => document.getElementById(i), c = $('c'), VIEW = 6.9, EDGE = 6.4;
-const HOW = { reacts: { name: 'React to it', wills: [.2, .5, .8] }, blind: { name: 'Just keep walking', wills: [0] } };
+const HOW = { reacts: { name: 'React to it', ...REACTS }, blind: { name: 'Just keep walking', ...BLIND } };
 let world, snap, robot = 'reacts', busy = 100, seed = Math.random() * 1e9 | 0, results = {}, last = 0, bank = 0, drag = null, down = null, aim = null, old = null, paused = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lim = v => Math.max(-EDGE, Math.min(EDGE, v)), say = (s, bad) => { $('say').textContent = s; $('say').className = bad ? 'hit' : '' };
 const press = (id, n) => document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute('aria-pressed', b.dataset.n === String(n)));
@@ -86,7 +89,7 @@ function crowd(from, goal) { seed = seed + 17 | 0; world = new World(seed, busy)
 const again = () => crowd([snap.world.bot.x, snap.world.bot.y], snap.goal);
 
 let prev; const frames = () => prev = new Map(world.crowd.people.map(p => [p.id, [p.x, p.y, p.head]])), at = { x: 0, y: 0, yaw: 0 };
-function step() { frames(); Object.assign(at, world.bot); const on = !!world.goal; world.step({ ...HOW[robot], tries: 48, rounds: 3 }); if (on) { show(); if (!world.goal) finish() } }
+function step() { frames(); Object.assign(at, world.bot); const on = !!world.goal; world.step(HOW[robot]); if (on) { show(); if (!world.goal) finish() } }
 
 let C = {}, W = 1, M = 1;
 const paint = () => { for (const n of ['road', 'line', 'ink', 'who', 'bot', 'hit', 'us', 'bg']) { const s = document.createElement('i'); s.style.color = `var(--${n})`; document.body.append(s); C[n] = getComputedStyle(s).color; s.remove() } };

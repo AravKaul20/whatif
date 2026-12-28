@@ -137,9 +137,37 @@ Two questions, each answered yes only if the new robot hits someone in fewer cro
 
 Reported beside them, and unable to change the answers: how many people made way, and 600 crossings with 140 people (from 3,100,000).
 
+**Result, 28 December 2026: the fixes help. Expecting reactions no longer clearly prevents bumps at this crowd size, but it still saves time.**
+
+| People | Robot | Hit someone | Time | People who made way |
+| --- | --- | --- | --- | --- |
+| 100 | Old robot | 6.9% | 9.77 s | 11.9 |
+| 100 | **New robot** | **3.1%** | **9.53 s** | **11.6** |
+| 100 | New robot, no reactions | 3.9% | 10.08 s | 12.0 |
+| 140 | Old robot | 15.3% | 10.67 s | 17.9 |
+| 140 | **New robot** | **5.3%** | **10.14 s** | **17.2** |
+| 140 | New robot, no reactions | 8.8% | 10.98 s | 17.7 |
+
+The new robot against the others, with 95% ranges. *p* is how often luck alone would split the crossings where only one of the two hit someone at least this unevenly:
+
+| People | Against | Change in bumps, points | *p* | Change in time, s |
+| --- | --- | --- | --- | --- |
+| 100 | Old robot | −3.8 (−5.0 to −2.6) | under 0.0001 | −0.24 (−0.30 to −0.18) |
+| 100 | No reactions | −0.8 (−1.8 to 0.2) | 0.14 | −0.55 (−0.62 to −0.49) |
+| 140 | Old robot | −10.0 (−13.2 to −7.0) | under 0.0001 | −0.52 (−0.67 to −0.38) |
+| 140 | No reactions | −3.5 (−6.2 to −1.0) | 0.011 | −0.84 (−0.99 to −0.68) |
+
+1. **Do the fixes help? Yes.** Bumps more than halved, and it is faster too.
+2. **Does expecting reactions still help? By the rule, no.** The range for bumps with 100 people includes zero. The time saved is clear. With 140 people both are clear, but that comparison was beside the rule, not part of it.
+
+So a good part of what expecting reactions did for the old robot is now done by planning more often and expecting people to avoid each other. The ranges were recalculated separately and agree.
+
+The fixes were found and tested in the same simulated crowd, so they may be partly fitted to how it moves. There is still room to improve: the robot that knew everything hit someone in 0.6% of 160 practice crossings, though in the Python version of the crossing, with the old settings.
+
 ## Next
 
 - [x] The crossing, the robots and the first check
 - [x] A page where you pick the start, the goal and how busy it is, and can switch reactions on and off
 - [x] Make a price for pushing people about, so that the robot does not win by bullying
 - [x] A final test with its rule fixed first, on crossings nobody has used (seeds from 6,000,000)
+- [x] Find out how the remaining bumps happen, and cut them (final test from 3,000,000 and 3,100,000)

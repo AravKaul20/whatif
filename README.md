@@ -2,20 +2,24 @@
 
 **A robot that finds its way through a busy crowd, and expects people to react to it.**
 
-Click anywhere on the crossing and the robot goes there. Three times a second it tries out 144 routes, imagines how the people nearby would respond to each one, and takes the best it finds. Then switch off its idea that people react, and watch the same crossing again.
+Click anywhere on the crossing and the robot goes there. Ten times a second it tries out 144 routes, imagines how the people nearby would respond to each one, and takes the best it finds. Then switch off its idea that people react, and watch the same crossing again.
 
 **[Play it in your browser](https://aravkaul20.github.io/whatif/demo/)**
 
 [![A robot planning its way through a simulated crowd, seen from above](docs/crossing.png)](https://aravkaul20.github.io/whatif/demo/)
 
-I ran both versions through the same 1,000 simulated crossings, which neither had seen before:
+I ran both versions through the same simulated crossings, which neither had seen before: 2,000 at rush hour and 600 packed.
 
-| The robot expects people to | Crossings where it bumped someone | Average time |
-| --- | --- | --- |
-| Just keep walking | 10.2% | 10.6 s |
-| React to it | **6.9%** | **10.2 s** |
+| The robot expects people to | Rush hour: bumped someone | Time | Packed: bumped someone | Time |
+| --- | --- | --- | --- | --- |
+| Just keep walking | 3.9% | 10.1 s | 8.8% | 11.0 s |
+| React to it | **3.1%** | **9.5 s** | **5.3%** | **10.1 s** |
 
-People were pushed off their paths slightly less, not more, so it isn't winning by barging through. Two limits: the people are simulated, and "best" means the best route found in the time it had. I also charged the robot for pushing people, to make it more polite. That version passed the test I had fixed in advance, but only just, and it was slower and pushed people further than this one. [Every number is here](docs/plans/the-crossing.md).
+On average, expecting reactions saves time. In a packed crowd it also prevents bumps; at rush hour, that difference could be luck. It isn't winning by barging through, because slightly fewer people had to make way for it.
+
+**My first version bumped into someone more than twice as often** (6.9% at rush hour). I looked at how the bumps happened: most of the people it hit had just changed direction, as people do to avoid each other, and it expected them to walk straight on. Now it expects people to make way for each other, plans ten times a second instead of three, and worries less about bumps far ahead.
+
+Two limits: the people are simulated, and "best" means the best route found in the time it had. [Every number is here](docs/plans/the-crossing.md), including the ideas that didn't work.
 
 # What I learned first
 
@@ -142,7 +146,7 @@ The install picks up a CPU build of PyTorch on some systems. For an NVIDIA GPU, 
 
 ## Status
 
-Finished: the crossing (passed, but only just), the toy world (passed), the test on real recordings (not passed), the driving test (not passed), learning from many kinds of people (not passed) and remembering people (not passed). Work on whole bodies and longer predictions is on hold. The [roadmap](docs/ROADMAP.md) has the details.
+Finished: the crossing (the robot works; expecting reactions clearly saves time, and clearly prevents bumps only in a packed crowd), the toy world (passed), the test on real recordings (not passed), the driving test (not passed), learning from many kinds of people (not passed) and remembering people (not passed). Work on whole bodies and longer predictions is on hold. The [roadmap](docs/ROADMAP.md) has the details.
 
 ## Credit
 

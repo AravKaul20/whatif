@@ -791,3 +791,7 @@ All of this is in simulation, so it says nothing yet about real people.
 A new direction, with no trained model. The robot uses a simple rule for how people make way, in a crowd that follows different rules. The plan, the rule fixed in advance and every number are in [the plan](plans/the-crossing.md).
 
 **Passed, but only just** (28 December 2026, 1,000 crossings nobody had used, seeds from 6,000,000, 100 people). The robot the rule was about, which also pays a price for pushing people, hit someone in 8.1% of crossings against 10.2% for "everyone keeps walking" (−2.1 points, −4.1 to −0.1) and took as long. The same robot without the price did better on every count: 6.9% (−3.3 points, −5.4 to −1.2) and 0.41 s faster. The price was meant to make it more polite and did not, so the demo does not use it.
+
+**Then three fixes more than halved the bumps** (28 December 2026, 2,000 crossings nobody had used, from 3,000,000, 100 people, the page's own code). The robot now expects people to make way for each other, plans every 0.1 s instead of every 0.3 s, and counts bumps far ahead for less. It hit someone in 3.1% of crossings against 6.9% before (−3.8 points, −5.0 to −2.6) and was 0.24 s faster.
+
+**The second question got a no.** Against the same new robot expecting no reactions, bumps fell by 0.8 points, but the range includes zero (−1.8 to 0.2), so that could be luck. The 0.55 s saved is clear. In a packed crowd (600 crossings, 140 people, beside the rule) expecting reactions helped with both: −3.5 points (−6.2 to −1.0) and −0.84 s.
