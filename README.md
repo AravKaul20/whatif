@@ -29,7 +29,12 @@ On average, expecting reactions saves time. In a packed crowd it also prevents b
 
 It didn't pass, because my rule asked for a clear improvement in all three, and in the careful crowd it could be luck. But it didn't fall apart either, and it was faster in every crowd.
 
-Two limits: the people are simulated, and "best" means the best route found in the time it had. [Every number is here](docs/plans/the-crossing.md), including the ideas that didn't work.
+**What about real people?** I also sent it through [recordings of real people](https://doi.org/10.34735/ped.2013.4) walking through a crossing in Germany, made by Forschungszentrum Jülich.
+
+- **My rule for how people avoid each other is wrong about real people.** It guesses where someone will be 1.5 seconds later with an error of 35 cm. Assuming they walk straight on gives 32 cm. In my simulated crowd the rule helps, so it had learned how my simulation walks.
+- **The robot still bumped into people less often than my first version:** on 56% of 1,148 trips instead of 61%. Both are high because recorded people can't see the robot, so nobody ever makes way.
+
+Two limits: no real person has reacted to this robot yet, because the demo's people are simulated and the recorded ones couldn't see it. And "best" means the best route found in the time it had. [Every number is here](docs/plans/the-crossing.md), including the ideas that didn't work.
 
 # What I learned first
 
@@ -160,4 +165,4 @@ Finished: the crossing (the robot works; expecting reactions clearly saves time,
 
 ## Credit
 
-The real recordings are [THÖR-MAGNI](https://zenodo.org/records/10407223), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They are not copied here.
+The real recordings are [THÖR-MAGNI](https://zenodo.org/records/10407223), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They are not copied here. The crossing recordings are [Crossing, 90 degree angle](https://doi.org/10.34735/ped.2013.4) by Forschungszentrum Jülich, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and are not copied here either.

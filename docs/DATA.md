@@ -168,12 +168,14 @@ Checked on 28 December 2026. The question is whether the robot in [the crossing]
 
 A robot would get through those without trying, so passing would prove nothing.
 
-**The best match we found is [a crossing experiment from Jülich](https://ped.fz-juelich.de/da/2013crossing90)** (Forschungszentrum Jülich, BaSiGo project, 2013, [10.34735/ped.2013.4](https://doi.org/10.34735/ped.2013.4)). Not downloaded yet.
+**The best match we found is [a crossing experiment from Jülich](https://ped.fz-juelich.de/da/2013crossing90)** (Forschungszentrum Jülich, BaSiGo project, 2013, [10.34735/ped.2013.4](https://doi.org/10.34735/ped.2013.4)). Downloaded on 28 December 2026 to `data/juelich/` (`2013crossing_90_trajectories_txt.zip`, SHA-256 starts `64c14b11`).
 
 - 319 people on one day and 603 on another walk into a real crossing with 4 m wide arms. In most runs they come from all four sides.
-- There are 46 runs. The doors are from 0.6 to 4 m wide, so some are calm, and two were stopped because it got too dense. Which ones are as busy as our crossing has to be measured.
+- There are 46 runs. The doors are from 0.6 to 4 m wide, so some are calm, and two were stopped because it got too dense. Seven runs without a pillar or sign have at least 10 moments as busy as the page's crowds: `a_01`, `a_09`, `a_10`, `d_1`, `d_2`, `d_3` and `d_5`.
 - Positions 16 or 25 times a second. The text version is one file of 86 MB. The archive's pages are under CC BY 4.0, and nothing on the page gives the data other terms.
-- Some runs have a pillar in the middle or show a roundabout sign. Those should be left out or kept apart.
+- Some runs have a pillar in the middle or show a roundabout sign. Those are left out of the test.
+- `src/whatif/juelich.py` reads it. Columns: person, frame, x, y, height. Runs `a` to `c` are in centimetres at 25 frames a second with the middle at (200, 200). Runs `d` to `g` are in metres at 16 frames a second with the middle at (0, 1).
+- Some runs have jumps where the camera mixed people up. After a jump the reader starts a new person.
 
 Two others: [crossing flows recorded in Rennes](https://zenodo.org/records/5718430) (CC BY 4.0, 244 MB) have only two groups crossing, and the UCY students' recording is about as busy but gives positions only 2.5 times a second, and we found no licence for it.
 

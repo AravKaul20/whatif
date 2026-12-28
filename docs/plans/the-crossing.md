@@ -233,6 +233,39 @@ Ranges come from redrawing whole blocks of 20 seconds, because moments close tog
 
 What I expect: **no to the first question.** In practice the new guess was 3 cm *worse* at 1.5 seconds (2.6 to 4.0). For the second, practice showed no clear difference.
 
+**Result, 28 December 2026: no to the first question, yes to the second.**
+
+**1. The rule for how people avoid each other is wrong about real people.** 29,235 guesses, average distance from where the person really was:
+
+| Seconds ahead | "They walk straight on" | "They avoid each other" | Difference, cm |
+| --- | --- | --- | --- |
+| 0.5 | 0.112 m | 0.120 m | 0.9 (0.7 to 1.0) |
+| 1 | 0.204 m | 0.225 m | 2.1 (1.7 to 2.4) |
+| **1.5** | **0.320 m** | **0.345 m** | **2.5 (2.0 to 3.0)** |
+| 2 | 0.452 m | 0.478 m | 2.6 (2.0 to 3.1) |
+| 3 | 0.724 m | 0.753 m | 2.9 (2.1 to 3.7) |
+
+It was worse in all seven runs. In our own crowd, played back the same way, the same rule makes the guess 3.0 cm *better* at 1.5 seconds (2.7 to 3.3). So this fix had learned how our simulated people walk, not how people walk.
+
+**2. The page's robot still hits fewer people than the first version.** 1,148 trips:
+
+| Robot | Hit someone | Within 0.5 m | Within 0.3 m | Time |
+| --- | --- | --- | --- | --- |
+| First version | 61.1% | 78.7% | 58.6% | 10.36 s |
+| **Page robot** | **56.3%** | 74.6% | 55.8% | 10.25 s |
+| First version, no reactions | 60.4% | 76.3% | 61.8% | 9.85 s |
+| Page robot, no reactions | 53.2% | 71.4% | 54.4% | 10.83 s |
+| The same, and people do not avoid each other | 52.0% | 70.7% | 54.1% | 10.59 s |
+| *The real people, among themselves (3,292 walks)* | | *74%* | *15%* | |
+
+Against the first version: −4.9 points (−7.7 to −2.0) and −0.11 s (−0.25 to 0.04). In our own crowd played back: 45.5% against 53.4%, −8.0 points (−13.6 to −2.7).
+
+- **The gain is unlikely to come from the avoiding rule.** Leaving it out changes hits by −1.2 points, which could be luck (−3.8 to 1.1). That leaves planning more often and worrying less about far-off bumps, which were not tested apart here.
+- **Expecting reactions neither clearly helps nor clearly hurts** when nobody can react: 3.0 points more hits (−0.6 to 6.5), but 0.58 s faster (0.36 to 0.82).
+- **This is still a lot of bumps.** The robot came within 0.3 m of someone on 56% of its trips. The real people did that to each other on 15% of their walks. They can see each other, and nobody saw the robot. Nothing here says how often it would happen if people could see it.
+
+**A flaw.** Hitting a wall cost only as much as a bump, so a surrounded robot sometimes drove into one: 2.5% of trips for the page's robot, 3.5% for the first version, and up to 16% for the others. The answer to the second question stays the same without those trips (−5.8 points, −8.8 to −2.8) and with a wall counted as a hit (−5.2, −8.1 to −2.4). This check was added after seeing the result.
+
 ## Next
 
 - [x] The crossing, the robots and the first check
@@ -241,3 +274,4 @@ What I expect: **no to the first question.** In practice the new guess was 3 cm 
 - [x] A final test with its rule fixed first, on crossings nobody has used (seeds from 6,000,000)
 - [x] Find out how the remaining bumps happen, and cut them (final test from 3,000,000 and 3,100,000)
 - [x] Test it in three crowds that move by other rules (from 5,000,000, 5,100,000 and 5,200,000)
+- [x] Test it among recorded people
