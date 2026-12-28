@@ -315,6 +315,36 @@ Expecting reactions *costs* hits here: 4.3 points more (0.8 to 7.6), though the 
 
 **The page keeps its present robot,** as decided before the test.
 
+## A crowd that walks like the recorded people
+
+The rule learned from real people did badly in the simulated crowds, because those crowds do not walk like real people. Measured in the same way, at rush hour:
+
+| | Recorded, 4 runs | The usual crowd | **Lifelike** | Recorded, 4 other runs |
+| --- | --- | --- | --- | --- |
+| Sway, cm | 2.5 | 2.3 | **2.4** | 2.6 |
+| Turn in 1 s, half / top 10% / top 2% of the time, degrees | 5 / 15 / 26 | 11 / 35 / 60 | **5 / 15 / 27** | 6 / 19 / 32 |
+| Change of speed in 1 s, the same, m/s | 0.11 / 0.30 / 0.48 | 0.13 / 0.43 / 0.65 | **0.10 / 0.37 / 0.55** | 0.10 / 0.29 / 0.46 |
+| Typical speed, m/s | 1.13 | 0.99 | **1.06** | 0.93 |
+| Extra distance, worst 10% | 2.3% | 12% | **3.0%** | 5.8% |
+| Closest neighbour, closest 5% / typical, m | 0.41 / 0.71 | 0.44 / 0.89 | **0.38 / 0.80** | 0.37 / 0.64 |
+| Miss at 1.5 s: straight on / longer look / new rule / avoiding, cm | 35 / 33 / 32 / 38 | 48 / 53 / 52 / 44 | **35 / 36 / 36 / 38** | 37 / 36 / 35 / 42 |
+
+The usual crowd's "sway" is slow swerving, about 0.35 times a second. Recorded people sway 0.9 times a second, once every two steps.
+
+`Lifelike` in `demo/crowds.js` is a new model, not the usual crowd with sway added. People keep the speed that the gap in front allows, after [Tordeux, Chraibi and Seyfried (2016)](https://doi.org/10.1007/978-3-319-33482-0_29), lean a little away from others, and sway. Twelve numbers were tuned to `a_09`, `a_10`, `d_2` and `d_3`, about 1,050 tries. **The check was on `b_03`, `b_07`, `e_2` and `e_3`, which it was not tuned to.** Its distance from them, over all 18 measures with 0 as a perfect match, is 0.56. The usual crowd is at 2.66, the careful one at 1.56, the gap finders at 16.6 and the unpredictable one at 7.2. The four recordings it was tuned to are themselves at 0.89.
+
+Two things are not from the recordings. **How people react to the robot** is still my own rule, since nobody recorded met one. And these people walk apart from each other more evenly than real ones, who bunch up.
+
+### The test
+
+*Written before running it.* 2,000 rush-hour crossings from 8,000,000, once, with `scripts/crossing_fixes_test.js 8000000 2000 100 <result> Lifelike rule`. Beside the rules, 800 packed ones from 8,100,000. Each question gets a yes if the first robot bumps into someone in fewer crossings, with the whole 95% range below zero, and is not clearly slower.
+
+1. **Does the page's robot still beat the first version?**
+2. **Is the rule learned from real people better than the page's?** Only if yes does the page's robot change.
+3. **Does expecting reactions help?** With the new rule, against the same robot that expects none.
+
+What I expect, after 360 practice crossings (first version 2.8%, the page's robot 2.2%, new rule 3.3%, new rule without reactions 1.4%): all three could well be no, because bumps are rare here for every robot.
+
 ## Next
 
 - [x] The crossing, the robots and the first check

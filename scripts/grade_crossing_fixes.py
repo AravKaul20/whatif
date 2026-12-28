@@ -11,6 +11,8 @@ import numpy as np
 from grade_crossing import passes
 
 QUESTIONS = [("Do the fixes help?", "new robot", "old robot"), ("Does expecting reactions still help?", "new robot", "new robot, no reactions")]
+LIFELIKE = [("Does the page's robot still beat the first version?", "before", "first version"), ("Is the rule learned from real people better?", "new rule", "before"),
+            ("Does expecting reactions help?", "new rule", "new rule, no reactions")]
 
 
 def compare(row, base, draws=10_000):
@@ -29,7 +31,7 @@ if __name__ == "__main__":
     rows = {r["robot"]: r for r in json.load(open(sys.argv[1]))}
     for name, r in rows.items():
         print(f"{name:26s} hit someone {np.mean(r['hit']):5.1%}  {np.mean(r['took']):5.2f} s  made way {np.mean(r['made_way']):.1f}  gave up {sum(r['late'])}  ({len(r['hit'])} crossings, {r['people']} people)")
-    for ask, new, old in QUESTIONS:
+    for ask, new, old in LIFELIKE if "before" in rows else QUESTIONS:
         d, a, b = compare(rows[new], rows[old]), np.array(rows[new]["hit"]), np.array(rows[old]["hit"])
         only_new, only_old = int((a > b).sum()), int((b > a).sum())
         print(f"{ask} {'YES' if passes(d) else 'NO'}")

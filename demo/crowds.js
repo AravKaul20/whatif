@@ -1,5 +1,5 @@
-// Three crowds that move by other rules than the one the robot was built and tuned in.
-// The robot's code knows nothing about them. The rules for the test are in docs/plans/the-crossing.md.
+// Four crowds that move by other rules than the one the robot was built and tuned in. Lifelike is matched to recordings of real people.
+// The robot's code knows nothing about them. The rules for the tests are in docs/plans/the-crossing.md.
 import { DT, TOUCH } from './mind.js';
 import { Crowd, Dice } from './crossing.js';
 const CALM = .6, WAIT = 1, CARRY_ON = 2, REACH = 5;
@@ -89,5 +89,43 @@ export class Wild extends Crowd {
       if (bot && !parked && p.curious && p.avoids && p.stare < 30 && Math.hypot(p.x - bot.x, p.y - bot.y) < 4) { p.stare++; back.push([p, p.gx, p.gy, p.kind]); p.gx = bot.x; p.gy = bot.y; p.kind = 0 } // comes over for up to 3 seconds
     }
     super.step(bot, parked); for (const [p, x, y, k] of back) { p.gx = x; p.gy = y; p.kind = k }
+  }
+}
+
+/** People who walk like the ones in the Jülich recordings: they sway with every step, turn little, and mostly slow down rather than swerve.
+ *  Each keeps the speed that the gap in front allows, after Tordeux, Chraibi and Seyfried (2016). The numbers were tuned to the recordings
+ *  (docs/plans/the-crossing.md). How they react to the robot is not: nobody in the recordings met one, so that is as in the usual crowd. */
+const BODY = .3, GAP = 1.4, CREEP = .15; // m, seconds to the person in front, m/s in a jam
+export class Lifelike extends Crowd {
+  arrive() {
+    const p = super.arrive(), speed = 1 + (p.speed - .8) * 6 / 7, d = new Dice(p.id * 613 + 3); // 1 to 1.6 m/s with nobody in the way
+    return Object.assign(p, { speed, vx: p.ax * speed, vy: p.ay * speed, beat: 2 * Math.PI * d.next(), wide: .03 * d.between(.6, 1.4), sx: 0, sy: 0 });
+  }
+  step(bot, parked = false) {
+    for (const p of this.people) { p.x -= p.sx; p.y -= p.sy } // where they are without the sway
+    const P = this.people.map(p => ({ ...p }));
+    move(this, bot, parked, (p, i, want, reacts) => {
+      const me = P[i]; let vx = 0, vy = 0, ax = 0, ay = 0, rx = 0, ry = 0;
+      const others = P.filter((q, j) => j !== i && (q.x - me.x) ** 2 + (q.y - me.y) ** 2 < 16).map(q => { const x = q.x - me.x, y = q.y - me.y; return { q, x, y, d: Math.max(Math.hypot(x, y), 1e-3) } });
+      if (want[0] || want[1]) {
+        const gx = p.gx - p.x, gy = p.gy - p.y, far = Math.hypot(gx, gy), tx = (gx - 2 * p.wander * gy) / far, ty = (gy + 2 * p.wander * gx) / far; let ex = tx, ey = ty, speed = p.speed;
+        for (const { q, x, y, d } of others) { // lean away from people who are close, and step aside for those they would soon meet
+          const k = (x * tx + y * ty > 0 ? 1 : .2) * Math.exp((BODY - d) / .1) / d; ex -= k * x; ey -= k * y;
+          const cx = q.vx - me.vx, cy = q.vy - me.vy, when = -(x * cx + y * cy) / (cx * cx + cy * cy + 1e-6); if (when <= 0 || when >= 1) continue;
+          const mx = x + cx * when, my = y + cy * when, miss = Math.max(Math.hypot(mx, my), .05); if (miss < .6) { const s = (mx * ty - my * tx) * (1 - miss / .6) * (1 - when) / miss; ex -= s * ty; ey += s * tx }
+        }
+        const e = Math.max(Math.hypot(ex, ey), 1e-6); ex /= e; ey /= e;
+        for (const { x, y, d } of others) { const ahead = x * ex + y * ey; if (ahead > 0 && ahead < 3 && Math.abs(x * ey - y * ex) < BODY) speed = Math.min(speed, Math.max((d - BODY) / GAP, CREEP)) }
+        vx = speed * ex; vy = speed * ey;
+      }
+      ax = (vx - p.vx) / CALM; ay = (vy - p.vy) / CALM;
+      for (const { x, y, d } of others) if (d < BODY) { const k = 20 * (BODY - d) / d; ax -= k * x; ay -= k * y }
+      if (reacts) { // as in the usual crowd
+        const x = me.x - bot.x, y = me.y - bot.y, d = Math.max(Math.hypot(x, y), 1e-6), v = Math.max(Math.hypot(bot.vx, bot.vy), 1e-6), cx = bot.vx / v, cy = bot.vy / v, k = (x * cx + y * cy) / d, s = p.push * Math.exp((TOUCH - d) / .8);
+        rx = s * (2 * x / d - k * cx); ry = s * (2 * y / d - k * cy); ax += rx; ay += ry;
+      }
+      return { ax, ay, rx, ry };
+    });
+    for (const p of this.people) { const v = Math.hypot(p.vx, p.vy); p.beat += 2 * Math.PI * (.53 + .32 * v) * DT; const s = p.wide * Math.min(1, v / .5) * Math.sin(p.beat) / Math.max(v, 1e-6); p.sx = -p.vy * s; p.sy = p.vx * s; p.x += p.sx; p.y += p.sy }
   }
 }

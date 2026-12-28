@@ -130,7 +130,7 @@ def test_a_recording_can_be_driven_through(tmp_path):
     assert sums["n"][0] > 0 and sums["straight"][0] / sums["n"][0] < 1e-6  # these two walk perfectly straight
 
 
-@pytest.mark.parametrize("kind", ["Timers", "Seekers", "Wild"])
+@pytest.mark.parametrize("kind", ["Timers", "Seekers", "Wild", "Lifelike"])
 def test_the_other_crowds_behave(kind, tmp_path):
     deep, inside, pace, a, b, c, walked_into = node(tmp_path, """
         const Kind = K[q]; let deep = 0, n = 0, pace = 0, steps = 0, into = 0;
@@ -142,6 +142,29 @@ def test_the_other_crowds_behave(kind, tmp_path):
     assert deep < 0.02 and 25 < inside < 55 and 0.6 < pace < 1.3
     assert a == b != c
     assert walked_into == 0  # everyone walks round a parked robot
+
+
+def test_lifelike_people_walk_like_the_recorded_ones(tmp_path):
+    """They sway about 0.9 times a second, and turn far less than the usual crowd. The recordings: 2.5 cm, and 26 degrees for the top 2%."""
+    lifelike, usual = node(tmp_path, """
+        const walk = Kind => { const w = new Kind(5, 100), T = {}; for (let t = 0; t < 400; t++) { w.step(null); for (const p of w.people) if (Math.hypot(p.x, p.y) < 6) (T[p.id] ??= []).push([p.x, p.y]) } return Object.values(T).filter(v => v.length > 60) };
+        console.log(JSON.stringify([walk(K.Lifelike), walk(C.Crowd)]));""")
+
+    def cross(a, b):
+        return a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]
+
+    def measure(tracks):
+        sway, turns = [], []
+        for v in map(np.array, tracks):
+            path = np.stack([np.convolve(v[:, k], np.ones(11) / 11, "valid") for k in (0, 1)], 1)
+            step = np.gradient(path, axis=0)
+            along = step / np.maximum(np.linalg.norm(step, axis=1), 1e-9)[:, None]
+            side = cross(along, v[5:-5] - path)
+            sway.append(side.std())
+            turns += list(np.abs(np.degrees(np.arctan2(cross(along[:-10], along[10:]), (along[:-10] * along[10:]).sum(1)))))
+        return np.median(sway), np.percentile(turns, 90)
+    sway, turn = measure(lifelike)
+    assert 0.018 < sway < 0.032 and turn < 25 < measure(usual)[1]
 
 
 @pytest.mark.parametrize("page", ["index.html", "first.html"])
