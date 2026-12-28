@@ -94,6 +94,49 @@ Reported beside the rule, and unable to change it: the same robot without a pric
 
 All of this is in simulation, so it says nothing about whether a robot is safe around real people.
 
+## Cutting the bumps that were left
+
+**How do they happen?** 1,100 practice crossings with the page's robot, 85 with a bump, looking at the first bump in each:
+
+- 84% were with someone who never makes way or had not noticed the robot.
+- In 65%, that person had turned by more than 20 degrees in the last second. People turn to avoid *each other*, and the robot thought they would walk straight on.
+- The robot saw it too late. Of the plans made 0.6 to 0.9 seconds before, only 7% expected a bump. Of those made 0.3 to 0.6 seconds before, 49% did. The robot only made a new plan every 0.3 seconds.
+
+**Seven ideas.** Six on their own, on 1,000 practice crossings with 100 people, against the robot as it was (6.1% with a bump). Ranges are 95%:
+
+| Idea | Hit someone | Change in bumps, points | Change in time, s |
+| --- | --- | --- | --- |
+| Also plan for people who do not react at all | 5.3% | −0.8 (−2.5 to 0.9) | 0.66 (0.54 to 0.78) |
+| **Expect people to make way for each other** | 4.6% | −1.5 (−3.1 to 0.1) | 0.09 (−0.01 to 0.18) |
+| Guess where people want to go from the last 1.5 seconds | 6.9% | 0.8 (−1.1 to 2.7) | 0.26 (0.15 to 0.37) |
+| Watch who makes way | 6.7% | 0.6 (−1.2 to 2.4) | 0.44 (0.34 to 0.55) |
+| Keep 15 cm more distance | 9.6% | 3.5 (1.5 to 5.6) | 1.31 (1.17 to 1.46) |
+| **Make a new plan every 0.1 seconds** | 4.6% | −1.5 (−3.1 to 0.1) | −0.25 (−0.33 to −0.16) |
+
+Then combinations, on 1,000 other practice crossings (robot as it was: 7.2%):
+
+| Combination | Hit someone | Change in bumps, points | Change in time, s |
+| --- | --- | --- | --- |
+| Both ideas in bold | 2.8% | −4.4 (−6.1 to −2.7) | −0.34 (−0.43 to −0.25) |
+| Both, and people dodge each other twice as strongly | 2.0% | −5.2 (−7.0 to −3.5) | −0.29 (−0.38 to −0.20) |
+| **Both, and a bump far ahead counts for up to 70% less** | 1.8% | −5.4 (−7.1 to −3.8) | −0.39 (−0.48 to −0.30) |
+| Both, and people make less way for the robot | 2.2% | −5.0 (−6.7 to −3.3) | 0.14 (0.04 to 0.24) |
+
+The third one is the new robot. Its 1.8% is probably flattering, because it is the best of several: on 1,000 more practice crossings it was 3.3%, against 5.3% for the same robot without reactions.
+
+The rule for how people avoid each other is the robot's own look-ahead rule again. In the crowd itself, people are pushed apart by how close they are now.
+
+### The final test of the fixes
+
+*Written before running it.* 2,000 crossings nobody has used (from 3,000,000), 100 people, once, with the page's own code: `scripts/crossing_fixes_test.js`, graded by `scripts/grade_crossing_fixes.py`.
+
+Two questions, each answered yes only if the new robot hits someone in fewer crossings, with the whole 95% range of the difference below zero, and is not clearly slower (the range of the difference in time does not lie wholly above zero):
+
+1. **Do the fixes help?** The new robot against the robot that was on the page.
+2. **Does expecting reactions still help?** The new robot against the same robot expecting nobody to react to it.
+
+Reported beside them, and unable to change the answers: how many people made way, and 600 crossings with 140 people (from 3,100,000).
+
 ## Next
 
 - [x] The crossing, the robots and the first check

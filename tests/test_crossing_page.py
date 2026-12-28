@@ -68,6 +68,20 @@ def test_the_robot_imagines_and_scores_in_the_same_way(tmp_path):
         assert np.allclose(mine[:, 0].transpose(1, 0, 3, 2, 4), theirs)
 
 
+def test_it_expects_people_to_make_way_for_each_other(tmp_path):
+    ask = [dict(x=-1.5, y=0.1, vx=1, vy=0), dict(x=1.5, y=-0.1, vx=-1, vy=0), dict(x=0, y=9, vx=1, vy=0)]
+    straight, dodging, near, far = node(tmp_path, """
+        const go = d => C.onTheirOwn(q, d).map(o => [...o]), path = k => [...Array(30)].map((_, t) => t < k ? [5, 5] : [0, 0]), hit = [new Float64Array(60)];
+        const cost = k => C.price(path(k), [hit], q, [0, 5], 0, .7) - C.price(path(k), [], q, [0, 5]);
+        console.log(JSON.stringify([go(0), go(3), cost(1), cost(29)]));""", ask)
+    straight, dodging = (np.array(x).reshape(3, FUTURE, 2) for x in (straight, dodging))
+    gap = lambda x: np.linalg.norm(x[0] - x[1], axis=-1).min()  # noqa: E731
+    assert np.allclose(straight[:, -1], [[1.5, 0.1], [-1.5, -0.1], [3, 9]])
+    assert gap(straight) < 0.25 and gap(dodging) > 0.4
+    assert np.allclose(dodging[2], straight[2])  # nobody near, so no change
+    assert 9 < near and 3 < far < 4  # a bump far ahead counts for less
+
+
 def test_the_same_crowd_can_be_played_again(tmp_path):
     a, b, c, busy = node(tmp_path, """
         const w = new C.World(3, 100), go = (w, wills) => { w = w.copy(); w.send(0, 6); while (w.goal) w.step({ wills, tries: 12, rounds: 1 }); return [w.trip.path, w.trip.made.size, w.crowd.people.map(p => p.x)] };

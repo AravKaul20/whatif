@@ -73,27 +73,46 @@ export class Crowd {
  *  The robot's rule, which is not how the crowd works: people look ahead to the closest moment and move away from
  *  where the robot will then be. The same sums as makes_way in crossing.py, written out because this is the slow part. */
 export function imagine(path, near, from, wills) {
-  return wills.map(w => near.map(p => {
-    const out = new Float64Array(2 * FUTURE), pull = DT / CALM; let { x, y, vx, vy } = p, bx = from[0], by = from[1];
+  const own = near.map(p => p.own || onTheirOwn([p])[0]);
+  return wills.map(w => near.map((p, i) => {
+    const out = new Float64Array(2 * FUTURE), pull = DT / CALM, B = own[i]; let ux = 0, uy = 0, dx = 0, dy = 0, bx = from[0], by = from[1], qx = p.x, qy = p.y; // u, d: the speed and distance the robot adds
     for (let t = 0; t < FUTURE; t++) {
       const hx = path[t][0], hy = path[t][1];
       if (w) {
-        const gx = hx - x, gy = hy - y; let a = (p.vx - vx) * pull, b = (p.vy - vy) * pull;
+        const vx = (B[2 * t] - qx) / DT + ux, vy = (B[2 * t + 1] - qy) / DT + uy, gx = hx - qx - dx, gy = hy - qy - dy; let a = -ux * pull, b = -uy * pull;
         if (gx * gx + gy * gy < 25) {
           const cx = (hx - bx) / DT - vx, cy = (hy - by) / DT - vy; let when = -(gx * cx + gy * cy) / (cx * cx + cy * cy + 1e-6); when = when < 0 ? 0 : when > 3 ? 3 : when;
           const mx = gx + cx * when, my = gy + cy * when, miss = mx * mx + my * my;
           if (miss < 1.44) { const far = Math.max(Math.sqrt(miss), .05), k = 3 * w * DT * (1 - far / 1.2) * (1 - when / 3) / far; a -= mx * k; b -= my * k }
         }
-        vx += a; vy += b;
+        ux += a; uy += b;
       }
-      x += vx * DT; y += vy * DT; bx = hx; by = hy; out[2 * t] = x; out[2 * t + 1] = y;
+      dx += ux * DT; dy += uy * DT; bx = hx; by = hy; qx = B[2 * t]; qy = B[2 * t + 1]; out[2 * t] = qx + dx; out[2 * t + 1] = qy + dy;
     }
     return out;
   }));
 }
 
-/** How bad a path is, in metres of progress. push: the price of moving people off their way, per metre. */
-export function price(path, futures, near, goal, push = 0) {
+/** Where people would go if there were no robot. dodge: how strongly they make way for each other (0: they walk straight on). */
+export function onTheirOwn(people, dodge = 0) {
+  const P = people.map(p => ({ x: p.x, y: p.y, vx: p.vx, vy: p.vy, wx: p.vx, wy: p.vy, a: 0, b: 0, out: new Float64Array(2 * FUTURE) }));
+  for (let t = 0; t < FUTURE; t++) {
+    if (dodge) for (const p of P) {
+      p.a = (p.wx - p.vx) / CALM; p.b = (p.wy - p.vy) / CALM;
+      for (const q of P) {
+        const gx = q.x - p.x, gy = q.y - p.y; if (q === p || gx * gx + gy * gy > 9) continue;
+        const cx = q.vx - p.vx, cy = q.vy - p.vy, when = clip(-(gx * cx + gy * cy) / (cx * cx + cy * cy + 1e-6), 0, 2), mx = gx + cx * when, my = gy + cy * when, far = Math.max(Math.sqrt(mx * mx + my * my), .05);
+        if (far < .8) { const k = dodge * (1 - far / .8) * (1 - when / 2) / far; p.a -= mx * k; p.b -= my * k }
+      }
+    }
+    for (const p of P) { p.vx += p.a * DT; p.vy += p.b * DT; p.x += p.vx * DT; p.y += p.vy * DT; p.out[2 * t] = p.x; p.out[2 * t + 1] = p.y }
+  }
+  return P.map(p => p.out);
+}
+
+/** How bad a path is, in metres of progress. push: the price of moving people off a straight line, per metre.
+ *  fade: how much less a bump counts at the far end of the path, where the robot's guesses are often wrong. */
+export function price(path, futures, near, goal, push = 0, fade = 0) {
   let there = FUTURE, sum = 0, end = 0;
   for (let t = 0; t < FUTURE && there === FUTURE; t++) { const x = path[t][0] - goal[0], y = path[t][1] - goal[1], d = Math.sqrt(x * x + y * y); if (d < ARRIVED) { there = t; end = 0 } else { sum += d; end = d } }
   let c = end + .2 * sum / FUTURE;
@@ -101,7 +120,7 @@ export function price(path, futures, near, goal, push = 0) {
     let hit = 0, close = 0, moved = 0;
     for (let t = 0; t < there; t++) {
       const px = path[t][0], py = path[t][1]; let g = Infinity; for (let i = 0; i < f.length; i++) { const x = f[i][2 * t] - px, y = f[i][2 * t + 1] - py, d = x * x + y * y; if (d < g) g = d }
-      if (g < (TOUCH + .5) ** 2) { g = Math.sqrt(g); if (g < TOUCH + .1) hit = 1; close += Math.min(1, (TOUCH + .5 - g) / .5) ** 2 * DT }
+      if (g < (TOUCH + .5) ** 2) { g = Math.sqrt(g); if (g < TOUCH + .1) hit = Math.max(hit, 1 - fade * t / FUTURE); close += Math.min(1, (TOUCH + .5 - g) / .5) ** 2 * DT }
     }
     if (push) for (let i = 0; i < f.length; i++) { const p = near[i], q = f[i]; let most = 0; for (let t = 0; t < FUTURE; t++) { const x = q[2 * t] - p.x - p.vx * (t + 1) * DT, y = q[2 * t + 1] - p.y - p.vy * (t + 1) * DT, d = x * x + y * y; if (d > most) most = d } moved += Math.sqrt(most) }
     c += (10 * hit + close + push * moved) / futures.length;
@@ -110,13 +129,13 @@ export function price(path, futures, near, goal, push = 0) {
 }
 
 /** Try many paths, imagine the people for each, keep the best, repeat. Returns the best one, and all the first tries to draw. */
-export function plan(bot, goal, near, { wills, push = 0, start = null, tries = 48, rounds = 3, keep = 8, dice }) {
+export function plan(bot, goal, near, { wills, push = 0, fade = 0, start = null, tries = 48, rounds = 3, keep = 8, dice }) {
   const straight = [...Array(KNOTS)].map((_, k) => [TOP_SPEED, k ? 0 : clip(wrap(Math.atan2(goal[1] - bot.y, goal[0] - bot.x) - bot.yaw) / .5, -TOP_TURN, TOP_TURN)]);
   let middle = start || straight, spread = middle.map(() => [.5, .8]), best = { price: Infinity, actions: middle }, seen = [];
   for (let r = 0; r < rounds; r++) {
     const all = [...Array(tries)].map((_, i) => {
       const actions = i === 0 ? best.actions : i === 1 ? straight : i === 2 ? straight.map(() => [0, 0]) : middle.map((m, k) => [clip(m[0] + spread[k][0] * dice.normal(), 0, TOP_SPEED), clip(m[1] + spread[k][1] * dice.normal(), -TOP_TURN, TOP_TURN)]);
-      const path = roll(bot, actions), futures = imagine(path, near, [bot.x, bot.y], wills); return { actions, path, futures, price: price(path, futures, near, goal, push) };
+      const path = roll(bot, actions), futures = imagine(path, near, [bot.x, bot.y], wills); return { actions, path, futures, price: price(path, futures, near, goal, push, fade) };
     }).sort((a, b) => a.price - b.price);
     if (all[0].price < best.price) best = all[0]; if (!r) seen = all.map(a => ({ path: a.path, price: a.price }));
     const top = all.slice(0, keep).map(a => a.actions);
@@ -126,6 +145,9 @@ export function plan(bot, goal, near, { wills, push = 0, start = null, tries = 4
   return { ...best, tried: seen };
 }
 
+/** The two robots on the page. They differ only in whether people react to them. */
+export const REACTS = { wills: [.2, .5, .8], dodge: 3, fade: .7, every: 1, tries: 48, rounds: 3 }, BLIND = { ...REACTS, wills: [0] };
+
 /** One crossing with its robot. The robot sees where people are and were, and nothing else about them. */
 export class World {
   constructor(seed, busy) { this.crowd = new Crowd(seed, busy); this.bot = { x: 0, y: -HALF, yaw: Math.PI / 2, speed: 0, vx: 0, vy: 0 }; this.goal = null; this.t = 0; this.was = []; this.dice = new Dice(seed + 1); this.trip = null; for (let i = 0; i < 40; i++) this.step({}) }
@@ -133,15 +155,16 @@ export class World {
   /** Put the robot down here. Anyone about to walk over that spot is taken away, as in clear_start in crossing.py. */
   place(x, y) { this.bot = { ...this.bot, x, y, speed: 0, vx: 0, vy: 0 }; this.goal = this.trip = this.best = null; this.crowd.people = this.crowd.people.filter(p => { for (let t = 0; t < 2.5; t += DT) if (Math.hypot(p.x + p.vx * t - x, p.y + p.vy * t - y) < 1) return false; return true }) }
   send(x, y) { this.goal = [x, y]; this.best = null; this.k = 0; for (const p of this.crowd.people) p.gave = 0; this.trip = { t: 0, path: [[this.bot.x, this.bot.y]], made: new Set(), touching: new Set(), bumps: [] } }
-  near() { // the nearest people, with the speed they had over the last 0.3 seconds
+  near(dodge) { // the nearest people, with the speed they had over the last 0.3 seconds, and where they would go on their own
     const back = this.was[this.was.length - 4], b = this.bot;
-    return this.crowd.people.map(p => { const q = back?.get(p.id); return { id: p.id, x: p.x, y: p.y, vx: q ? (p.x - q[0]) / (3 * DT) : 0, vy: q ? (p.y - q[1]) / (3 * DT) : 0, d: Math.hypot(p.x - b.x, p.y - b.y) } }).sort((p, q) => p.d - q.d).slice(0, NEAREST);
+    const all = this.crowd.people.map(p => { const q = back?.get(p.id); return { id: p.id, x: p.x, y: p.y, vx: q ? (p.x - q[0]) / (3 * DT) : 0, vy: q ? (p.y - q[1]) / (3 * DT) : 0, d: Math.hypot(p.x - b.x, p.y - b.y) } }).sort((p, q) => p.d - q.d).slice(0, 2 * NEAREST), own = onTheirOwn(all, dodge);
+    return all.slice(0, NEAREST).map((p, i) => ({ ...p, own: own[i] }));
   }
-  /** A tenth of a second. how: { wills, push, tries, rounds }. */
+  /** A tenth of a second. how: { wills, push, fade, dodge, tries, rounds, every: how many tenths of a second it follows a plan for }. */
   step(how) {
     const { bot, trip } = this;
     this.was.push(new Map(this.crowd.people.map(p => [p.id, [p.x, p.y]]))); if (this.was.length > 4) this.was.shift();
-    if (this.goal && this.k % 3 === 0) { this.best = { ...plan(bot, this.goal, this.near(), { ...how, start: this.best?.actions, dice: this.dice }), at: this.t }; this.k = 0 }
+    if (this.goal && this.k % (how.every || 3) === 0) { this.best = { ...plan(bot, this.goal, this.near(how.dodge), { ...how, start: this.best?.actions, dice: this.dice }), at: this.t }; this.k = 0 }
     this.crowd.step(bot, !this.goal); this.t++;
     if (!this.goal) return;
     const [x, y, yaw, speed] = this.best.path[this.k++]; this.bot = { x, y, yaw, speed, vx: (x - bot.x) / DT, vy: (y - bot.y) / DT };
