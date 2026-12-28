@@ -4,7 +4,7 @@
 
 Click anywhere on the crossing and the robot goes there. Ten times a second it tries out 144 routes, imagines how the people nearby would respond to each one, and takes the best it finds. Then switch off its idea that people react, and watch the same crossing again.
 
-**[Play it in your browser](https://aravkaul20.github.io/whatif/demo/)**
+**[Play it in your browser](https://aravkaul20.github.io/whatif/demo/)** or **[read the story on one page](https://aravkaul20.github.io/whatif/demo/story.html)**
 
 [![A robot planning its way through a simulated crowd, seen from above](docs/crossing.png)](https://aravkaul20.github.io/whatif/demo/)
 
