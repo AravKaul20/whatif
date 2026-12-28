@@ -154,3 +154,27 @@ It could still serve to study how people walk around a standing robot, or walk w
 **Zucker is not worth trying for H1 either.** It has six people, and the two programs that turn do so because of the people. The program that ignores them never turns. So it cannot show a response to a turn that was not itself a response.
 
 **So no open recordings we found can settle H1.** That would take new ones, where the robot turns at moments chosen at random and people are tracked precisely.
+
+## Recordings for the crossing
+
+Checked on 28 December 2026. The question is whether the robot in [the crossing](plans/the-crossing.md) copes with how real people walk. For a fair test the recording has to be about as busy as the simulated crossing, which has about 38 people in 12 × 12 m at rush hour.
+
+**The recordings we already have are too empty.** Only positions were counted, and no robot was run in them.
+
+| Recording | How busy |
+| --- | --- |
+| THÖR-MAGNI, all 52 runs | 2 to 4 people walking at a time, in rooms of about 16 × 7 m or 11 × 7 m |
+| PeRoI without a robot, 27 recordings | Usually no more than 1 person in the busiest 12 × 12 m, and never more than 14 |
+
+A robot would get through those without trying, so passing would prove nothing.
+
+**The best match we found is [a crossing experiment from Jülich](https://ped.fz-juelich.de/da/2013crossing90)** (Forschungszentrum Jülich, BaSiGo project, 2013, [10.34735/ped.2013.4](https://doi.org/10.34735/ped.2013.4)). Not downloaded yet.
+
+- 319 people on one day and 603 on another walk into a real crossing with 4 m wide arms. In most runs they come from all four sides.
+- There are 46 runs. The doors are from 0.6 to 4 m wide, so some are calm, and two were stopped because it got too dense. Which ones are as busy as our crossing has to be measured.
+- Positions 16 or 25 times a second. The text version is one file of 86 MB. The archive's pages are under CC BY 4.0, and nothing on the page gives the data other terms.
+- Some runs have a pillar in the middle or show a roundabout sign. Those should be left out or kept apart.
+
+Two others: [crossing flows recorded in Rennes](https://zenodo.org/records/5718430) (CC BY 4.0, 244 MB) have only two groups crossing, and the UCY students' recording is about as busy but gives positions only 2.5 times a second, and we found no licence for it.
+
+**A limit of any recording:** the people cannot see the robot, so they never make way and will walk into it if it stops. It can test how the robot reads real walking, not how people react to it.
