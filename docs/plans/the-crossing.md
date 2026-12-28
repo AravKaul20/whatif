@@ -288,6 +288,33 @@ The new rule is those two things and no avoiding: `look: 10, follow: .4, dodge: 
 
 What I expect: yes to the first and a narrow yes to the second. The third could go either way. In 122 practice trips it was 54.9% against 59.0%, but 0.3 s slower.
 
+**Result, 28 December 2026: yes to all three, the third only just.** 25,239 guesses. Average miss in cm:
+
+| Seconds ahead | The page's avoiding rule | Straight on | Straight on, longer look | **New rule** |
+| --- | --- | --- | --- | --- |
+| 0.5 | 12.8 | 11.3 | 10.5 | **10.3** |
+| 1 | 25.6 | 22.0 | 20.2 | **19.5** |
+| **1.5** | 39.5 | 34.6 | 32.7 | **31.6** |
+| 2 | 55.4 | 49.9 | 46.5 | **44.9** |
+| 3 | 88.4 | 81.5 | 75.4 | **74.1** |
+
+1. **Closer than straight on: yes.** −3.1 cm at 1.5 seconds (−4.1 to −2.1). By run it helped in all four `e` runs (−3.6 to −5.3) and in `b_02` (−1.1), but not in the two busier `b` runs (+0.6 and +1.0).
+2. **Following adds to the longer look: yes.** −1.2 cm (−1.6 to −0.7). At 3 seconds it could be luck (−3.3 to 0.9).
+3. **Fewer hits: yes, only just.** 1,054 trips:
+
+| Robot | Hit someone | Within 0.3 m | Time | In a wall |
+| --- | --- | --- | --- | --- |
+| Page robot | 53.4% | 48.9% | 10.36 s | 3.0% |
+| **New rule** | **50.5%** | 45.6% | 10.17 s | 3.8% |
+| Longer look only | 52.2% | 46.4% | 10.16 s | 3.1% |
+| New rule, no reactions | 46.2% | 44.7% | 11.08 s | 10.0% |
+
+New rule against the page robot: −2.9 points (−5.9 to −0.1). A simpler count of the trips where only one of the two hit someone gives 104 against 135, p = 0.052, so treat this one as a hint.
+
+Expecting reactions *costs* hits here: 4.3 points more (0.8 to 7.6), though the robot is 0.92 s faster and goes into a wall less often. Recorded people cannot react, so a robot that counts on it is wrong every time.
+
+**The page keeps its present robot,** as decided before the test.
+
 ## Next
 
 - [x] The crossing, the robots and the first check
@@ -297,3 +324,5 @@ What I expect: yes to the first and a narrow yes to the second. The third could 
 - [x] Find out how the remaining bumps happen, and cut them (final test from 3,000,000 and 3,100,000)
 - [x] Test it in three crowds that move by other rules (from 5,000,000, 5,100,000 and 5,200,000)
 - [x] Test it among recorded people
+- [x] Learn a rule for how people walk from the recordings, and test it on unused runs
+- [ ] Make the simulated people walk more like the recorded ones, then give the robot the new rule

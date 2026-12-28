@@ -33,6 +33,8 @@ It didn't pass, because my rule asked for a clear improvement in all three, and 
 
 - **My rule for how people avoid each other is wrong about real people.** It guesses where someone will be 1.5 seconds later with an error of 35 cm. Assuming they walk straight on gives 32 cm. In my simulated crowd the rule helps, so it had learned how my simulation walks.
 - **The robot still bumped into people less often than my first version:** on 56% of 1,148 trips instead of 61%. Both are high because recorded people can't see the robot, so nobody ever makes way.
+- **I learned a better rule from the recordings.** People sway, so the robot should watch someone for a full second before judging their direction, and people take on the pace of those ahead. On other runs, not used to learn it, the new rule misses by 32 cm, walking straight on by 35 cm and my old rule by 40 cm. The robot also bumped into slightly fewer people with it (50.5% of trips against 53.4%), but only just beyond luck.
+- **The demo doesn't use the new rule,** because my simulated people don't sway and some stop dead. There, the rule that suits real people makes the robot worse.
 
 Two limits: no real person has reacted to this robot yet, because the demo's people are simulated and the recorded ones couldn't see it. And "best" means the best route found in the time it had. [Every number is here](docs/plans/the-crossing.md), including the ideas that didn't work.
 
