@@ -8,6 +8,8 @@ There are no dates here. Set them once Stage 1 shows how long training takes on 
 
 **Chapter 2, 28 December 2026: not passed.** Learning from up to five kinds of simulated people raised the score with new people from −0.24 to −0.06, but still below "nobody reacts". The models got humbler, not wiser: their guesses shrank by half and never pointed the right way more often. Plan and rule: [plans/chapter-2-many-kinds.md](plans/chapter-2-many-kinds.md). Results: [EXPERIMENTS.md](EXPERIMENTS.md).
 
+**Chapter 3, started 28 December 2026.** Can the robot learn who it is facing by watching them first? Plan and rule: [plans/chapter-3-getting-to-know-you.md](plans/chapter-3-getting-to-know-you.md).
+
 ## Stage 0: a toy world with a rewind button (done)
 
 One person and one robot in simulation. The same person can be replayed with a different robot plan, so the true reaction is known.
