@@ -38,11 +38,12 @@ def pick_scenes(data, n, close=None, close_share=0.0):
 
 
 def fit(data, inputs="body", use_plan=True, steps=1500, batch_size=128, samples=2,
-        lr=4e-3, seed=0, device="cpu", log=print, fresh=None, model=None, close_share=0.0):
+        lr=4e-3, seed=0, device="cpu", log=print, fresh=None, model=None, close_share=0.0, draw=None):
     """Train on any Batch of scenes, toy or real. Give it a model to continue training that one.
 
     close_share: this part of every batch is drawn from close encounters only. They are found from the
     first second and the robot's plan, never from what the person did next.
+    draw: picks a batch and the earlier meetings that go with it. See memory.py.
     """
     torch.manual_seed(seed)
     if model is None:
@@ -55,9 +56,12 @@ def fit(data, inputs="body", use_plan=True, steps=1500, batch_size=128, samples=
         if fresh and step and step % 150 == 0:
             data = fresh(step // 150)
             close = torch.nonzero(would_pass_close(data))[:, 0] if close_share else None
-        batch = data[pick_scenes(data, batch_size, close, close_share)]
-        batch = type(batch)(batch.root.to(device), batch.body.to(device), batch.robot.to(device))
-        path, body = model.imagine(batch, samples)
+        past = ()
+        if draw:
+            batch, *past = (x.to(device) for x in draw(data, batch_size))
+        else:
+            batch = data[pick_scenes(data, batch_size, close, close_share)].to(device)
+        path, body = model.imagine(batch, samples, None, *past)
         loss = (fair_crps(path, batch.future_path)
                 + BODY_WEIGHT * fair_crps(body, batch.future_body))
         opt.zero_grad()

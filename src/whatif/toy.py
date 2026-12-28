@@ -8,7 +8,7 @@ WARNING: the clue the body gives away is planted by this file. Attentive people
 look at the robot, and only attentive people react. A model that finds the clue
 proves that the pipeline works. It says nothing about real people.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -175,6 +175,13 @@ def simulate(people: People, robot: np.ndarray):
     return root, body
 
 
+def another_day(rng, people: People) -> People:
+    """The same people at another time: same speed, kind, settings and whether they notice robots, but a new
+    wobble, new glances and a new place in the walking cycle."""
+    new = sample_people(rng, people.n)
+    return replace(people, wander=new.wander, glance=new.glance, head_noise=new.head_noise, phase=new.phase)
+
+
 def make_scenes(seed, n, policy="random", plans=1, kinds=None):
     """N scenes, each replayed with `plans` different robot plans.
 
@@ -194,4 +201,21 @@ def make_scenes(seed, n, policy="random", plans=1, kinds=None):
     out = {k: np.stack(v) for k, v in out.items()}
     out["attentive"] = people.attentive
     out["kind"] = people.kind
+    return out
+
+
+def make_days(seed, n, days=4, plans=1, kinds=None):
+    """N people who each meet the robot on several days. Everyone's last day is replayed with `plans` robot plans.
+
+    Returns a list of (root, body, robot): one for each earlier day, then one for each plan of the last day.
+    """
+    rng = np.random.default_rng(seed)
+    people, out = sample_people(rng, n, kinds), []
+    for day in range(days):
+        today = another_day(rng, people)
+        approach, heading, speed = robot_approach(rng, today)
+        for _ in range(plans if day == days - 1 else 1):
+            plan = robot_plan(rng, today, approach[:, -1], heading, speed)
+            robot = np.concatenate([approach, plan], axis=1)
+            out.append((*simulate(today, robot), robot))
     return out

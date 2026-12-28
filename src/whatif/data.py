@@ -27,6 +27,9 @@ class Batch:
     def __getitem__(self, idx):
         return Batch(self.root[idx], self.body[idx], self.robot[idx])
 
+    def to(self, device):
+        return Batch(self.root.to(device), self.body.to(device), self.robot.to(device))
+
     @property
     def future_path(self):
         return self.root[:, HISTORY:]
