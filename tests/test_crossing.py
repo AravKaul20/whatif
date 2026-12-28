@@ -1,7 +1,10 @@
+import sys
+from pathlib import Path
+
 import numpy as np
 
 from whatif.crossing import HALF, SIDES, Crowd, bother, clear_start, cross, expects_reactions, make_crossing, makes_way, willing
-from whatif.planner import keeps_walking
+from whatif.planner import Score, cost, keeps_walking
 from whatif.street import TOUCH
 from whatif.toy import DT, FUTURE
 
@@ -100,3 +103,21 @@ def test_a_trip_can_be_repeated_exactly():
     a, b = (cross(crowd, expects_reactions(), 0, 1, seed=1, tries=16, rounds=1, seconds=6) for _ in range(2))
     assert np.array_equal(a["robot"], b["robot"]) and np.array_equal(a["people"], b["people"])
     assert (a["hit"] == (a["closest"] < TOUCH)).all() and (bother(crowd, a) >= 0).all()
+
+
+def test_pushing_people_costs_the_robot():
+    paths = np.zeros((1, 2, FUTURE, 2))
+    alone = np.full((1, 1, 2, FUTURE, 3, 2), 5.0)
+    people = alone.copy()
+    people[0, 0, 1, 10:, 0, 1] += 0.5  # with the second path, one of the three ends up half a metre off
+    price = lambda push: cost(paths, people, np.array([[9.0, 0]]), Score(push=push), alone)[0]
+    assert np.allclose(price(0.0)[0], price(0.0)[1]) and np.allclose(price(2.0) - price(0.0), [0, 1.0])
+
+
+def test_the_grading_follows_the_rule():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
+    from grade_crossing import compare, passes
+    base = {"hit": [1] * 20 + [0] * 80, "took": [10.0, 11.0] * 50, "pushed": [1.0] * 100}
+    good = {**base, "hit": [0] * 100}
+    slow = {**good, "took": [10.5, 11.5] * 50}
+    assert passes(compare(good, base)) and not passes(compare(slow, base)) and not passes(compare(base, base))

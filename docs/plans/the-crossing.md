@@ -38,7 +38,7 @@ Practice crossings only (seeds from 800,000), so these numbers are for deciding,
 | 140 | Expects reactions | 17.2% | −7.0 (−11.8 to −2.5) | −0.31 (−0.52 to −0.11) |
 | 140 | And watches | 15.2% | −9.0 (−13.5 to −4.5) | 0.17 (−0.06 to 0.41) |
 
-"People" is how many pass the middle in 30 seconds.
+"People" is how many pass the middle in 34 seconds.
 
 - **Yes, it is worth building.** Expecting reactions helps, and helps more as the crossing fills up.
 - **The robot did not freeze** in any of these, so the freezing robot problem is not what makes the difference here.
@@ -47,9 +47,39 @@ Practice crossings only (seeds from 800,000), so these numbers are for deciding,
 
 **A mistake found on the way:** in the first runs the robot started in the middle of the flow and stood still for a second to watch. About three quarters of all bumps were people walking into it there. Now anyone who would walk over the starting place in the first 2.5 seconds is left out.
 
+## A price for pushing people
+
+A robot that expects people to move could learn to drive at them. So it can be charged for every metre it expects to move someone off their way. Tried on 240 practice crossings with 100 people (`scripts/crossing_compare.py --push`), against the same robot with no price:
+
+| Price per metre | Hit someone | Change in bumps, points | Change in time, s | Change in how far people were moved, m |
+| --- | --- | --- | --- | --- |
+| 0 | 7.9% | | | |
+| 0.3 | 2.9% | −5.0 (−8.8 to −1.7) | 0.36 (0.19 to 0.54) | 3.4 (1.4 to 5.3) |
+| 1 | 4.6% | −3.3 (−6.7 to 0.0) | 0.98 (0.75 to 1.21) | 8.2 (5.7 to 10.8) |
+| 3 | 2.1% | −5.8 (−9.2 to −2.5) | 2.61 (2.24 to 3.00) | 24.1 (19.7 to 28.8) |
+
+**It made the robot more careful, not more polite.** It bumped into fewer people, but it took longer, and in the end people were moved further, not less. One possible reason, not tested: a robot that stays longer in a crowd disturbs more people, and they disturb each other. The page and the final test use a price of 0.3.
+
+## The final test
+
+*Written before running it.* 1,000 crossings nobody has used (seeds from 6,000,000), 100 people, once:
+
+```
+python scripts/crossing_compare.py --scenes 1000 --people 100 --seed 6000000 --out results/crossing_final.json \
+    --robots "everyone keeps walking" "expects reactions" "expects reactions, with a price"
+python scripts/grade_crossing.py results/crossing_final.json
+```
+
+**The robot that expects reactions, with a price, passes if both hold** against the robot that assumes everyone keeps walking, on the same crossings:
+
+1. It hits someone in fewer crossings, and the whole 95% range of the difference is below zero.
+2. It is not clearly slower: the 95% range of the difference in time does not lie wholly above zero.
+
+Reported beside the rule, and unable to change it: the same robot without a price, and how far people were moved.
+
 ## Next
 
 - [x] The crossing, the robots and the first check
 - [ ] A page where you pick the start, the goal and how busy it is, and can switch reactions on and off
-- [ ] Make a price for pushing people about, so that the robot does not win by bullying
+- [x] Make a price for pushing people about, so that the robot does not win by bullying
 - [ ] A final test with its rule fixed first, on crossings nobody has used (seeds from 6,000,000)

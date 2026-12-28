@@ -28,6 +28,7 @@ class Score:
     close: float = 1.0          # per second spent nearly touching. Fades to nothing at 0.5 m of free space
     disagree: float = 0.0       # how much the futures disagree about the closeness
     margin: float = 0.1         # metres of free space below which the planner counts a collision
+    push: float = 0.0           # per metre that it expects to move someone off their way, added up over people
 
 
 def roll(pos, yaw, speed, actions):
@@ -42,8 +43,11 @@ def roll(pos, yaw, speed, actions):
     return np.stack(out, -2), np.stack(yaws, -1), np.stack(speeds, -1)
 
 
-def cost(paths, people, goal, score):
-    """paths (S, N, T, 2), people (M, S, N, T, K, 2), goal (S, 2). Returns (S, N)."""
+def cost(paths, people, goal, score, alone=None):
+    """paths (S, N, T, 2), people (M, S, N, T, K, 2), goal (S, 2). Returns (S, N).
+
+    alone: where people would go without the robot, the same shape as people. Only needed for score.push.
+    """
     left = np.linalg.norm(paths - goal[:, None, None], axis=-1)
     there = np.logical_or.accumulate(left < ARRIVED, -1)  # after that nothing counts, as in journey()
     left = np.where(there, 0.0, left)
@@ -52,13 +56,15 @@ def cost(paths, people, goal, score):
     gap = np.where(there, np.inf, gap)
     hit = (gap < TOUCH + score.margin).any(-1).mean(0)
     near = (np.clip((TOUCH + score.margin + 0.4 - gap) / 0.5, 0, 1) ** 2).sum(-1) * DT
-    return slow + score.hit * hit + score.close * near.mean(0) + score.disagree * near.std(0)
+    pushed = 0 if alone is None else np.linalg.norm(people - alone, axis=-1).max(-2).sum(-1).mean(0)
+    return slow + score.hit * hit + score.close * near.mean(0) + score.disagree * near.std(0) + score.push * pushed
 
 
 def plan(pos, yaw, speed, goal, imagine, rng, score=Score(), start=None, tries=64, keep=8, rounds=4,
-         rolls=None):
+         rolls=None, alone=None):
     """Best actions for every scene, shape (S, KNOTS, 2). start: last time's answer, moved up.
 
+    alone: a second imaginer, for where people would go without the robot. Only needed for score.push.
     rolls=(n, which): roll dice for n scenes and use these ones, so leaving scenes out changes nothing for the rest.
     """
     scenes = len(pos)
@@ -78,7 +84,7 @@ def plan(pos, yaw, speed, goal, imagine, rng, score=Score(), start=None, tries=6
         actions = np.clip(actions, [0, -TOP_TURN], [TOP_SPEED, TOP_TURN])
         paths = roll(pos[:, None].repeat(tries, 1), yaw[:, None].repeat(tries, 1),
                      speed[:, None].repeat(tries, 1), actions)[0]
-        price = cost(paths, imagine(paths), goal, score)
+        price = cost(paths, imagine(paths), goal, score, alone and alone(paths))
         order = np.argsort(price, 1)
         elite = actions[lanes, order[:, :keep]]
         middle, spread = elite.mean(1), elite.std(1) + 0.05

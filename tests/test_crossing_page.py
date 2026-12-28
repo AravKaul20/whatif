@@ -1,0 +1,82 @@
+"""The browser's crossing must follow the same rules as the Python one."""
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from whatif.crossing import expects_reactions, make_crossing
+from whatif.planner import Score, cost, keeps_walking
+from whatif.toy import DT, FUTURE
+
+DEMO = Path(__file__).parents[1] / "demo"
+pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+
+
+def node(tmp_path, script, ask=None):
+    for name in ("mind.js", "crossing.js"):
+        (tmp_path / name).write_bytes((DEMO / name).read_bytes())
+    (tmp_path / "package.json").write_text('{"type":"module"}')
+    (tmp_path / "ask.json").write_text(json.dumps(ask))
+    (tmp_path / "run.js").write_text("import * as C from './crossing.js'; import { readFileSync } from 'node:fs';\n"
+                                     "const q = JSON.parse(readFileSync('ask.json'));\n" + script)
+    done = subprocess.run(["node", "run.js"], capture_output=True, text=True, cwd=tmp_path)
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout)
+
+
+def test_the_crowd_follows_the_same_rules(tmp_path):
+    crowd, rng, ask, want = make_crossing(0, 1, 100), np.random.default_rng(0), [], []
+    robot, vel = np.array([[0.0, -2.0]]), np.array([[0.3, 0.9]])
+    for t in range(80):
+        if t % 8 == 0:  # from here, the browser takes one step by itself
+            c = {k: getattr(crowd, k)[0] for k in ("pos", "vel", "goal", "speed", "kind", "patience", "shown", "push", "body_yaw", "head_yaw")}
+            people = [dict(id=i, ax=0, ay=0, x=c["pos"][i, 0], y=c["pos"][i, 1], vx=c["vel"][i, 0], vy=c["vel"][i, 1], gx=c["goal"][i, 0], gy=c["goal"][i, 1],
+                           speed=c["speed"][i], kind=int(c["kind"][i]), patience=c["patience"][i], shown=c["shown"][i], push=c["push"][i], body=c["body_yaw"][i],
+                           head=c["head_yaw"][i], wander=crowd.wander[0, i, t], glance=crowd.glance[0, i, t], looks=bool(crowd.looks[0, i, t]), clock=0) for i in range(100)]
+            ask.append(dict(people=people, bot=dict(x=robot[0, 0], y=robot[0, 1], vx=vel[0, 0], vy=vel[0, 1])))
+        crowd.step(robot, vel)
+        if t % 8 == 0:
+            want.append(np.concatenate([crowd.pos[0], crowd.vel[0], crowd.shown[0][:, None], crowd.head_yaw[0][:, None]], -1))
+        robot = robot + vel * DT
+        vel = np.clip(vel + rng.normal(0, 0.2, 2), -1, 1)
+    got = node(tmp_path, """
+        console.log(JSON.stringify(q.map(({ people, bot }) => { const c = Object.assign(Object.create(C.Crowd.prototype), { dice: new C.Dice(1), busy: 0, count: 0, people });
+          c.step(bot); return c.people.map(p => [p.x, p.y, p.vx, p.vy, p.shown, p.head]) })));""", ask)
+    assert np.abs(np.array(got) - np.array(want)).max() < 1e-3
+
+
+def test_the_robot_imagines_and_scores_in_the_same_way(tmp_path):
+    rng = np.random.default_rng(1)
+    v = rng.normal(0, 1, (1, 12, 2))
+    now = rng.uniform(-3, 3, (1, 12, 2))
+    people = np.stack([now - v * DT * k for k in range(9, -1, -1)], 1)
+    robot = np.zeros((1, 10, 2))
+    paths = np.cumsum(rng.uniform(-0.12, 0.12, (1, 6, FUTURE, 2)), 2)
+    paths[0, 0] = np.linspace([0, 0], [3, 0], FUTURE)  # this one arrives
+    goal, score = np.array([[3.0, 0]]), Score(push=0.7)
+    alone, reacts = keeps_walking(None, people, robot, None)(paths), expects_reactions(watch=False)(None, people, robot)(paths)
+    ask = dict(near=[dict(x=a[0], y=a[1], vx=b[0], vy=b[1]) for a, b in zip(now[0], v[0])], paths=paths[0].tolist(), goal=goal[0].tolist())
+    got = node(tmp_path, """
+        const run = (w, push) => q.paths.map(p => { const f = C.imagine(p, q.near, [0, 0], w); return [f.map(k => k.map(o => [...o])), C.price(p, f, q.near, q.goal, push)] });
+        console.log(JSON.stringify([run([0], 0), run([.2, .5, .8], .7)]));""", ask)
+    for mine, theirs, s in ((alone, got[0], Score()), (reacts, got[1], score)):
+        assert np.allclose(cost(paths, mine, goal, s, alone)[0], [p for _, p in theirs])
+        theirs = np.array([f for f, _ in theirs]).reshape(6, len(mine), 12, FUTURE, 2)
+        assert np.allclose(mine[:, 0].transpose(1, 0, 3, 2, 4), theirs)
+
+
+def test_the_same_crowd_can_be_played_again(tmp_path):
+    a, b, c, busy = node(tmp_path, """
+        const w = new C.World(3, 100), go = (w, wills) => { w = w.copy(); w.send(0, 6); while (w.goal) w.step({ wills, tries: 12, rounds: 1 }); return [w.trip.path, w.trip.moved.size, w.crowd.people.length, w.alone.people.length] };
+        const busy = []; for (let s = 0; s < 12; s++) { const v = new C.World(50 + s, 100); for (let i = 0; i < 200; i++) { v.step({}); busy.push(v.crowd.people.filter(p => Math.abs(p.x) < 6 && Math.abs(p.y) < 6).length) } }
+        console.log(JSON.stringify([go(w, [.2, .5, .8]), go(w, [.2, .5, .8]), go(w, [0]), busy.reduce((a, b) => a + b) / busy.length]));""")
+    assert a == b != c
+    assert np.linalg.norm(np.array(a[0][-1]) - [0, 6]) < 0.5 and np.abs(np.diff(a[0], axis=0)).max() < 0.121
+    crowd, seen = make_crossing(9, 20, 100), []
+    for t in range(200):
+        seen.append((np.abs(crowd.pos) < 6).all(-1).sum(-1).mean())
+        crowd.step(np.full((20, 2), 1e3), np.zeros((20, 2)))
+    assert abs(np.mean(seen[60:]) - busy) < 5  # as busy as the crossing the robot was tested on

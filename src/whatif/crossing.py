@@ -10,7 +10,7 @@ from dataclasses import fields
 
 import numpy as np
 
-from .planner import ARRIVED, KNOTS, Score, plan, roll
+from .planner import ARRIVED, KNOTS, Score, keeps_walking, plan, roll
 from .street import MIX, TOUCH, Street
 from .toy import DT, FUTURE, HISTORY
 
@@ -144,8 +144,9 @@ def cross(crowd, imagine_from, start=0, goal=2, seed=0, score=Score(), seconds=2
                 near = np.argsort(np.linalg.norm(crowd.pos[on] - pos[on, None], axis=-1), 1)[:, :NEAREST]
                 seen = np.stack(people[-3 * HISTORY:], 1)[on][np.arange(len(on))[:, None, None], np.arange(min(len(people), 3 * HISTORY))[:, None], near[:, None]]
                 imagine = imagine_from(crowd.pick(on).only(near) if peek else None, seen, np.stack(robot[-3 * HISTORY:], 1)[on], None)
+                alone = keeps_walking(None, seen, None, None) if score.push else None
                 new = plan(pos[on], yaw[on], speed[on], goal[on], imagine, rng, score, None if actions is None else actions[on],
-                           tries=tries, rounds=rounds, rolls=(scenes, on))
+                           tries=tries, rounds=rounds, rolls=(scenes, on), alone=alone)
                 actions = np.zeros((scenes, KNOTS, 2)) if actions is None else actions.copy()
                 actions[on] = new
                 path, yaws, speeds = roll(pos, yaw, speed, actions)
