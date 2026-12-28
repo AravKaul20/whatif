@@ -214,6 +214,25 @@ The new robot against the others, with 95% ranges:
 
 The ranges were recalculated separately and agree. All four crowds are simulated, and all of them share how people notice the robot and how many make way.
 
+## Among recorded people
+
+Every crowd so far was simulated, by rules written for this project. Here the robot meets real walking: [recordings from Jülich](../DATA.md#recordings-for-the-crossing) of hundreds of people walking through a crossing of two 4 m wide corridors.
+
+**Recorded people never see the robot,** so nobody makes way and nobody stops for it. That alone makes it hard. In our *own* simulated crowd, recorded and played back so that it cannot react either, the robot hit someone in 21%, 38% and 73% of practice trips at the three crowd sizes, instead of about 3% at rush hour. So the share of trips with a bump says little about real walking. Two things give it meaning: comparing robots on the same trips, and how close the people come to each other.
+
+**Practice** was on two runs with a pillar in the middle (`c_01`, `c_02`), which the test leaves out. The people there came within 0.5 m of each other on 70% of their walks, so what the simulation calls a bump is ordinary closeness. They came within 0.3 m on 9%.
+
+### The test
+
+*Written before running it.* All runs without a pillar or a roundabout sign that have at least 10 starting moments: `a_01`, `a_09`, `a_10`, `d_1`, `d_2`, `d_3` and `d_5`. A starting moment comes every 2 s, if the next 12 s have between 0.15 and 0.6 people per square metre of floor. The page's three crowds have 0.19, 0.32 and 0.49. On the first day (`a`) the robot goes both ways through the corridor the camera saw. On the second (`d`) it starts from each of the four sides. That gives 357 moments and 1,148 trips, once, with `scripts/crossing_real_test.js` and `scripts/grade_crossing_real.py`. The only thing added to the robot is that driving into a wall costs as much as a bump.
+
+1. **Does it read real people better if it expects them to avoid each other?** This is the first of the three fixes, tested by itself and without a robot in the picture. Yes, if its guess of where people will be 1.5 seconds later is closer than "they walk straight on", with the whole 95% range of the difference below zero.
+2. **Does the page's robot hit fewer people than the first version?** Yes, if it does so in fewer trips, with the whole range below zero, and is not clearly slower. A hit is coming within 0.5 m of someone while driving towards them at more than 0.2 m/s. Being walked into does not count, but is reported.
+
+Ranges come from redrawing whole blocks of 20 seconds, because moments close together are alike. Beside the rules: other distances and times, the robots that expect no reactions, and our own crowd played back in the same way.
+
+What I expect: **no to the first question.** In practice the new guess was 3 cm *worse* at 1.5 seconds (2.6 to 4.0). For the second, practice showed no clear difference.
+
 ## Next
 
 - [x] The crossing, the robots and the first check

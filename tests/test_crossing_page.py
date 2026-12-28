@@ -96,6 +96,22 @@ def test_the_same_crowd_can_be_played_again(tmp_path):
     assert abs(np.mean(seen[60:]) - busy) < 5  # as busy as the crossing the robot was tested on
 
 
+def test_a_recording_can_be_driven_through(tmp_path):
+    """People follow the recording whatever the robot does, and the robot keeps out of the walls."""
+    (tmp_path / "real.js").write_bytes((DEMO.parent / "scripts" / "crossing_real_test.js").read_bytes())
+    frames = [[[0, -6 + 0.1 * t, 0.5], [1, 1.0, 6 - 0.12 * t]] + ([[2, 0.0, -1.0]] if t > 70 else []) for t in range(200)]
+    seen, gone, path, own, sums = node(tmp_path, """
+        const { Replay, reading } = await import('./real.js'); const w = new C.World(1, 0, function () { return new Replay(q, 30) }); const at = () => w.crowd.people.map(p => [p.id, p.x, p.y]);
+        const a = at(), v = w.copy(); v.place(2, .5); for (let i = 0; i < 5; i++) v.step({}); const b = v.crowd.people.map(p => p.id); w.place(-5.5, 0); for (let i = 0; i < 10; i++) w.step({}); w.send(0, 5.5); while (w.goal) w.step({ ...C.REACTS, walls: 2 });
+        console.log(JSON.stringify([a, b, w.trip.path, at(), reading(q, [30, 50])]));""", frames)
+    assert np.allclose(seen, [[0, 1.0, 0.5], [1, 1.0, -2.4]])  # 40 steps after frame 30
+    assert gone == [1, 2]  # the first was about to walk over the robot, so they stay away. Someone new still arrives
+    assert len(path) > 50
+    path = np.array(path)
+    assert np.minimum(np.abs(path[:, 0]), np.abs(path[:, 1])).max() < 1.8
+    assert sums["n"][0] > 0 and sums["straight"][0] / sums["n"][0] < 1e-6  # these two walk perfectly straight
+
+
 @pytest.mark.parametrize("kind", ["Timers", "Seekers", "Wild"])
 def test_the_other_crowds_behave(kind, tmp_path):
     deep, inside, pace, a, b, c, walked_into = node(tmp_path, """

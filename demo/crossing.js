@@ -121,11 +121,13 @@ export function onTheirOwn(people, dodge = 0) {
 }
 
 /** How bad a path is, in metres of progress. push: the price of moving people off a straight line, per metre.
- *  fade: how much less a bump counts at the far end of the path, where the robot's guesses are often wrong. */
-export function price(path, futures, near, goal, push = 0, fade = 0) {
+ *  fade: how much less a bump counts at the far end of the path, where the robot's guesses are often wrong.
+ *  walls: half the width of the corridors, if the crossing has walls. Driving into one costs as much as a bump. */
+export function price(path, futures, near, goal, push = 0, fade = 0, walls = 0) {
   let there = FUTURE, sum = 0, end = 0;
   for (let t = 0; t < FUTURE && there === FUTURE; t++) { const x = path[t][0] - goal[0], y = path[t][1] - goal[1], d = Math.sqrt(x * x + y * y); if (d < ARRIVED) { there = t; end = 0 } else { sum += d; end = d } }
   let c = end + .2 * sum / FUTURE;
+  if (walls) for (let t = 0; t < there; t++) if (Math.min(Math.abs(path[t][0]), Math.abs(path[t][1])) > walls - TOUCH / 2) { c += 10; break }
   for (const f of futures) {
     let hit = 0, close = 0, moved = 0;
     for (let t = 0; t < there; t++) {
@@ -139,13 +141,13 @@ export function price(path, futures, near, goal, push = 0, fade = 0) {
 }
 
 /** Try many paths, imagine the people for each, keep the best, repeat. Returns the best one, and all the first tries to draw. */
-export function plan(bot, goal, near, { wills, push = 0, fade = 0, start = null, tries = 48, rounds = 3, keep = 8, dice }) {
+export function plan(bot, goal, near, { wills, push = 0, fade = 0, walls = 0, start = null, tries = 48, rounds = 3, keep = 8, dice }) {
   const straight = [...Array(KNOTS)].map((_, k) => [TOP_SPEED, k ? 0 : clip(wrap(Math.atan2(goal[1] - bot.y, goal[0] - bot.x) - bot.yaw) / .5, -TOP_TURN, TOP_TURN)]);
   let middle = start || straight, spread = middle.map(() => [.5, .8]), best = { price: Infinity, actions: middle }, seen = [];
   for (let r = 0; r < rounds; r++) {
     const all = [...Array(tries)].map((_, i) => {
       const actions = i === 0 ? best.actions : i === 1 ? straight : i === 2 ? straight.map(() => [0, 0]) : middle.map((m, k) => [clip(m[0] + spread[k][0] * dice.normal(), 0, TOP_SPEED), clip(m[1] + spread[k][1] * dice.normal(), -TOP_TURN, TOP_TURN)]);
-      const path = roll(bot, actions), futures = imagine(path, near, [bot.x, bot.y], wills); return { actions, path, futures, price: price(path, futures, near, goal, push, fade) };
+      const path = roll(bot, actions), futures = imagine(path, near, [bot.x, bot.y], wills); return { actions, path, futures, price: price(path, futures, near, goal, push, fade, walls) };
     }).sort((a, b) => a.price - b.price);
     if (all[0].price < best.price) best = all[0]; if (!r) seen = all.map(a => ({ path: a.path, price: a.price }));
     const top = all.slice(0, keep).map(a => a.actions);
@@ -170,7 +172,7 @@ export class World {
     const all = this.crowd.people.map(p => { const q = back?.get(p.id); return { id: p.id, x: p.x, y: p.y, vx: q ? (p.x - q[0]) / (3 * DT) : 0, vy: q ? (p.y - q[1]) / (3 * DT) : 0, d: Math.hypot(p.x - b.x, p.y - b.y) } }).sort((p, q) => p.d - q.d).slice(0, 2 * NEAREST), own = onTheirOwn(all, dodge);
     return all.slice(0, NEAREST).map((p, i) => ({ ...p, own: own[i] }));
   }
-  /** A tenth of a second. how: { wills, push, fade, dodge, tries, rounds, every: how many tenths of a second it follows a plan for }. */
+  /** A tenth of a second. how: { wills, push, fade, walls, dodge, tries, rounds, every: how many tenths of a second it follows a plan for }. */
   step(how) {
     const { bot, trip } = this;
     this.was.push(new Map(this.crowd.people.map(p => [p.id, [p.x, p.y]]))); if (this.was.length > 4) this.was.shift();
