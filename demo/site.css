@@ -17,6 +17,10 @@
 #say { min-height: 3.9em }
 
 /* Two halves with choices under the first one */
+@media (min-width: 1100px) {                                 /* the line above the marks starts below the words, however many lines they take, and at the same height in both halves */
+  .duel { grid-template-rows: auto 1fr } .side { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid }
+  .side h3 { position: relative; inset: auto; grid-row: 2; align-self: start; padding: calc(17 * var(--u)) var(--m) 0 }
+}
 .duel .choose { position: absolute; left: var(--m); bottom: var(--m); z-index: 2; width: calc(50% - 2 * var(--m)); --ink: var(--b); --paper: var(--a); color: var(--ink); font-size: calc(18 * var(--c)); letter-spacing: 0 }
 
 a.act { text-decoration: none; text-align: center }
