@@ -15,7 +15,7 @@ I ran both versions through the same simulated crossings, which neither had seen
 | Just keep walking | 3.9% | 10.1 s | 8.8% | 11.0 s |
 | React to it | **3.1%** | **9.5 s** | **5.3%** | **10.1 s** |
 
-On average, expecting reactions saves time. In a packed crowd it also prevents bumps; at rush hour, that difference could be luck. It isn't winning by barging through, because slightly fewer people had to make way for it.
+These numbers are from the crowd I built the robot in. On average, expecting reactions saves time. In a packed crowd it also prevents bumps; at rush hour, that difference could be luck. It isn't winning by barging through, because slightly fewer people had to make way for it.
 
 **My first version bumped into someone more than twice as often** (6.9% at rush hour). I looked at how the bumps happened: most of the people it hit had just changed direction, as people do to avoid each other, and it expected them to walk straight on. Now it expects people to make way for each other, plans ten times a second instead of three, and worries less about bumps far ahead.
 
@@ -34,7 +34,8 @@ It didn't pass, because my rule asked for a clear improvement in all three, and 
 - **My rule for how people avoid each other is wrong about real people.** It guesses where someone will be 1.5 seconds later with an error of 35 cm. Assuming they walk straight on gives 32 cm. In my simulated crowd the rule helps, so it had learned how my simulation walks.
 - **The robot still bumped into people less often than my first version:** on 56% of 1,148 trips instead of 61%. Both are high because recorded people can't see the robot, so nobody ever makes way.
 - **I learned a better rule from the recordings.** People sway, so the robot should watch someone for a full second before judging their direction, and people take on the pace of those ahead. On other runs, not used to learn it, the new rule misses by 32 cm, walking straight on by 35 cm and my old rule by 40 cm. The robot also bumped into slightly fewer people with it (50.5% of trips against 53.4%), but only just beyond luck.
-- **The demo doesn't use the new rule,** because my simulated people don't sway and some stop dead. There, the rule that suits real people makes the robot worse.
+- **Then I built a crowd that walks like the recorded people,** and it's now the first one in the demo. They sway, turn little, and slow down rather than swerve. On recordings I hadn't used to build it, it matched far better than any of my other crowds. How they react to the robot is still my own guess.
+- **The better guess didn't make a better driver.** In 2,000 crossings through that crowd, the robot bumped into someone in 2.7% with the new rule and 2.1% with the old one, so it kept the old one. My first version did in 3.4%.
 
 Two limits: no real person has reacted to this robot yet, because the demo's people are simulated and the recorded ones couldn't see it. And "best" means the best route found in the time it had. [Every number is here](docs/plans/the-crossing.md), including the ideas that didn't work.
 
@@ -159,7 +160,7 @@ The install picks up a CPU build of PyTorch on some systems. For an NVIDIA GPU, 
 | `src/whatif/` | The code |
 | `scripts/` | Things you run |
 | `results/` | The numbers behind every table |
-| `demo/` | The demo pages. `crossing.js` holds the crowd and the robot, and `crowds.js` the three other crowds |
+| `demo/` | The demo pages. `crossing.js` holds the crowd and the robot, and `crowds.js` the four other crowds |
 
 ## Status
 

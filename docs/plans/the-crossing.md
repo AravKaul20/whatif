@@ -345,6 +345,22 @@ Two things are not from the recordings. **How people react to the robot** is sti
 
 What I expect, after 360 practice crossings (first version 2.8%, the page's robot 2.2%, new rule 3.3%, new rule without reactions 1.4%): all three could well be no, because bumps are rare here for every robot.
 
+**Result, 28 December 2026: yes, no, no. The page's robot stays as it is.**
+
+| Robot | Rush hour (2,000): bumped someone | Time | Packed (800): bumped someone | Time |
+| --- | --- | --- | --- | --- |
+| First version | 3.4% | 9.53 s | 7.6% | 10.14 s |
+| **Page's robot** | **2.1%** | **9.27 s** | **3.4%** | **9.83 s** |
+| New rule | 2.7% | 9.32 s | 5.2% | 9.78 s |
+| Longer look only | 2.6% | 9.32 s | 4.8% | 9.76 s |
+| New rule, no reactions | 3.2% | 9.77 s | 6.6% | 10.51 s |
+
+1. **The page's robot beats the first version: yes.** −1.2 points (−2.15 to −0.20) and 0.26 s faster. Packed: −4.3 points (−6.3 to −2.3).
+2. **The rule learned from real people is better: no.** 0.55 points *more* (−0.35 to 1.45), which could be luck. Packed, 1.9 points more (0.1 to 3.8).
+3. **Expecting reactions prevents bumps: no.** −0.55 points (−1.50 to 0.40), which could be luck. It saves 0.45 s (0.39 to 0.51). This was asked of the new rule. The page's own robot without reactions was not run in this crowd.
+
+**A rule that predicts people better did not drive better.** One possible reason, not tested: a small average miss is not what matters. Bumps come from the few people who suddenly slow or turn, and a one-second look notices them late. The avoiding rule is wrong on average, but it may keep the robot careful where people are about to meet.
+
 ## Next
 
 - [x] The crossing, the robots and the first check
@@ -355,4 +371,4 @@ What I expect, after 360 practice crossings (first version 2.8%, the page's robo
 - [x] Test it in three crowds that move by other rules (from 5,000,000, 5,100,000 and 5,200,000)
 - [x] Test it among recorded people
 - [x] Learn a rule for how people walk from the recordings, and test it on unused runs
-- [ ] Make the simulated people walk more like the recorded ones, then give the robot the new rule
+- [x] Make the simulated people walk more like the recorded ones, and test the new rule there (from 8,000,000 and 8,100,000)
