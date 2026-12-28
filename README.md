@@ -1,12 +1,31 @@
 # WhatIf
 
+**A robot that finds its way through a busy crowd, and expects people to react to it.**
+
+Click anywhere on the crossing and the robot goes there. Three times a second it tries out 144 routes, imagines how the people nearby would respond to each one, and takes the best it finds. Then switch off its idea that people react, and watch the same crossing again.
+
+**[Play it in your browser](https://aravkaul20.github.io/whatif/demo/)**
+
+[![A robot planning its way through a simulated crowd, seen from above](docs/crossing.png)](https://aravkaul20.github.io/whatif/demo/)
+
+I ran both versions through the same 1,000 simulated crossings, which neither had seen before:
+
+| The robot expects people to | Crossings where it bumped someone | Average time |
+| --- | --- | --- |
+| Just keep walking | 10.2% | 10.6 s |
+| React to it | **6.9%** | **10.2 s** |
+
+People were pushed off their paths slightly less, not more, so it isn't winning by barging through. Two limits: the people are simulated, and "best" means the best route found in the time it had. I also charged the robot for pushing people, to make it more polite. That version passed the test I had fixed in advance, but only just, and it was slower and pushed people further than this one. [Every number is here](docs/plans/the-crossing.md).
+
+# What I learned first
+
 **How can you tell if a robot really understands people, or only looks like it does?**
 
-I trained a model to predict how people will react to a robot's plan before the robot moves. It looked good on the first test. Then I tried to break it, and it broke. This repo holds the model, the tests that caught the problem, and a demo you can play with.
+Before the crossing, I trained a model to predict how people will react to a robot's plan before the robot moves. It looked good on the first test. Then I tried to break it, and it broke. That's why the robot above uses a simple rule instead of a trained model.
 
-**[Play the demo in your browser](https://aravkaul20.github.io/whatif/demo/)**
+**[See the tests that caught it](https://aravkaul20.github.io/whatif/demo/first.html)**
 
-[![Three simulated robots crossing the same street, seen from above](docs/demo.png)](https://aravkaul20.github.io/whatif/demo/)
+[![Three simulated robots crossing the same street, seen from above](docs/demo.png)](https://aravkaul20.github.io/whatif/demo/first.html)
 
 *The first robot has just hit someone. This is a street where the model did well. In others, it's the one that crashes.*
 
@@ -77,7 +96,7 @@ Where it learned, memory worked, and swapping in a stranger's memories ruined it
 
 ## Try the demo
 
-Three robots cross the same street side by side: one assumes everyone keeps walking, one uses the model, and one can see the future. [Open it in your browser](https://aravkaul20.github.io/whatif/demo/), or run it from a copy of this repo with Python and nothing else:
+Three robots cross the same street side by side: one assumes everyone keeps walking, one uses the model, and one can see the future. [Open it in your browser](https://aravkaul20.github.io/whatif/demo/first.html), or run it from a copy of this repo with Python and nothing else:
 
 ```bash
 python -m http.server 8377 --directory demo
@@ -85,7 +104,7 @@ python -m http.server 8377 --directory demo
 
 Then open http://localhost:8377.
 
-## How it works
+## How the trained model works
 
 The model is a small transformer that learns, for each person:
 
@@ -119,11 +138,11 @@ The install picks up a CPU build of PyTorch on some systems. For an NVIDIA GPU, 
 | `src/whatif/` | The code |
 | `scripts/` | Things you run |
 | `results/` | The numbers behind every table |
-| `demo/` | The demo page |
+| `demo/` | The demo pages. `crossing.js` holds the crowd and the robot |
 
 ## Status
 
-Finished: the toy world (passed), the test on real recordings (not passed), the driving test (not passed), learning from many kinds of people (not passed) and remembering people (not passed). Work on whole bodies and longer predictions is on hold. The [roadmap](docs/ROADMAP.md) has the details.
+Finished: the crossing (passed, but only just), the toy world (passed), the test on real recordings (not passed), the driving test (not passed), learning from many kinds of people (not passed) and remembering people (not passed). Work on whole bodies and longer predictions is on hold. The [roadmap](docs/ROADMAP.md) has the details.
 
 ## Credit
 

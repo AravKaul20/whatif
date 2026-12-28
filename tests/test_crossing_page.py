@@ -70,7 +70,7 @@ def test_the_robot_imagines_and_scores_in_the_same_way(tmp_path):
 
 def test_the_same_crowd_can_be_played_again(tmp_path):
     a, b, c, busy = node(tmp_path, """
-        const w = new C.World(3, 100), go = (w, wills) => { w = w.copy(); w.send(0, 6); while (w.goal) w.step({ wills, tries: 12, rounds: 1 }); return [w.trip.path, w.trip.moved.size, w.crowd.people.length, w.alone.people.length] };
+        const w = new C.World(3, 100), go = (w, wills) => { w = w.copy(); w.send(0, 6); while (w.goal) w.step({ wills, tries: 12, rounds: 1 }); return [w.trip.path, w.trip.made.size, w.crowd.people.map(p => p.x)] };
         const busy = []; for (let s = 0; s < 12; s++) { const v = new C.World(50 + s, 100); for (let i = 0; i < 200; i++) { v.step({}); busy.push(v.crowd.people.filter(p => Math.abs(p.x) < 6 && Math.abs(p.y) < 6).length) } }
         console.log(JSON.stringify([go(w, [.2, .5, .8]), go(w, [.2, .5, .8]), go(w, [0]), busy.reduce((a, b) => a + b) / busy.length]));""")
     assert a == b != c
@@ -80,3 +80,11 @@ def test_the_same_crowd_can_be_played_again(tmp_path):
         seen.append((np.abs(crowd.pos) < 6).all(-1).sum(-1).mean())
         crowd.step(np.full((20, 2), 1e3), np.zeros((20, 2)))
     assert abs(np.mean(seen[60:]) - busy) < 5  # as busy as the crossing the robot was tested on
+
+
+@pytest.mark.parametrize("page", ["index.html", "first.html"])
+def test_the_page_scripts_have_no_typos(page, tmp_path):
+    script = (DEMO / page).read_text(encoding="utf-8").split("<script", 1)[1].split(">", 1)[1].split("</script>")[0]
+    (tmp_path / "page.mjs").write_text(script, encoding="utf-8")
+    done = subprocess.run(["node", "--check", str(tmp_path / "page.mjs")], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr

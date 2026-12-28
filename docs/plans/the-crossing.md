@@ -77,9 +77,26 @@ python scripts/grade_crossing.py results/crossing_final.json
 
 Reported beside the rule, and unable to change it: the same robot without a price, and how far people were moved.
 
+**Result, 28 December 2026: passed, but only just.**
+
+| Robot | Hit someone | Time | People moved | Change in bumps, points | Change in time, s | Change in people moved, m |
+| --- | --- | --- | --- | --- | --- | --- |
+| Everyone keeps walking | 10.2% | 10.61 s | 47.3 m | | | |
+| Expects reactions | **6.9%** | **10.20 s** | **43.4 m** | −3.3 (−5.4 to −1.2) | −0.41 (−0.51 to −0.31) | −3.9 (−5.2 to −2.7) |
+| Expects reactions, with a price (the one the rule is about) | 8.1% | 10.59 s | 46.8 m | −2.1 (−4.1 to −0.1) | −0.02 (−0.12 to 0.08) | −0.5 (−1.7 to 0.7) |
+
+- **Expecting reactions helps.** Both robots that do it hit fewer people than the one that does not.
+- **The pass itself is thin.** A second calculation counts only the crossings where exactly one of the two robots hit someone: 64 against 43. If both robots were equally good, a split at least that uneven would come up about 5% of the time ($p = 0.053$). For the robot without a price it is 74 against 41 ($p = 0.003$).
+- **The price did not do its job.** Without it the robot was 0.39 s faster (0.30 to 0.48) and people were moved 3.5 m less (2.4 to 4.5). Its better bump rate in practice did not hold up: here it hit someone 1.2 points more often, which could be luck (−0.5 to 2.9). So the page uses the robot without a price. That choice was made after seeing the result.
+- **Rechecked** with the browser version, which is written separately and has its own crowds (`scripts/crossing_browser_check.js`). On 803 crossings: 12% for "keeps walking", 7% with reactions and 7% with the price. It also counts who the robot itself makes slow down or turn, leaving out ripples through the crowd. That was about 12 people a crossing for all three, so expecting reactions did not win by barging through.
+
+"People moved" compares each person with the same crowd replayed without a robot, so it includes ripples from person to person.
+
+All of this is in simulation, so it says nothing about whether a robot is safe around real people.
+
 ## Next
 
 - [x] The crossing, the robots and the first check
-- [ ] A page where you pick the start, the goal and how busy it is, and can switch reactions on and off
+- [x] A page where you pick the start, the goal and how busy it is, and can switch reactions on and off
 - [x] Make a price for pushing people about, so that the robot does not win by bullying
-- [ ] A final test with its rule fixed first, on crossings nobody has used (seeds from 6,000,000)
+- [x] A final test with its rule fixed first, on crossings nobody has used (seeds from 6,000,000)

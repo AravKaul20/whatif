@@ -4,6 +4,7 @@
 import { DT, FUTURE, KNOTS, TOUCH, roll } from './mind.js';
 
 export const HALF = 6, LANE = 2.5, NEAREST = 12, ARRIVED = .5, ASIDE = 0, WAIT = 1, CARRY_ON = 2;
+export const MADE_WAY = 1; // m/s. Someone made way if the robot itself changed their speed and direction by this much in all
 const SEE = 100 * Math.PI / 180, FAR = 8, CALM = .6, TOP_SPEED = 1.2, TOP_TURN = Math.PI / 2, OUT = 10, WINDOW = 34;
 const WAYS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const clip = (v, a, b) => Math.min(b, Math.max(a, v)), wrap = a => a - 2 * Math.PI * Math.floor((a + Math.PI) / (2 * Math.PI));
@@ -40,14 +41,14 @@ export class Crowd {
     const speed = bot ? Math.max(Math.hypot(bot.vx, bot.vy), 1e-6) : 1;
     for (let i = 0; i < n; i++) {
       const p = P[i]; let tx = p.gx - p.x, ty = p.gy - p.y; const far = Math.max(Math.hypot(tx, ty), 1e-6); tx /= far; ty /= far;
-      let wx = p.speed * tx - p.wander * ty, wy = p.speed * ty + p.wander * tx, look = 0; p.sees = p.waits = false;
+      let wx = p.speed * tx - p.wander * ty, wy = p.speed * ty + p.wander * tx, look = 0, rx = 0, ry = 0; // r: what the robot itself makes them do
       if (bot) {
         const x = p.x - bot.x, y = p.y - bot.y, d = Math.hypot(x, y), turn = wrap(Math.atan2(-y, -x) - p.body), view = Math.abs(turn) < SEE, nearing = (p.vx - bot.vx) * x + (p.vy - bot.vy) * y < 0;
         if (view) p.shown += DT * clip(1 - d / FAR, 0, 1) * (nearing ? 1 : .3);
-        const sees = parked || p.shown > p.patience, e = Math.max(d, 1e-6), ux = x / e, uy = y / e; p.sees = sees && d < FAR; look = turn;
-        if (sees && !parked && p.kind === WAIT && view && nearing && d < 3) { wx = wy = 0; p.waits = true }
+        const sees = parked || p.shown > p.patience, e = Math.max(d, 1e-6), ux = x / e, uy = y / e; look = turn;
+        if (sees && !parked && p.kind === WAIT && view && nearing && d < 3) { rx = -wx / .6; ry = -wy / .6; wx = wy = 0 }
         if (sees && p.kind !== CARRY_ON) { // the robot pushes along the gap, and a little to the side it is not heading for
-          const cx = bot.vx / speed, cy = bot.vy / speed, k = ux * cx + uy * cy, s = p.push * Math.exp((TOUCH - d) / .8) * (view ? 1 : .3); fx[i] += s * (2 * ux - k * cx); fy[i] += s * (2 * uy - k * cy);
+          const cx = bot.vx / speed, cy = bot.vy / speed, k = ux * cx + uy * cy, s = p.push * Math.exp((TOUCH - d) / .8) * (view ? 1 : .3); const a = s * (2 * ux - k * cx), b = s * (2 * uy - k * cy); fx[i] += a; fy[i] += b; rx += a; ry += b;
         }
         p.looking = sees && view && p.looks; p.avoids = sees;
       } else p.looking = p.avoids = false;
@@ -56,8 +57,9 @@ export class Crowd {
       const pace = Math.hypot(p.vx, p.vy); if (pace > .15) p.body = wrap(p.body + wrap(Math.atan2(p.vy, p.vx) - p.body) * DT / .3);
       p.head = wrap(p.head + wrap(p.body + (p.looking ? look : p.glance) - p.head) * DT / .2);
       if (p.avoids) { // nobody who sees the robot walks into it
-        const x = p.x - bot.x, y = p.y - bot.y, d = Math.max(Math.hypot(x, y), 1e-6), s = 2 * Math.exp((TOUCH - d) / .35) / d * DT; p.vx += s * x; p.vy += s * y; p.x += s * x * DT; p.y += s * y * DT;
+        const x = p.x - bot.x, y = p.y - bot.y, d = Math.max(Math.hypot(x, y), 1e-6), s = 2 * Math.exp((TOUCH - d) / .35) / d * DT; rx += s * x / DT; ry += s * y / DT; p.vx += s * x; p.vy += s * y; p.x += s * x * DT; p.y += s * y * DT;
       }
+      p.gave = (p.gave || 0) + Math.hypot(rx, ry) * DT;
     }
     // Each person has dice of their own, so that the robot never changes what anyone else does by chance.
     for (const p of P) { p.dice ??= p.id * 7919 + 13; const d = new Dice(p.dice); p.wander = .95 * p.wander + .03 * d.normal(); if (++p.clock % 8 === 0) { p.glance = .35 * d.normal(); p.looks = d.next() < .6 } p.dice = d.s }
@@ -128,9 +130,9 @@ export function plan(bot, goal, near, { wills, push = 0, start = null, tries = 4
 export class World {
   constructor(seed, busy) { this.crowd = new Crowd(seed, busy); this.bot = { x: 0, y: -HALF, yaw: Math.PI / 2, speed: 0, vx: 0, vy: 0 }; this.goal = null; this.t = 0; this.was = []; this.dice = new Dice(seed + 1); this.trip = null; for (let i = 0; i < 40; i++) this.step({}) }
   copy() { const w = Object.create(World.prototype); return Object.assign(w, this, { crowd: this.crowd.copy(), bot: { ...this.bot }, was: this.was.slice(), dice: new Dice(this.dice.s), trip: null, best: null }) }
-  /** Put the robot down here. Anyone standing there is taken away. */
-  place(x, y) { this.bot = { ...this.bot, x, y, speed: 0, vx: 0, vy: 0 }; this.goal = this.trip = this.best = null; this.crowd.people = this.crowd.people.filter(p => Math.hypot(p.x - x, p.y - y) > 1) }
-  send(x, y) { this.goal = [x, y]; this.best = null; this.k = 0; this.alone = this.crowd.copy(); this.trip = { t: 0, hits: 0, path: [[this.bot.x, this.bot.y]], moved: new Map(), touching: new Set(), bumps: [] } }
+  /** Put the robot down here. Anyone about to walk over that spot is taken away, as in clear_start in crossing.py. */
+  place(x, y) { this.bot = { ...this.bot, x, y, speed: 0, vx: 0, vy: 0 }; this.goal = this.trip = this.best = null; this.crowd.people = this.crowd.people.filter(p => { for (let t = 0; t < 2.5; t += DT) if (Math.hypot(p.x + p.vx * t - x, p.y + p.vy * t - y) < 1) return false; return true }) }
+  send(x, y) { this.goal = [x, y]; this.best = null; this.k = 0; for (const p of this.crowd.people) p.gave = 0; this.trip = { t: 0, path: [[this.bot.x, this.bot.y]], made: new Set(), touching: new Set(), bumps: [] } }
   near() { // the nearest people, with the speed they had over the last 0.3 seconds
     const back = this.was[this.was.length - 4], b = this.bot;
     return this.crowd.people.map(p => { const q = back?.get(p.id); return { id: p.id, x: p.x, y: p.y, vx: q ? (p.x - q[0]) / (3 * DT) : 0, vy: q ? (p.y - q[1]) / (3 * DT) : 0, d: Math.hypot(p.x - b.x, p.y - b.y) } }).sort((p, q) => p.d - q.d).slice(0, NEAREST);
@@ -143,10 +145,10 @@ export class World {
     this.crowd.step(bot, !this.goal); this.t++;
     if (!this.goal) return;
     const [x, y, yaw, speed] = this.best.path[this.k++]; this.bot = { x, y, yaw, speed, vx: (x - bot.x) / DT, vy: (y - bot.y) / DT };
-    this.alone.step(null); trip.t++; trip.path.push([x, y]);
-    const other = new Map(this.alone.people.map(p => [p.id, p])), now = new Set();
+    trip.t++; trip.path.push([x, y]);
+    const now = new Set();
     for (const p of this.crowd.people) {
-      const q = other.get(p.id); if (q) trip.moved.set(p.id, Math.max(trip.moved.get(p.id) || 0, Math.hypot(p.x - q.x, p.y - q.y)));
+      if (p.gave > MADE_WAY) trip.made.add(p.id);
       if (Math.hypot(p.x - x, p.y - y) < TOUCH) { now.add(p.id); if (!trip.touching.has(p.id)) trip.bumps.push([x, y, trip.t]) }
     }
     trip.touching = now;

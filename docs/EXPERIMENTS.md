@@ -785,3 +785,9 @@ By the wording fixed in advance: **watching someone first did not help with peop
 By the fourth crossing, remembering a visitor made the guess 1.5 s ahead at most 6 cm better than not remembering them, when the errors were 21 to 90 cm, and for some habits it made no difference. So the page does not claim that the robot learns you.
 
 All of this is in simulation, so it says nothing yet about real people.
+
+## The crossing: does expecting reactions get a robot through a crowd?
+
+A new direction, with no trained model. The robot uses a simple rule for how people make way, in a crowd that follows different rules. The plan, the rule fixed in advance and every number are in [the plan](plans/the-crossing.md).
+
+**Passed, but only just** (28 December 2026, 1,000 crossings nobody had used, seeds from 6,000,000, 100 people). The robot the rule was about, which also pays a price for pushing people, hit someone in 8.1% of crossings against 10.2% for "everyone keeps walking" (−2.1 points, −4.1 to −0.1) and took as long. The same robot without the price did better on every count: 6.9% (−3.3 points, −5.4 to −1.2) and 0.41 s faster. The price was meant to make it more polite and did not, so the demo does not use it.

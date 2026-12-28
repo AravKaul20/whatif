@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three robots, one street</title>
+<meta name="claude:search" content="An interactive replay of three simulated robots crossing the same crowded street, seen from above. Pick a street, press play or drag the time bar, and compare which robot hesitates, arrives first or hits someone. Below it, charts show how a model that predicts people was tested and where it failed. Blue road-sign look.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15181c);--ink:light-dark(#16191d,#f2f4f5);--soft:light-dark(#555c64,#a9b1b9);--sign:light-dark(#0b57a4,#0a4583);--road:light-dark(#d7dadd,#2a2e34);--line:light-dark(#fff,#4b525a);--bot:light-dark(#e2500b,#ff7a35);--hit:light-dark(#c4001d,#ff4d5e);--rule:light-dark(#c9ced3,#3b4249);--bar:light-dark(#8a939c,#7d8790);--us:light-dark(#0b57a4,#6db1f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.sign{background:var(--sign);color:#fff;padding-bottom:20px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:800;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 14px;max-width:66ch}.sign p{margin:0}a{color:inherit}
+.small{font-size:14px;color:var(--soft)}
+.stage{padding-top:20px}
+#bots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.bot h3{font-size:18px;line-height:1.2;margin:0 0 2px;font-weight:800}.bot p{font-size:15px;line-height:1.35;margin:0 0 8px;color:var(--soft)}
+.bot .now{min-height:1.35em;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}.bot .now.hit{color:var(--hit)}
+canvas{display:block;width:100%;border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+button{font:600 16px/1 Overpass,"Segoe UI",sans-serif;min-height:44px;min-width:44px;padding:4px 14px 0;border:2px solid var(--rule);border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--sign);border-color:var(--sign);color:#fff}
+#play{min-width:92px;background:var(--bot);border-color:var(--bot);color:light-dark(#fff,#15181c)}
+:focus-visible{outline:3px solid var(--us);outline-offset:2px}
+#time{flex:1 1 200px;height:44px;accent-color:var(--bot)}
+label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}label input{width:20px;height:20px;accent-color:var(--sign)}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,4vw,56px)}
+.steps section{border-top:4px solid var(--ink);padding-top:14px}
+.b{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 12px;align-items:center;margin:0 0 10px;font-size:15px;line-height:1.25}
+.t{position:relative;height:26px}.t i{position:absolute;top:0;bottom:0;background:var(--bar);border-radius:0 3px 3px 0}.t i.us{background:var(--us)}.t b{position:absolute;top:4px;font-size:15px;line-height:20px;white-space:nowrap;font-variant-numeric:tabular-nums}.t u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+ol{margin:0;padding-left:1.4em;max-width:66ch}li{margin:0 0 12px;padding-left:.3em}
+figure{margin:18px 0 14px}figcaption{font-size:14px;color:var(--soft);margin-bottom:12px}
+a.go{display:inline-block;font-weight:600;background:var(--sign);color:#fff;text-decoration:none;padding:12px 18px 8px;border-radius:6px;margin:6px 0 0}
+.d{position:relative;height:26px;border-radius:3px;background:linear-gradient(var(--rule),var(--rule)) 0 50%/100% 1px no-repeat}.d i{position:absolute;top:7px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--us);border:2px solid var(--bg);box-sizing:content-box;margin-top:-2px}.d u{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--ink)}.d s{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dashed var(--bar)}
+.l{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:4px 12px;align-items:center;margin:0 0 10px;font-size:15px;line-height:1.25;font-variant-numeric:tabular-nums}.l b{text-align:right}
+.scroll{overflow-x:auto}table{border-collapse:separate;border-spacing:3px;font-size:15px;line-height:1.2;font-variant-numeric:tabular-nums;width:100%}th{text-align:left;font-weight:600;padding:4px 6px}thead th{vertical-align:bottom;font-size:14px}td{text-align:center;padding:9px 4px 7px;border-radius:3px}td:last-child{border-left:3px solid var(--bg)}
+@media(min-width:641px){.bot p:not(.now){min-height:2.7em}}
+@media(max-width:640px){#bots,.steps{grid-template-columns:minmax(0,1fr)}.b{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="band sign"><div class="in"><h1>Three robots, one street</h1>
+<p>Each robot has to get to the far end without touching anyone. They plan in exactly the same way and differ only in how they imagine people will move. You can also <a href="you.html">walk past one yourself</a>. This is the first part of the project: <a href="./">the newest robot crosses a whole crowd</a>.</p></div></header>
+<main>
+<div class="band stage"><div class="in">
+<div id="bots"></div>
+<div class="row"><button id="play">Pause</button><input id="time" type="range" min="0" max="100" step="0.1" value="0" aria-label="Time"><button id="fast" aria-pressed="false">2× speed</button><label><input id="show" type="checkbox" checked>Show what each robot imagines</label></div>
+<div class="row" id="pick" role="group" aria-label="Choose a street"></div>
+<p class="small" id="note" style="margin-top:14px"></p>
+</div></div>
+<div class="band"><div class="in">
+<h2>How can you tell if a robot really understands people?</h2>
+<p>This project trained a model to predict how people react to a robot's plan before the robot moves. It scored well in the world it learned in. The harder tests below show how little that meant.</p>
+<div class="steps" style="margin-top:32px">
+<section><h2>In its own world, it looked good</h2>
+<p>The model learned from simulated people. Then the same person was replayed with a different robot plan, so the true change in their path was known. A score of 1 means the model got that change exactly right. A score of 0 is no better than assuming nobody reacts.</p>
+<figure><figcaption>Reaction score in the world it learned in, average of three training runs</figcaption><div id="f1"></div></figure>
+<p>Seeing which way people face helped, because someone who hasn't noticed the robot won't make way for it.</p></section>
+<section><h2>With new people, it got reactions wrong</h2>
+<p>A second simulation has people who follow different rules. They have places to go, avoid each other and notice the robot at different moments. Some step aside, some wait and some carry on.</p>
+<figure><figcaption>Reaction score of the model that sees heads</figcaption><div id="f2"></div></figure>
+<p>Below zero is worse than assuming nobody reacts. When the robot could only drive on or stop, the score was about zero. The model had learned the rules of its first world, not something true of people in general.</p></section>
+<section><h2>Real people make room, but show no response to a turn</h2>
+<p>The next test used motion capture of people sharing a room with a real robot. No model was involved, just a count of who ended up further from the robot's side than similar walkers did. The thin upright line marks what luck gives.</p>
+<figure><figcaption>Share of moments when people ended up further to the side away from the robot</figcaption><div id="f3"></div></figure>
+<p>To make sure a reaction could be seen at all, made-up ones were planted in the recordings first. The turning test found a planted step of 10 cm in 94% of tries. So these recordings don't show the kind of reaction the model was built to predict.</p></section>
+<section id="gate"><h2>Driving, the simpler model did better</h2>
+<p>Last, the models drove a robot down 600 new simulated streets. The pass rule was fixed before the run: hit fewer people than a robot that assumes everyone keeps walking, and take no longer.</p>
+<figure><figcaption>Share of streets where the robot hit someone. Each model is the average of three training runs</figcaption><div id="f4"></div></figure>
+<p>The model that knows the robot's plan, which is the one in the streets above, didn't pass. Its lead over the simple robot could be luck, and it took about 0.3 seconds longer. The same model without the plan hit fewer people, though it was just as slow. Wrong guesses about reactions may have misled the robot, but that wasn't tested.</p></section>
+</div></div></div>
+<div class="band"><div class="in">
+<h2>Would meeting more kinds of people fix it?</h2>
+<p>The first model only ever met one kind of person. So I trained 25 more in worlds with one to five kinds: people who turn away, slow down, hurry past, always dodge to the same side, or come closer for a look. Then all of them faced the second simulation, which none had seen.</p>
+<div class="steps" style="margin-top:32px">
+<section><h2>Variety helped, but not enough to pass</h2>
+<figure><figcaption>Reaction score with new people. Each dot is one trained model, the upright bar is their average, and the dashed line is "nobody reacts"</figcaption><div id="f5"></div></figure>
+<p>More variety gave better scores at every step. But even with five kinds, the average is still below zero, so the models failed the pass rule, which was fixed before any training.</p></section>
+<section><h2>The models got humbler, not wiser</h2>
+<figure><figcaption>How big the predicted changes were, compared with the true ones</figcaption><div id="f6"></div></figure>
+<p>A score can rise because guesses point the right way more often, or just because they get smaller. Here they only got smaller. The match in direction, where 1 is perfect and 0 is chance, was <b id="m1"></b> with one kind and <b id="m5"></b> with five. The first model's match, <b id="m0"></b>, was a little better than either.</p></section>
+</div>
+<h2 style="margin-top:44px">Learning one kind of person can hurt with the next</h2>
+<p>Each row is what a model learned from, and each column is who it then met. Blue is better than assuming nobody reacts, and orange is worse.</p>
+<div class="scroll"><table id="f7"></table></div>
+<p class="small" style="margin-top:10px">Reaction scores in new scenes. The last row averages five models. The last column is the second simulation, on 600 streets not used before, where the first model scored −0.15. Even models that met all five kinds do badly with hurriers.</p>
+</div></div>
+<div class="band"><div class="in" style="border-top:4px solid var(--ink);padding-top:clamp(24px,4vw,44px)">
+<h2>What if it could remember you?</h2>
+<p>Two people can look the same and still do opposite things. So I trained five models with a memory. Before each test, they could watch up to three earlier meetings with the same person from start to finish.</p>
+<div class="steps" style="margin-top:32px">
+<section><h2>Where it learned, memory worked</h2>
+<figure><figcaption>Reaction score with new people of the five kinds it grew up with. Each dot is one model, the upright bar is their average, and the dashed line is "nobody reacts"</figcaption><div id="f8"></div></figure>
+<p>The last row is the trick test. The model gets someone else's memories without being told, and its score drops below zero. So it really was using what it knew about that person.</p></section>
+<section><h2>With people who follow new rules, it backfired</h2>
+<figure><figcaption>The same five models in the second simulation, on 600 streets not used before, on the same scale</figcaption><div id="f9"></div></figure>
+<p>The more it remembered, the worse it did. Its guesses grew from <b id="b0"></b> to <b id="b3"></b> of the true size, but still pointed the right way no more often than chance. The models got bolder, not wiser, and failed the pass rule. Perhaps they took new behaviour for the closest thing they already knew, but I haven't tested that.</p></section>
+</div>
+</div></div>
+<div class="band sign" style="padding-bottom:clamp(24px,4vw,52px)"><div class="in">
+<h2>Try it on yourself</h2>
+<p>Cross the street in front of one of these robots, and see where it thinks you'll go. One of them remembers your last three crossings. The model runs in your browser.</p>
+<a class="go" style="background:#fff;color:#0b57a4;margin-top:18px" href="you.html">Walk past the robot</a>
+</div></div>
+<div class="band"><div class="in">
+<h2>Seven checks worth running</h2>
+<p>The first test alone would have made this look like a success. These are worth asking of any robot that claims to understand people.</p>
+<ol>
+<li><b>Test it somewhere it didn't learn.</b> The reaction score fell from 0.39 to −0.17 when the people followed different rules.</li>
+<li><b>Take away the clever part.</b> Without the robot's plan, the model drove more safely.</li>
+<li><b>Compare it with plain caution.</b> Giving people more room made the simple robot slower but no safer, so caution doesn't explain the model's fewer crashes.</li>
+<li><b>Plant a reaction you know is there.</b> If the test can't find it, finding nothing in real people means nothing.</li>
+<li><b>Fix the pass rule before looking.</b> Otherwise the result with fewer crashes is easy to call a win.</li>
+<li><b>Ask if it got wiser or just quieter.</b> A better score can come from smaller guesses. Check their size and direction separately.</li>
+<li><b>Swap in a stranger's memories.</b> If nothing changes, it isn't really using them. Then run the swap somewhere new. The gap was large where the model learned and almost gone in the second simulation.</li>
+</ol>
+<h2 style="margin-top:36px">What this doesn't show</h2>
+<p>All the driving was in simulation, so none of it says a robot would be safe around real people. The recordings cover one room, and people there may respond in ways a sideways count misses, such as slowing down.</p>
+<p class="small">Real recordings: <a href="https://zenodo.org/records/10407223">THÖR-MAGNI</a>, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code, rules and every result: <a href="https://github.com/AravKaul20/whatif">github.com/AravKaul20/whatif</a>.</p>
+</div></div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const who=[['walks','Everyone keeps walking','Assumes nobody changes speed or direction.'],['model','Our trained model','Imagines how each person may react to its plan.'],['knows','Knows the future','Looks inside the simulation. No real robot can do this.']];
+$('bots').innerHTML=who.map(([k,n,d])=>`<div class="bot"><h3>${n}</h3><p>${d}</p><p class="now" id="now-${k}">Loading</p><canvas id="c-${k}" role="img" aria-label="Street seen from above: ${n}"></canvas></div>`).join('');
+let data,street,t=0,last=0,on=!calm,speed=1,end=100;
+const css=n=>{const s=document.createElement('i');s.style.color=`var(${n})`;document.body.append(s);const c=getComputedStyle(s).color;s.remove();return c};
+let C={};const paint=()=>{for(const n of['road','line','ink','bot','hit','soft','us'])C[n]=css('--'+n)};paint();
+const mix=(a,b,f)=>a+(b-a)*f;
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function draw(k){
+  const c=$('c-'+k),f=street[k],w=c.clientWidth,wide=innerWidth<=640,Y=wide?2.3:3,L=9.6,m=wide?w/L:w/(2*Y),h=wide?m*2*Y:m*L,d=devicePixelRatio||1;
+  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);c.style.height=h+'px'}
+  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.fillStyle=C.road;g.fillRect(0,0,w,h);
+  // street metres to screen: x goes up on a wide page, right on a phone
+  const P=(x,y)=>wide?[(x+.8)*m,h/2-y*m]:[w/2-y*m,h-(x+.8)*m],A=a=>wide?-a:-a-Math.PI/2;
+  const n=f.robot.length-1,s=Math.min(t,n),i=Math.min(Math.floor(s),n),j=Math.min(i+1,n),q=s-i;
+  g.fillStyle=C.line;for(let y=-Y;y<Y;y+=.8){const[a,b]=P(8,y),[e,r]=P(7.75,y+.4);g.fillRect(Math.min(a,e),Math.min(b,r),Math.abs(a-e),Math.abs(b-r))}
+  const at=(o,p)=>[mix(o[i][p][0],o[j][p][0],q)/100,mix(o[i][p][1],o[j][p][1],q)/100];
+  const rx=mix(f.robot[i][0],f.robot[j][0],q)/100,ry=mix(f.robot[i][1],f.robot[j][1],q)/100,people=f.people[0].map((_,p)=>at(f.people,p));
+  if($('show').checked&&t<n){let th=null;for(const x of f.thoughts)if(x[0]<=i+1)th=x;
+    if(th){g.strokeStyle=C.us;g.lineWidth=1.6;g.globalAlpha=.55;for(const fut of th[1])people.forEach(([x,y],p)=>{if(Math.hypot(x-rx,y-ry)>4)return;g.beginPath();g.moveTo(...P(x,y));const gone=Math.floor((i-th[0]+1)/5);fut.forEach((fr,z)=>{if(z>=gone)g.lineTo(...P(fr[p][0]/100,fr[p][1]/100))});g.stroke()});g.globalAlpha=1}}
+  g.strokeStyle=C.bot;g.lineWidth=3;g.beginPath();f.robot.slice(0,i+1).forEach((r,z)=>g[z?'lineTo':'moveTo'](...P(r[0]/100,r[1]/100)));g.lineTo(...P(rx,ry));g.stroke();
+  people.forEach(([x,y],p)=>{const[a,b]=P(x,y),r=.25*m,hd=A(f.head[i][p]+wrap(f.head[j][p]-f.head[i][p])*q),seen=f.noticed[i][p];
+    g.save();g.translate(a,b);g.rotate(hd);g.fillStyle=seen?C.ink:C.road;g.strokeStyle=C.ink;g.lineWidth=2;
+    g.beginPath();g.moveTo(r*.75,-r*.6);g.lineTo(r*1.55,0);g.lineTo(r*.75,r*.6);g.fillStyle=C.ink;g.fill();
+    g.fillStyle=seen?C.ink:C.road;g.beginPath();g.arc(0,0,r-1,0,7);g.fill();g.stroke();g.restore()});
+  const[a,b]=P(rx,ry),r=.25*m,hit=f.hit!==null&&t>=f.hit;g.fillStyle=C.bot;g.beginPath();g.roundRect(a-r,b-r,2*r,2*r,r*.35);g.fill();
+  if(hit){const o=f.robot[f.hit],[u,v]=P(o[0]/100,o[1]/100);g.strokeStyle=C.hit;g.lineWidth=4;g.beginPath();g.arc(u,v,.62*m,0,7);g.stroke()}
+  const e=$('now-'+k);e.className='now'+(hit?' hit':'');e.textContent=(hit?`Hit someone at ${(f.hit*data.dt).toFixed(1)} s. `:'')+(t>=n?`Arrived in ${f.took.toFixed(1)} s`:hit?'':`${(t*data.dt).toFixed(1)} s`);
+}
+const all=()=>{if(data){$('time').value=t;$('time').setAttribute('aria-valuetext',(t*data.dt).toFixed(1)+' seconds');who.forEach(w=>draw(w[0]))}};
+const play=v=>{on=v;$('play').textContent=on?'Pause':t>=end?'Replay':'Play';last=0;if(on)requestAnimationFrame(tick)};
+function tick(now){if(!on)return;if(last)t=Math.min(end,t+(now-last)/1000/data.dt*speed);last=now;all();if(t>=end)play(false);else requestAnimationFrame(tick)}
+function choose(i,go=true){street=data.streets[i];end=Math.max(...who.map(w=>street[w[0]].robot.length-1));$('time').max=end;t=0;document.querySelectorAll('#pick button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));all();const was=on;on=false;if(go&&!was)play(true);else play(was||go)}
+$('play').onclick=()=>{if(!on&&t>=end)t=0;play(!on)};
+$('time').oninput=e=>{play(false);t=+e.target.value;all();$('play').textContent=t>=end?'Replay':'Play'};
+$('fast').onclick=e=>{speed=speed===1?2:1;e.currentTarget.setAttribute('aria-pressed',speed===2)};
+$('show').onchange=all;
+new MutationObserver(()=>{paint();all()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{paint();all()});
+const resized=new ResizeObserver(all);resized.observe($('bots'));
+fetch('streets.json').then(r=>r.json()).then(d=>{data=d;
+  $('pick').innerHTML=d.streets.map((s,i)=>`<button aria-pressed="false">Street ${i+1}</button>`).join('');
+  $('pick').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>choose(i));
+  const n=d.streets.filter(s=>who.some(w=>s[w[0]].hit!==null)).length;
+  $('note').textContent=`Orange square: the robot. Circles: people, facing the way the point shows, filled in once they have noticed the robot. Blue lines: where the robot thinks people will be over the next 3 seconds. Everyone here is simulated. These ${d.streets.length} streets were picked from ${d.from} so that ${n} of them show a crash, which is far more than usual.`;
+  const first=Math.max(0,d.streets.findIndex(s=>s.walks.hit!==null&&s.model.hit===null));document.fonts.ready.then(()=>choose(first,!calm));
+}).catch(()=>{who.forEach(w=>$('now-'+w[0]).textContent='The streets did not load. Open this page through a web server.')});
+// rows: [label, value, text, ours?, luck line?]. The scale runs from lo to hi, and leaves room for the text.
+const bars=(id,lo,hi,rows)=>{const x=v=>(v-lo)/(hi-lo)*82;$(id).innerHTML=rows.map(([n,v,s,us,l])=>{const a=x(Math.min(v,0)),b=x(Math.max(v,0));return`<div class="b"><span>${n}</span><div class="t"><i class="${us?'us':''}" style="left:${a}%;width:${b-a}%"></i>${l!==undefined?`<u style="left:${x(l)}%"></u>`:lo<0?`<u style="left:${x(0)}%"></u>`:''}<b style="left:calc(${Math.max(b,x(l??0))}% + 8px)">${s}</b></div></div>`}).join('')};
+bars('f1',0,.72,[['Sees path and head',.39,'0.39',1],['Sees the path only',.25,'0.25'],['Best possible with the head',.72,'0.72']]);
+bars('f2',-.2,.45,[['Where it learned',.39,'0.39',1],['New simulated people',-.17,'−0.17',1]]);
+bars('f3',0,70,[['The robot is in their way',61.6,'61.6%',1,48],['The robot turns',51.4,'51.4%',1,50.6]]);
+fetch('results.json').then(r=>r.json()).then(({planners:p,caution})=>{const f=v=>v.toFixed(1)+'%',c=caution.find(m=>m.margin===p.plan.as_careful);
+bars('f4',0,8,[['Everyone keeps walking',p.walks.collisions,f(p.walks.collisions)],['The same, giving people more room',c.collisions,f(c.collisions)],['Model that knows the plan',p.plan.collisions,f(p.plan.collisions),1],['Model without the plan',p.no_plan.collisions,f(p.no_plan.collisions),1]])}).catch(()=>{$('f4').textContent='The results did not load. Open this page through a web server.'});
+fetch('chapter2.json').then(r=>r.json()).then(({steps,first,table})=>{
+const n=(v,d=2)=>(v<0&&+v.toFixed(d)?'−':'')+Math.abs(v).toFixed(d),x=v=>(v+.45)/.5*96+2,name=k=>k===1?'1 kind':k+' kinds';
+$('f5').innerHTML=[['First model',first],...steps.map((s,i)=>[name(i+1),s])].map(([t,s])=>`<div class="l"><span>${t}</span><div class="d" role="img" aria-label="${s.models.map(v=>n(v)).join(', ')}"><s style="left:${x(0)}%"></s>${s.models.map(v=>`<i style="left:${x(v)}%" title="${n(v)}"></i>`).join('')}<u style="left:${x(s.score)}%"></u></div><b>${n(s.score)}</b></div>`).join('');
+bars('f6',0,1.1,[...steps.map((s,i)=>[name(i+1),s.boldness,(100*s.boldness).toFixed(0)+'%',1]),['The true change',1,'100%']]);
+$('m1').textContent=n(steps[0].match);$('m5').textContent=n(steps[4].match);$('m0').textContent=n(first.match);
+const T=['Turners','Slowers','Hurriers','Same-siders','The curious'];
+$('f7').innerHTML='<thead><tr><th scope="col">Learned from</th>'+[...T,'New rules'].map(t=>`<th scope="col" style="text-align:center">${t}</th>`).join('')+'</tr></thead><tbody>'+table.map((r,i)=>`<tr><th scope="row">${T[i]||'All five'}</th>`+r.map(v=>`<td style="background:color-mix(in oklab,var(--${v<0?'bot':'us'}) ${Math.round(Math.min(Math.abs(v)/.6,1)*50)}%,var(--road))">${n(v)}</td>`).join('')+'</tr>').join('')+'</tbody>'}).catch(()=>{$('f5').textContent='The results did not load. Open this page through a web server.'});
+fetch('chapter3.json').then(r=>r.json()).then(({practice,exam})=>{
+const n=v=>(v<0&&+v.toFixed(2)?'−':'')+Math.abs(v).toFixed(2),x=v=>(v+.35)/.9*96+2,T=['Never met','1 meeting','2 meetings','3 meetings','A stranger’s 3'];
+for(const[id,rows]of[['f8',practice],['f9',exam]])$(id).innerHTML=rows.map((s,i)=>`<div class="l"><span>${T[i]}</span><div class="d" role="img" aria-label="${s.models.map(n).join(', ')}"><s style="left:${x(0)}%"></s>${s.models.map(v=>`<i style="left:${x(v)}%" title="${n(v)}"></i>`).join('')}<u style="left:${x(s.score)}%"></u></div><b>${n(s.score)}</b></div>`).join('');
+$('b0').textContent=(100*exam[0].boldness).toFixed(0)+'%';$('b3').textContent=(100*exam[3].boldness).toFixed(0)+'%'}).catch(()=>{$('f8').textContent='The results did not load. Open this page through a web server.'});
+}
+</script></body></html>
