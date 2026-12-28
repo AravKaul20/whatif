@@ -1,160 +1,141 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cross the crowd</title>
-<meta name="description" content="Send a robot through a busy crossing and watch it find a way. Switch off its idea that people react to it, and see the same crossing again.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#15181c);--ink:light-dark(#16191d,#f2f4f5);--soft:light-dark(#555c64,#a9b1b9);--sign:light-dark(#0b57a4,#0a4583);--road:light-dark(#d7dadd,#2a2e34);--line:light-dark(#eef0f1,#363c43);--who:light-dark(#4a525a,#aab2ba);--bot:light-dark(#d94a0b,#ff7a35);--hit:light-dark(#c4001d,#ff4d5e);--rule:light-dark(#8d959d,#5b646d);--us:light-dark(#0b57a4,#6db1f5)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,2.6vw,36px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
-.sign{background:var(--sign);color:#fff}.sign p{margin:0}
-h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin:0 0 10px;text-wrap:balance}
-h2{font-size:clamp(22px,2.6vw,28px);line-height:1.2;font-weight:800;margin:0 0 10px;text-wrap:balance}h3{font-size:17px;line-height:1.3;margin:0 0 6px;font-weight:800}
-p{margin:0 0 14px;max-width:66ch}a{color:inherit}.small{font-size:15px;color:var(--soft)}
-.play{display:grid;grid-template-columns:minmax(0,min(620px,82vh)) minmax(280px,1fr);gap:20px 32px;align-items:start}
-canvas{display:block;width:100%;aspect-ratio:1;border-radius:6px;cursor:crosshair;touch-action:manipulation}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
-button{font:600 16px/1.15 Overpass,"Segoe UI",sans-serif;min-height:44px;padding:7px 14px 4px;border:2px solid var(--rule);border-radius:6px;background:transparent;color:inherit;cursor:pointer;touch-action:manipulation}
-button[aria-pressed=true]{background:var(--sign);border-color:var(--sign);color:#fff}
-:focus-visible{outline:3px solid var(--us);outline-offset:2px}
-#say{min-height:4.2em;margin:0 0 14px;font-weight:600;font-size:18px;line-height:1.4}#say.hit{color:var(--hit)}
-label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}label input{flex:none;width:20px;height:20px;accent-color:var(--sign)}
-.scroll{overflow-x:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;font-size:16px;line-height:1.3}th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}td{white-space:nowrap}thead th{font-size:14px;color:var(--soft);font-weight:600;vertical-align:bottom}tbody th{font-weight:600}
-@media(max-width:820px){.play{grid-template-columns:minmax(0,1fr)}#say{min-height:2.8em}}
-</style></head><body>
-<header class="band sign"><div class="in"><h1>Cross the crowd</h1>
-<p>Click anywhere on the crossing to send the robot there. It tries out 144 routes ten times a second and takes the best one it finds. Drag the robot to start somewhere else. <a href="story.html">Read how I built it</a>.</p></div></header>
-<main>
-<div class="band"><div class="in play">
-<div><canvas id="c" tabindex="0" role="application" aria-label="Busy crossing seen from above. Arrow keys move a marker, Enter sends the robot to it, and S puts the robot down there."></canvas>
-<p class="small" style="margin:10px 0 0">Orange square: the robot. Thin lines: routes it is considering. Blue people have slowed down or turned to make way for it.</p></div>
-<div>
+<meta name="description" content="Send a robot through a busy crossing and watch it find a way.">
+<meta name="color-scheme" content="only light">
+<meta property="og:title" content="Cross the crowd"><meta property="og:description" content="Send a robot through a busy crossing and watch it find a way."><meta property="og:image" content="https://aravkaul20.github.io/whatif/docs/crossing.png">
+<link rel="stylesheet" href="kit/kit.css"><link rel="stylesheet" href="site.css">
+</head><body><main>
+<section class="dark play" id="cross">
+<canvas class="fig" id="c" tabindex="0" role="application" aria-label="Busy crossing seen from above. Arrow keys move a marker, Enter sends the robot to it, and S puts the robot down there."></canvas>
+<header class="head"><h1>Cross the crowd</h1><button class="icon" type="button" aria-label="About this crossing" aria-describedby="about" data-tip="about"><i>i</i></button>
+<p>Click where the robot should go. Outlines are where it expects people next.</p>
+<div class="note" id="about" role="tooltip" popover="manual">Everyone here is simulated. Ten times a second the robot tries 144 routes. The thin lines are some of them, and the thick line is its choice. A line behind someone means they slowed down or turned to make way. A cross marks a bump. Drag the robot to start somewhere else. It’s a Unitree Go2, drawn larger than life.</div></header>
+<div class="panel">
 <p id="say" role="status"></p>
-<h3 id="h1">What does the robot expect people to do?</h3>
-<div class="row" id="robots" role="group" aria-labelledby="h1"><button data-n="reacts">React to it</button><button data-n="blind">Just keep walking</button></div>
-<div class="scroll" style="margin-bottom:6px"><table><thead><tr><th>This crossing, if it expects people to</th><th>Time</th><th>People bumped</th><th>People who made way</th></tr></thead><tbody id="rows"></tbody></table></div>
-<p class="small">Switching plays the same crossing again, with the same people.</p>
-<h3 id="h2">How busy is it?</h3>
-<div class="row" id="busy" role="group" aria-labelledby="h2"><button data-n="60">Busy</button><button data-n="100">Rush hour</button><button data-n="140">Packed</button></div>
-<h3 id="h3">How do people move?</h3>
-<div class="row" id="kind" role="group" aria-labelledby="h3"><button data-n="Lifelike">Like real people</button><button data-n="Crowd">Keep their distance</button><button data-n="Timers">Careful</button><button data-n="Seekers">Gap finders</button><button data-n="Wild">Unpredictable</button></div>
-<p class="small" id="about"></p>
-<div class="row" style="margin-bottom:6px"><button id="fresh">New crowd</button><button id="pause" aria-pressed="false">Pause</button></div>
-<label><input type="checkbox" id="routes" checked>Show the routes it is considering</label>
-<label><input type="checkbox" id="guess">Show where it thinks people will go</label>
-</div></div></div>
-<div class="band" style="padding-top:0"><div class="in">
-<h2>Does expecting reactions help?</h2>
-<p>Yes, in this simulation. On average it saves time, and in a packed crowd it also prevents bumps. These results are from the crowd I built the robot in, where people keep their distance. I ran both robots through the same crossings, which neither had seen before: 2,000 at rush hour and 600 packed.</p>
-<div class="scroll" style="max-width:680px;margin-bottom:14px"><table><thead><tr><th>It expects people to</th><th>Rush hour: bumped someone</th><th>Time</th><th>Packed: bumped someone</th><th>Time</th></tr></thead><tbody><tr><th scope="row">React to it</th><td>3.1%</td><td>9.5 s</td><td>5.3%</td><td>10.1 s</td></tr><tr><th scope="row">Just keep walking</th><td>3.9%</td><td>10.1 s</td><td>8.8%</td><td>11.0 s</td></tr></tbody></table></div>
-<p>At rush hour, the difference in bumps is small enough to be luck. The half second it saves is not. And it isn't winning by barging through: slightly fewer people had to make way for it, not more.</p>
-<h2 style="margin-top:36px">How I halved the bumps</h2>
-<p>My first version bumped into someone in 6.9% of the same rush-hour crossings. Most of those people never make way or hadn't noticed the robot, and most had just changed direction, as people do to avoid <em>each other</em>. The robot expected them to walk straight on, so it saw the bump coming too late. Three changes got it down to 3.1%:</p>
-<ul><li>It expects people to make way for each other, not only for the robot.</li><li>It makes a new plan ten times a second instead of three.</li><li>It worries less about bumps two or three seconds away, because its guesses that far ahead are often wrong.</li></ul>
-<p><b>Other ideas didn't work.</b> Keeping more distance made it slower, and it bumped into more people. Watching who makes way didn't help. Neither did charging it for pushing people aside, which was meant to make it more polite.</p>
-<h2 style="margin-top:36px">What if people move differently?</h2>
-<p>I built the robot in one crowd, so it might only suit how that crowd moves. I tested it in four others that follow different rules, without changing it. You can pick them all above.</p>
-<div class="scroll" style="max-width:680px;margin-bottom:14px"><table><thead><tr><th>Crowd</th><th>First version bumped someone</th><th>This one did</th></tr></thead><tbody><tr><th scope="row">Like real people</th><td>3.4%</td><td>2.1%</td></tr><tr><th scope="row">Keep their distance</th><td>6.9%</td><td>3.1%</td></tr><tr><th scope="row">Careful</th><td>2.6%</td><td>1.7%</td></tr><tr><th scope="row">Gap finders</th><td>4.1%</td><td>2.5%</td></tr><tr><th scope="row">Unpredictable</th><td>12.5%</td><td>6.3%</td></tr></tbody></table></div>
-<p><b>It clearly beat the first version among people who walk like real ones,</b> which I tested last. The last three crowds in the table were an earlier test, and it didn't pass: it had to clearly win in all three, and did in two. The careful crowd is so good at avoiding collisions that the difference there could be luck. It was faster in all of them.</p>
-<p>Unpredictable people are still hard: it bumps into someone three times as often as among people who walk like real ones.</p>
-<h2 style="margin-top:36px">What about real people?</h2>
-<p>I also sent it through <a href="https://doi.org/10.34735/ped.2013.4">recordings of real people</a> walking through a crossing in Germany, made by Forschungszentrum Jülich. That test had a no and a yes.</p>
-<p><b>No: my rule for how people avoid each other is wrong about real people.</b> Its guess of where someone would be 1.5 seconds later was 35 cm off. Simply assuming they walk straight on was 32 cm off. In my simulated crowd the rule helps, so it had learned how my simulation walks.</p>
-<p><b>Yes: this robot still bumped into people less often than my first version,</b> on 56% of 1,148 trips instead of 61%. Both numbers are high because people in a recording can't see the robot, so nobody ever makes way. My own simulated crowd is much harder too when it's played back like that: 46%.</p>
-<p><b>So I learned a better rule from the recordings.</b> Two things helped. People sway as they walk, so the robot should watch someone for a full second before judging where they're going. And people take on the pace of those walking ahead of them. On other recordings, which I hadn't used to learn it, the new rule was 32 cm off, walking straight on was 35 cm off, and my old rule was 40 cm off.</p>
-<p><b>Then I built a crowd that walks like the recorded people.</b> It's the one you see first above. They sway, turn little, and slow down rather than swerve. On recordings I hadn't used to build it, it matched far better than any of my other crowds. How they react to the robot is still my own guess, because nobody in the recordings met one.</p>
-<p><b>The better guess didn't make a better driver.</b> In 2,000 crossings through that crowd, the robot bumped into someone in 2.7% with the new rule and 2.1% with the old one, so it kept the old one. I don't know why yet. Perhaps what matters isn't guessing well on average, but noticing the few people who suddenly slow down or turn.</p>
-<h2 style="margin-top:36px">How it finds a way</h2>
-<p>Ten times a second, the robot makes up 48 routes for its next three seconds and imagines how the 12 nearest people would respond to each one. It scores every route: far from the goal is bad, close to people is worse, and bumping into someone is worst. Then it makes up new routes near the best eight, twice more, and drives the first tenth of a second of the winner.</p>
-<p>It doesn't know how these people really decide. It has one simple rule: people look ahead to the closest moment and step away from where the robot, or another person, will be. The crowd plays by different rules. Some step aside, some stop and wait, some never give way, and some haven't noticed the robot.</p>
-<h2 style="margin-top:36px">What this doesn't show</h2>
-<p>The people on this page are simulated, and the recorded ones couldn't react. So this says nothing about whether a robot would be safe around real people. And the winner is the best route it found in the time it had, which may not be the best one there is.</p>
-<h2 style="margin-top:36px">What I learned first</h2>
-<p>Before this, I trained models to predict how people react to a robot. They looked good until I tested them on people who follow different rules. That's why this robot uses a simple rule instead of a trained model. <a href="first.html">See the tests that caught it</a>, or <a href="you.html">walk past that robot yourself</a>.</p>
-<p class="small">Code, rules and every result are <a href="https://github.com/AravKaul20/whatif">on GitHub</a>.</p>
-</div></div></main>
+<div role="group" aria-labelledby="h1"><h3 id="h1">The robot expects people to</h3><div class="pick tall" id="robots"><button type="button" data-n="reacts"><b>React to it</b><span></span></button><button type="button" data-n="blind"><b>Keep walking</b><span></span></button></div></div>
+<div role="group" aria-labelledby="h2"><h3 id="h2">Crowd</h3><div class="pick" id="busy"><button type="button" data-n="60">Busy</button><button type="button" data-n="100">Rush hour</button><button type="button" data-n="140">Packed</button></div></div>
+<div role="group" aria-labelledby="h3"><h3 id="h3">People</h3><div class="pick" id="kind"><button type="button" data-n="Lifelike">Like real ones</button><button type="button" data-n="Crowd">Keep their distance</button><button type="button" data-n="Timers">Careful</button><button type="button" data-n="Seekers">Gap finders</button><button type="button" data-n="Wild">Unpredictable</button></div></div>
+</div>
+<div class="pick also"><button type="button" id="pause">Pause</button></div>
+<button class="act" type="button" id="fresh">Bring a new crowd</button>
+</section>
+
+<section class="duel flip" id="bumps">
+<div class="side"><canvas class="fig" role="img" aria-label="One mark for each test crossing with the first version. Squares are bumps."></canvas>
+<header class="head"><h2>Fewer bumps</h2><button class="icon" type="button" aria-label="About these tests" aria-describedby="about-bumps" data-tip="about-bumps"><i>i</i></button>
+<p>Each mark is a simulated crossing. In the squares, the robot bumped into someone.</p>
+<div class="note" id="about-bumps" role="tooltip" popover="manual">The robot was built in the crowd that keeps its distance, and tested unchanged in the others. Careful people turn early. Gap finders head for the clearest gap. Unpredictable people walk in groups, stop suddenly and change their minds. Among careful people the difference could be luck.</div></header>
+<h3><span>First version</span></h3></div>
+<div class="side"><canvas class="fig" role="img" aria-label="One mark for each of the same crossings with this version. Squares are bumps."></canvas><h3><span>This version</span></h3></div>
+<div class="choose pick" role="group" aria-label="People"><button type="button" data-n="real">Like real ones</button><button type="button" data-n="real-packed">Like real ones, packed</button><button type="button" data-n="distance">Keep their distance</button><button type="button" data-n="careful">Careful</button><button type="button" data-n="gaps">Gap finders</button><button type="button" data-n="wild">Unpredictable</button></div>
+</section>
+
+<section class="duel" id="reactions">
+<div class="side"><canvas class="fig" role="img" aria-label="One mark for each test crossing when the robot expects reactions. Squares are bumps."></canvas>
+<header class="head"><h2>Expecting reactions saves time</h2>
+<p id="luck"></p></header>
+<h3><span>Expects people to react</span></h3></div>
+<div class="side"><canvas class="fig" role="img" aria-label="One mark for each of the same crossings when the robot expects people to keep walking. Squares are bumps."></canvas><h3><span>Expects them to keep walking</span></h3></div>
+<div class="choose pick" role="group" aria-label="Crowd"><button type="button" data-n="react-rush">Rush hour</button><button type="button" data-n="react-packed">Packed</button></div>
+</section>
+
+<section class="short"><header class="head"><h2>More</h2></header>
+<div class="rows">
+<a href="story.html"><h3>How I built it</h3><p>What failed first, and what recordings of real people taught me.</p></a>
+<a href="first.html"><h3>Three robots, one street</h3><p>The tests that caught my first model.</p></a>
+<a href="you.html"><h3>Walk past the robot</h3><p>Cross in front of that first model and see what it expects of you.</p></a>
+<a href="https://github.com/AravKaul20/whatif"><h3>Code</h3><p>Every rule and result, on GitHub.</p></a>
+</div></section>
+</main>
 <script type="module">
-import { DT, FUTURE, TOUCH } from './mind.js';
+import { DT } from './mind.js';
 import { World, HALF, MADE_WAY, REACTS, BLIND } from './crossing.js';
 import * as CROWDS from './crowds.js';
-const $ = i => document.getElementById(i), c = $('c'), VIEW = 6.9, EDGE = 6.4;
-const HOW = { reacts: { name: 'React to it', ...REACTS }, blind: { name: 'Just keep walking', ...BLIND } };
-const ABOUT = { Lifelike: 'They walk like people recorded at a real crossing: they sway, turn little and slow down rather than swerve. How they react to the robot is still my guess.', Crowd: 'They push away from anyone near them. The robot was built in this crowd.', Timers: 'They look ahead, and turn early if they would soon bump into someone.', Seekers: 'They walk straight for the clearest gap, and slow down when it closes.', Wild: 'They walk in groups, stop suddenly and change their minds. A few come over to look at the robot.' };
-let world, snap, robot = 'reacts', busy = 100, kind = 'Lifelike', seed = Math.random() * 1e9 | 0, results = {}, last = 0, bank = 0, drag = null, down = null, aim = null, old = null, paused = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const lim = v => Math.max(-EDGE, Math.min(EDGE, v)), say = (s, bad) => { $('say').textContent = s; $('say').className = bad ? 'hit' : '' };
-const press = (id, n) => document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute('aria-pressed', b.dataset.n === String(n)));
+import { stage, floorAt, person, robot as drawRobot, goal as drawGoal, bump, dots, choices } from './draw.js';
+const { Kit } = window, $ = i => document.getElementById(i), c = $('c'), EDGE = 6.4, VIEW = 7, SOON = 9; // SOON: an outline is where someone is expected about a second from now
+const HOW = { reacts: REACTS, blind: BLIND };
+let world, snap, robot = 'reacts', busy = 100, kind = 'Lifelike', seed = Math.random() * 1e9 | 0, results = {}, last = 0, bank = 0, drag = null, down = null, aim = null, old = null, walked = 0, shown = true, paused = Kit.still.matches, past = [];
+const lim = v => Math.max(-EDGE, Math.min(EDGE, v)), say = s => $('say').textContent = s, other = () => results[robot === 'blind' ? 'reacts' : 'blind'], people = k => k === 1 ? '1 person' : `${k} people`;
 
 /** A new trip from where the robot is now. The crossing is kept, so that the other robot can have the same one. */
 function send(x, y) { snap = { world: world.copy(), goal: [x, y] }; results = {}; go() }
 function go(again) {
-  const before = results[robot === 'blind' ? 'reacts' : 'blind']; old = again && before ? before.path : null;
-  world = snap.world.copy(); world.send(...snap.goal); bank = 0; aim = null; frames();
-  say(again ? 'Same people, same start, other robot. The dashed line is the route the first one took.' : 'Finding a way through.'); show();
+  old = again && other() ? other().path : null; world = snap.world.copy(); world.send(...snap.goal); bank = 0; aim = null; past = []; frames();
+  say(again ? 'The same crossing, with the same people. The small squares are the other route.' : 'Finding a way through.'); show();
 }
 function show() {
-  const t = world.trip; if (t) results[robot] = { t: t.t * DT, bumps: t.bumps.length, off: t.made.size, path: t.path, done: t.done, late: t.late };
-  $('rows').innerHTML = Object.entries(HOW).map(([n, h]) => { const r = results[n]; return `<tr><th scope="row">${h.name}</th>${r ? `<td>${r.late ? 'Gave up' : r.t.toFixed(1) + ' s'}</td><td>${r.bumps}</td><td>${r.off}</td>` : '<td colspan="3">Not tried yet</td>'}</tr>` }).join('');
+  const t = world.trip; if (t) results[robot] = { t: t.t * DT, bumps: t.bumps.length, path: t.path, late: t.late };
+  for (const b of $('robots').children) { const r = results[b.dataset.n]; b.lastChild.textContent = r ? `${r.late ? 'Gave up' : r.t.toFixed(1) + ' s'}, bumped ${r.bumps}` : '' }
 }
 function finish() {
-  const r = results[robot], o = results[robot === 'blind' ? 'reacts' : 'blind'], n = r.bumps, people = k => k === 1 ? '1 person' : `${k} people`;
-  let s = r.late ? 'It gave up after 40 seconds.' : `It got there in ${r.t.toFixed(1)} seconds ${n ? `and bumped into ${people(n)}` : 'without touching anyone'}.`;
-  if (!o) s += ' Switch what it expects to play the same crossing again.'; else if (!r.late && !o.late) { const d = r.t - o.t; s += Math.abs(d) < .15 ? ' Both robots took about as long.' : ` That's ${Math.abs(d).toFixed(1)} seconds ${d < 0 ? 'faster' : 'slower'} than the other robot, which bumped into ${o.bumps ? people(o.bumps) : 'nobody'}.` }
-  say(s, n > 0);
+  const r = results[robot], o = other(); let s = r.late ? 'It gave up after 40 seconds.' : `Across in ${r.t.toFixed(1)} seconds, ${r.bumps ? `bumping into ${people(r.bumps)}` : 'without touching anyone'}.`;
+  if (!o) s += ' Change what it expects to play this crossing again.'; else if (!r.late && !o.late) { const d = r.t - o.t; s += Math.abs(d) < .15 ? ' Both took about as long.' : ` ${Math.abs(d).toFixed(1)} seconds ${d < 0 ? 'faster' : 'slower'} than the other way.` }
+  say(s);
 }
 function crowd(from, goal) { seed = seed + 17 | 0; world = new World(seed, busy, CROWDS[kind]); world.place(...from); for (let i = 0; i < 10; i++) world.step({}); send(...goal) } // it watches for a second first
-const again = () => crowd([snap.world.bot.x, snap.world.bot.y], snap.goal);
+const again = () => { play(true); crowd([snap.world.bot.x, snap.world.bot.y], snap.goal) };
 
-let prev; const frames = () => prev = new Map(world.crowd.people.map(p => [p.id, [p.x, p.y, p.head]])), at = { x: 0, y: 0, yaw: 0 };
-function step() { frames(); Object.assign(at, world.bot); const on = !!world.goal; world.step(HOW[robot]); if (on) { show(); if (!world.goal) finish() } }
+let prev; const at = { x: 0, y: 0, yaw: 0 };
+function frames() { prev = new Map(world.crowd.people.map(p => [p.id, [p.x, p.y, p.head]])); past.push(prev); if (past.length > 16) past.shift() }
+function step() { frames(); Object.assign(at, world.bot); const on = !!world.goal; world.step(HOW[robot]); walked += Math.hypot(world.bot.x - at.x, world.bot.y - at.y); if (on) { show(); if (!world.goal) finish() } }
 
-let C = {}, W = 1, M = 1;
-const paint = () => { for (const n of ['road', 'line', 'ink', 'who', 'bot', 'hit', 'us', 'bg']) { const s = document.createElement('i'); s.style.color = `var(--${n})`; document.body.append(s); C[n] = getComputedStyle(s).color; s.remove() } };
-const X = x => (x + VIEW) * M, Y = y => (VIEW - y) * M, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+const S = 6.6, wide = () => innerWidth >= 1100, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+const p = stage(c, { cam: () => ({ at: [0, 0, 0], az: 90, el: wide() ? 58 : 66, dist: 24 }), fit: [[-S, -S, 0], [S, -S, 0], [-S, S, 0], [S, S, 0]], box: p => wide() ? [Math.max(...p.keep.filter(k => k[0] < 200).map(k => k[2])) + 10, 24, p.w - 30, p.h - 24] : [12, 8, p.w - 12, p.h - 8] });
+const dog = await Kit.dog();
 function draw(q) {
-  W = c.clientWidth; M = W / (2 * VIEW); const d = devicePixelRatio || 1, g = c.getContext('2d'), mix = (a, b) => a + (b - a) * q;
-  if (c.width !== Math.round(W * d)) c.width = c.height = Math.round(W * d);
-  g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = C.road; g.fillRect(0, 0, W, W); g.fillStyle = C.line; // stripes on all four sides
-  for (let k = -2.75; k < 2.9; k += 1) for (const s of [-1, 1]) { g.fillRect(X(s > 0 ? 3.5 : -6.1), Y(k + .5), 2.6 * M, .5 * M); g.fillRect(X(k), Y(s > 0 ? 6.1 : -3.5), .5 * M, 2.6 * M) }
-  const line = pts => { g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1]))); g.stroke() }, bot = drag ? { x: drag[0], y: drag[1], yaw: world.bot.yaw } : { x: mix(at.x, world.bot.x), y: mix(at.y, world.bot.y), yaw: at.yaw + wrap(world.bot.yaw - at.yaw) * q };
-  g.lineJoin = g.lineCap = 'round';
-  const b = world.goal && !drag ? world.best : null, gone = b ? Math.max(0, world.t - b.at) : 0;
-  if (b && $('routes').checked) { g.strokeStyle = C.bot; g.lineWidth = 1; g.globalAlpha = .3; for (const r of b.tried) line([[bot.x, bot.y], ...r.path.slice(gone)]); g.globalAlpha = 1 }
-  if (b && $('guess').checked) { g.strokeStyle = C.ink; g.lineWidth = 1.5; const f = b.futures[b.futures.length >> 1]; for (const o of f) line([...Array(FUTURE - gone)].map((_, t) => [o[2 * (t + gone)], o[2 * (t + gone) + 1]])) }
-  if (old) { g.strokeStyle = C.ink; g.lineWidth = 2; g.setLineDash([3, 7]); line(old); g.setLineDash([]) }
-  const goal = world.goal || world.trip && snap.goal; if (goal && !drag) { g.strokeStyle = C.bot; g.lineWidth = 3; g.beginPath(); g.arc(X(goal[0]), Y(goal[1]), .5 * M, 0, 7); g.stroke() }
-  if (world.trip && !drag) { g.strokeStyle = C.bot; g.lineWidth = 3; line([...world.trip.path.slice(0, world.goal ? -1 : undefined), [bot.x, bot.y]]) }
-  if (b) { g.strokeStyle = C.bot; g.lineWidth = 4; g.setLineDash([.1, 8]); line([[bot.x, bot.y], ...b.path.slice(gone)]); g.setLineDash([]) }
-  const r = TOUCH / 2 * M;
-  for (const p of world.crowd.people) {
-    const z = prev.get(p.id) || [p.x, p.y, p.head], out = world.trip && p.gave > MADE_WAY && world.trip.made.has(p.id), h = z[2] + wrap(p.head - z[2]) * q;
-    g.save(); g.translate(X(mix(z[0], p.x)), Y(mix(z[1], p.y))); g.rotate(-h); g.fillStyle = out ? C.us : C.who; g.beginPath(); g.moveTo(r * .5, -r * .7); g.lineTo(r * 1.5, 0); g.lineTo(r * .5, r * .7); g.fill(); g.beginPath(); g.arc(0, 0, r * .92, 0, 7); g.fill(); g.restore();
-  }
-  g.save(); g.translate(X(bot.x), Y(bot.y)); g.rotate(-bot.yaw); g.fillStyle = C.bot; g.strokeStyle = C.bg; g.lineWidth = 2; g.beginPath(); g.roundRect(-r * 1.1, -r * 1.1, 2.2 * r, 2.2 * r, r * .4); g.fill(); g.stroke(); g.fillStyle = C.bg; g.beginPath(); g.moveTo(r * .1, -r * .5); g.lineTo(r * .75, 0); g.lineTo(r * .1, r * .5); g.fill(); g.restore();
-  if (world.trip && !drag) { g.strokeStyle = C.hit; g.lineWidth = 3; for (const [x, y] of world.trip.bumps) { g.beginPath(); g.arc(X(x), Y(y), .45 * M, 0, 7); g.stroke() } }
-  if (aim) { g.strokeStyle = C.ink; g.lineWidth = 3; line([[aim[0] - .4, aim[1]], [aim[0] + .4, aim[1]]]); line([[aim[0], aim[1] - .4], [aim[0], aim[1] + .4]]) }
+  if (!p.see) return; p.clear().floor([-20, 20, -12, 22], { gap: .8, arm: .07, far: 60 });
+  const mix = (a, b) => a + (b - a) * q, bot = drag ? { x: drag[0], y: drag[1], yaw: world.bot.yaw } : { x: mix(at.x, world.bot.x), y: mix(at.y, world.bot.y), yaw: at.yaw + wrap(world.bot.yaw - at.yaw) * q, speed: paused && !world.goal ? 0 : world.bot.speed, walked };
+  const b = world.goal && !drag ? world.best : null, gone = b ? Math.max(0, world.t - b.at) : 0, near = world.crowd.people.map(o => { const z = prev.get(o.id) || [o.x, o.y, o.head], x = mix(z[0], o.x), y = mix(z[1], o.y); return { o, x, y, head: z[2] + wrap(o.head - z[2]) * q, size: Kit.soft(0, .7, VIEW - Math.max(Math.abs(x), Math.abs(y))) } });
+  if (old) dots(p, old);
+  if (b) for (const r of b.tried) p.line([[bot.x, bot.y], ...r.path.slice(gone)], { width: 1.1 });
+  if (world.trip && !drag) p.line([...world.trip.path.slice(0, world.goal ? -1 : undefined), [bot.x, bot.y]], { width: 2.4 });
+  if (world.trip) for (const { o, x, y, size } of near) if (o.gave > MADE_WAY && world.trip.made.has(o.id) && size > .9) p.line([...past.map(m => m.get(o.id)).filter(Boolean).map(z => [z[0], z[1]]), [x, y]], { width: 2.4 }); // they made way
+  const target = world.goal || world.trip && snap.goal; if (target && !drag) drawGoal(p, ...target);
+  if (b) for (const f of b.futures[b.futures.length >> 1]) { const i = 2 * (gone + SOON), j = i - 6; if (Math.max(Math.abs(f[i]), Math.abs(f[i + 1])) < EDGE) person(p, f[i], f[i + 1], Math.atan2(f[i + 1] - f[j + 1], f[i] - f[j]), { hollow: true }) }
+  if (b) p.line([[bot.x, bot.y], ...b.path.slice(gone)], { width: 6, halo: 3 });
+  for (const n of near) person(p, n.x, n.y, n.head, n);
+  drawRobot(p, dog, bot);
+  if (world.trip && !drag) for (const [x, y] of world.trip.bumps) bump(p, x, y);
+  if (aim) { p.line([[aim[0] - .5, aim[1]], [aim[0] + .5, aim[1]]], { width: 4 }); p.line([[aim[0], aim[1] - .5], [aim[0], aim[1] + .5]], { width: 4 }) }
 }
-function frame(t) { const d = Math.min(.25, (t - last) / 1000); last = t; if (!paused && !drag) { bank += d; while (bank >= DT) { step(); bank -= DT } } draw(Math.min(1, bank / DT)); requestAnimationFrame(frame) }
+function frame(t) { const d = Math.min(.25, (t - last) / 1000); last = t; if (shown) { if (!paused && !drag) { bank += d; while (bank >= DT) { step(); bank -= DT } } draw(Math.min(1, bank / DT)) } requestAnimationFrame(frame) }
+new IntersectionObserver(([e]) => shown = e.isIntersecting).observe(c);
 
-const where = e => { const r = c.getBoundingClientRect(); return [lim((e.clientX - r.left) / M - VIEW), lim(VIEW - (e.clientY - r.top) / M)] }, onBot = ([x, y]) => Math.hypot(x - world.bot.x, y - world.bot.y) < .7;
-const putDown = p => { world = world.copy(); world.place(...p); old = null; results = {}; show(); frames(); Object.assign(at, world.bot); say('Now click where it should go.') };
+const where = e => { const r = c.getBoundingClientRect(); return floorAt(p, e.clientX - r.left, e.clientY - r.top).map(lim) }, onBot = ([x, y]) => Math.hypot(x - world.bot.x, y - world.bot.y) < .8;
+const putDown = q => { world = world.copy(); world.place(...q); old = null; results = {}; show(); frames(); Object.assign(at, world.bot); say('Now click where it should go.') };
 const play = v => { paused = !v; $('pause').textContent = v ? 'Pause' : 'Play' };
 c.addEventListener('touchstart', e => { if (onBot(where(e.touches[0]))) e.preventDefault() }, { passive: false }); // moving the robot must not scroll the page
-c.onpointerdown = e => { const p = where(e); down = [e.clientX, e.clientY]; if (onBot(p)) { drag = p; c.setPointerCapture(e.pointerId) } };
-c.onpointermove = e => { const p = where(e); if (drag) drag = p; else c.style.cursor = onBot(p) ? 'grab' : '' };
-c.onpointerup = e => { const p = where(e), far = down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10; if (drag) { drag = null; if (far) putDown(p) } else if (down && !far) { play(true); send(...p) } down = null };
+c.onpointerdown = e => { const q = where(e); down = [e.clientX, e.clientY]; if (onBot(q)) { drag = q; c.setPointerCapture(e.pointerId) } };
+c.onpointermove = e => { const q = where(e); if (drag) drag = q; else c.style.cursor = onBot(q) ? 'grab' : '' };
+c.onpointerup = e => { const q = where(e), far = down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10; if (drag) { drag = null; if (far) putDown(q) } else if (down && !far) { play(true); send(...q) } down = null };
 c.onpointercancel = () => { drag = down = null };
 c.onkeydown = e => {
   const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
   if (k) { e.preventDefault(); aim ??= [world.bot.x, world.bot.y]; aim = [lim(aim[0] + k[0] * .5), lim(aim[1] + k[1] * .5)] } else if (aim && e.key === 'Enter') { play(true); send(...aim) } else if (aim && e.key.toLowerCase() === 's') putDown(aim);
 };
 c.onblur = () => aim = null;
-$('robots').onclick = e => { const n = e.target.dataset?.n; if (!n || n === robot) return; robot = n; press('robots', n); if (world.trip) { play(true); go(true) } };
-$('busy').onclick = e => { const n = +e.target.dataset?.n; if (!n || n === busy) return; busy = n; press('busy', n); play(true); again() };
-$('kind').onclick = e => { const n = e.target.dataset?.n; if (!n || n === kind) return; kind = n; press('kind', n); $('about').textContent = ABOUT[n]; play(true); again() };
-$('fresh').onclick = () => { play(true); again() }; $('pause').onclick = () => play(paused);
-$('pause').removeAttribute('aria-pressed');
-paint(); new MutationObserver(paint).observe(document.documentElement, { attributes: true }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', paint);
-press('robots', robot); press('busy', busy); press('kind', kind); $('about').textContent = ABOUT[kind]; play(!paused); crowd([0, -HALF], [0, HALF]); if (paused) say('Press Play to set the crossing in motion, or click where the robot should go.');
+choices($('robots'), robot, n => { robot = n; if (world.trip) { play(true); go(true) } });
+choices($('busy'), busy, n => { busy = +n; again() }); choices($('kind'), kind, n => { kind = n; again() });
+$('fresh').onclick = again; $('pause').onclick = () => play(paused);
+play(!paused); crowd([0, -HALF], [0, HALF]); if (paused) { for (let i = 0; i < 25; i++) step(); say('Press Play, or click where the robot should go.') } // with motion off, show it halfway into a plan
 requestAnimationFrame(t => { last = t; frame(t) });
-</script></body></html>
+
+// ---- every test crossing as a mark ----
+const LUCK = { 'react-rush': 'Half a second a crossing. Slightly fewer bumps too, but that could be luck.', 'react-packed': 'Almost a second a crossing in a packed crowd, with fewer bumps too.' };
+fetch('crossings.json').then(r => r.json()).then(data => {
+  for (const [id, start] of [['bumps', 'real'], ['reactions', 'react-rush']]) {
+    const home = $(id), pick = home.querySelector('.choose'), heads = [...home.querySelectorAll('h3')].map(h => { const name = h.textContent; return s => h.textContent = `${name}: ${s}` }), space = []; let set;
+    const words = n => { set = data[n]; set.sides.forEach((s, i) => heads[i](`${s.bumps.length} in ${set.n.toLocaleString('en')}${id === 'reactions' ? `, ${s.seconds.toFixed(1)} seconds` : ''}`)); if (LUCK[n]) $('luck').textContent = LUCK[n] }; words(start);
+    const scene = Kit.scene(home, { length: 1.3,
+      place(p, i) { const b = p.canvas.getBoundingClientRect(), k = pick.getBoundingClientRect(), m = parseFloat(getComputedStyle(home.querySelector('.head')).paddingLeft); space[i] = [m, p.top + 14, p.w - m, k.top < b.bottom && k.bottom > b.top ? k.top - b.top - 18 : p.h - m] },
+      draw(p, t, i) {
+        const size = Math.min(...space.filter(Boolean).map(([l, a, r, b]) => { let z = Math.sqrt((r - l) * (b - a) / set.n); while (Math.floor((r - l) / z) * Math.floor((b - a) / z) < set.n) z *= .995; return z })), [l, a, r] = space[i], across = Math.floor((r - l) / size), hit = new Set(set.sides[i].bumps), { g } = p; g.fillStyle = p.ink;
+        for (let k = 0; k < set.n * Kit.soft(0, 1.3, t); k++) { const s = hit.has(k) ? size * .92 : 2, x = l + (k % across + .5) * size, y = a + (Math.floor(k / across) + .5) * size; g.fillRect(x - s / 2, y - s / 2, s, s) }
+      } });
+    choices(pick, start, n => { words(n); Kit.still.matches ? scene.paint() : scene.play() });
+  }
+}).catch(e => { console.error(e); $('luck').textContent = 'The results did not load. Open this page through a web server.' });
+</script>
+<script src="kit/kit.js"></script>
+</body></html>

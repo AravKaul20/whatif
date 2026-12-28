@@ -1,0 +1,68 @@
+/* What these pages add to the style kit (kit/kit.css). */
+.pick { display: flex; flex-wrap: wrap; gap: calc(2 * var(--c)) calc(4 * var(--c)); margin-left: calc(-12 * var(--c)) }
+.pick button { min-height: calc(44 * var(--c)); padding: 0 calc(12 * var(--c)); border: 0; border-radius: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; touch-action: manipulation }
+.pick button[aria-pressed=true] { background: var(--ink); color: var(--paper); text-decoration: none }
+.act:disabled, .pick button:disabled { visibility: hidden }
+
+/* A scene with its choices down the left */
+.play { min-height: clamp(680px, 100svh, 60vw) }
+.play .fig { cursor: crosshair; touch-action: manipulation }
+.play .head { width: max-content } .play .head p { max-width: calc(400 * var(--u)) }
+.play .also { position: absolute; right: calc(var(--m) + 220 * var(--c)); bottom: var(--m); z-index: 3; font-size: calc(18 * var(--c)); margin: 0 }
+.panel { position: absolute; left: var(--m); bottom: var(--m); z-index: 2; width: calc(400 * var(--c)); display: grid; gap: calc(14 * var(--c)); font-size: calc(18 * var(--c)); line-height: 1.3; letter-spacing: 0 }
+.panel h3 { font-weight: 520; margin-bottom: calc(2 * var(--c)) }
+.panel .tall button { width: 100%; display: grid; grid-template-columns: calc(130 * var(--c)) 1fr; align-items: center; text-decoration: none; font-variant-numeric: tabular-nums }
+.panel .tall b { font-weight: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px }
+.panel .tall [aria-pressed=true] b { text-decoration: none }
+#say { min-height: 3.9em }
+
+/* Two halves with choices under the first one */
+.duel .choose { position: absolute; left: var(--m); bottom: var(--m); z-index: 2; width: calc(50% - 2 * var(--m)); --ink: var(--b); --paper: var(--a); color: var(--ink); font-size: calc(18 * var(--c)); letter-spacing: 0 }
+
+a.act { text-decoration: none; text-align: center }
+
+/* Three streets next to each other */
+.streets { display: grid; grid-template-rows: auto 1fr auto; row-gap: calc(18 * var(--u)) }
+#bots { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(40 * var(--u)) }
+.bot { display: grid; grid-template-rows: auto auto 1fr; font-size: var(--small); line-height: 1.3 } .bot h3 { font-weight: 520 } .bot p { min-height: 1.3em; font-variant-numeric: tabular-nums }
+.bot canvas { width: 100%; height: 100%; min-height: calc(430 * var(--u)) }
+.under { display: flex; flex-wrap: wrap; align-items: center; gap: calc(10 * var(--c)) calc(32 * var(--c)); font-size: calc(18 * var(--c)); letter-spacing: 0 }
+.under label { display: flex; align-items: center; gap: calc(20 * var(--c)); flex: 0 1 calc(300 * var(--c)) } .under .pick { margin: 0 } .under .pick button { padding: 0 calc(11 * var(--c)) } .under .act { position: static; margin-left: auto; min-width: calc(110 * var(--c)) }
+
+/* Charts: solid bars for the model, outlined bars for the rest. Square points, a thick line for their average, a thin one for zero. */
+figure { margin: 1.4em 0 0 } figcaption { font-weight: 520; margin-bottom: .7em; text-wrap: balance }
+.b { display: grid; grid-template-columns: 11em 1fr; gap: 2px 16px; align-items: center; margin-bottom: 10px; line-height: 1.2 }
+.t { position: relative; height: 28px } .t i { position: absolute; top: 0; bottom: 0; outline: 2px solid var(--ink); outline-offset: -2px } .t i.us { background: var(--ink) }
+.t b { position: absolute; top: 0; line-height: 28px; white-space: nowrap; font-variant-numeric: tabular-nums } .t u { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink); outline: 2px solid var(--paper) }
+.l { display: grid; grid-template-columns: 7.2em 1fr 3.2em; gap: 16px; align-items: center; margin-bottom: 10px; line-height: 1.2; font-variant-numeric: tabular-nums } .l b { text-align: right }
+.d { position: relative; height: 28px } .d i { position: absolute; top: 8px; width: 12px; height: 12px; margin-left: -6px; background: var(--ink); outline: 1px solid var(--paper) } .d u { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: var(--ink); outline: 2px solid var(--paper) } .d s { position: absolute; top: -5px; bottom: -5px; width: 1px; background: var(--ink) }
+.marks td { text-align: center; padding-right: 0; min-width: 92px } .marks thead th { text-align: center; padding-right: 0 } .marks thead th:first-child { text-align: left }
+.marks i { display: grid; place-items: center; height: 44px } .marks i::before { content: ""; width: var(--s); height: var(--s); background: var(--ink) } .marks .worse::before { clip-path: polygon(18% 0, 50% 32%, 82% 0, 100% 18%, 68% 50%, 100% 82%, 82% 100%, 50% 68%, 18% 100%, 0 82%, 32% 50%, 0 18%) }
+
+/* Sections to read */
+.text { min-height: 0; padding-block: calc(72 * var(--u)); display: grid; grid-template-columns: 5fr 7fr; gap: calc(28 * var(--c)) calc(64 * var(--u)); align-items: start }
+.copy { font-size: var(--small); line-height: 1.42; letter-spacing: -.005em; max-width: 34em; text-wrap: pretty }
+.copy > * + * { margin-top: .85em }
+.copy b { font-weight: 560 }
+.copy h3 { font-weight: 520; margin-top: 1.8em }
+.copy ol, .copy ul { padding: 0; margin-bottom: 0 } .copy li + li { margin-top: .7em }
+.go { display: inline-block; background: var(--ink); color: var(--paper); text-decoration: none; font: 520 calc(16 * var(--c))/calc(44 * var(--c)) Akt, sans-serif; padding: 0 calc(22 * var(--c)) }
+.wide { grid-column: 1 / -1 }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; line-height: 1.25 }
+th, td { text-align: left; font-weight: inherit; padding: .4em 1em .4em 0; vertical-align: baseline } thead th { vertical-align: bottom } td { white-space: nowrap }
+
+@media (max-width: 1099.98px) {
+  .play { min-height: 0; display: grid; gap: 14px }
+  .play .head { width: auto; order: -1 } .play .head p { max-width: none }
+  .play .fig { position: relative; inset: auto; height: min(98vw, 78svh); width: 100vw; margin-inline: calc(-1 * var(--m)) }
+  .play .panel { position: static; width: auto; max-width: 480px }
+  .play .act { position: static; justify-self: start } .play .also { position: absolute; right: auto; left: calc(var(--m) + 230px); margin: 0 }
+  #say { min-height: 2.6em }
+  .duel .choose { width: auto; right: var(--m); --ink: var(--a); --paper: var(--b); color: var(--ink) }
+  #reactions { --a: #fff; --b: #000 }                          /* stacked, so that black and white still take turns */
+  #bots { grid-template-columns: 1fr; gap: 24px } .bot canvas { min-height: 0; height: min(58vw, 420px) }
+  .under .act { margin-left: 0 }
+  .text { grid-template-columns: 1fr; padding-block: 48px }
+}
+@media (max-width: 600px) { .b { grid-template-columns: 1fr } .l { grid-template-columns: 6.2em 1fr 2.8em; gap: 10px } }

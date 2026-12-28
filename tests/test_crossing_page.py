@@ -173,3 +173,11 @@ def test_the_page_scripts_have_no_typos(page, tmp_path):
     (tmp_path / "page.mjs").write_text(script, encoding="utf-8")
     done = subprocess.run(["node", "--check", str(tmp_path / "page.mjs")], capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
+
+
+def test_the_bump_pictures_show_the_real_results():
+    from scripts.crossing_page_data import page_data
+
+    shown = json.loads((DEMO / "crossings.json").read_text(encoding="utf-8"))
+    assert shown == page_data()
+    assert [len(s["bumps"]) for s in shown["real"]["sides"]] == [67, 43]  # 3.4% and 2.1% of 2,000, as on the story page

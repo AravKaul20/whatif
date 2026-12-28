@@ -160,7 +160,7 @@ The install picks up a CPU build of PyTorch on some systems. For an NVIDIA GPU, 
 | `src/whatif/` | The code |
 | `scripts/` | Things you run |
 | `results/` | The numbers behind every table |
-| `demo/` | The demo pages. `crossing.js` holds the crowd and the robot, and `crowds.js` the four other crowds |
+| `demo/` | The demo pages. `crossing.js` holds the crowd and the robot, `crowds.js` the four other crowds, and `kit/` the drawing style, with its own licences |
 
 ## Status
 

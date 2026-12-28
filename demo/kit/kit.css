@@ -1,0 +1,99 @@
+@font-face { font-family: Akt; src: url(akt.woff2) format("woff2"); font-weight: 100 900; font-display: block }
+
+:root {
+  color-scheme: only light;
+  --ink: #000; --paper: #fff;
+  --u: clamp(.72px, min(100vw / 1440, 100svh / 780), 1.6px);   /* one unit of a 1440 by 780 screen */
+  --m: calc(48 * var(--u));                                     /* the page margin: everything lines up to it */
+  --title: calc(56 * var(--u)); --c: 1px;                       /* --c: one unit of the controls, which never shrink */
+}
+@media (max-width: 1099.98px) { :root { --u: min(100vw / 944, 1px); --m: max(20px, 48 * var(--u)); --title: clamp(min(38px, 10.2vw), 6.4vw, 56px); --text: clamp(19px, 3vw, 27px); --small: 18px } }
+@media (min-width: 1100px) { :root { --c: max(1px, var(--u)); --small: max(18px, 22 * var(--u)); --text: max(21px, 27 * var(--u)) } }
+
+* { box-sizing: border-box; min-width: 0 }
+html { background: var(--paper); -webkit-text-size-adjust: 100% }
+body { margin: 0; font: 400 var(--text)/1.3 Akt, sans-serif; font-weight: 370; letter-spacing: -.012em; word-spacing: .05em; color: var(--ink); overflow-x: clip; -webkit-font-smoothing: antialiased }
+h1, h2, h3, p, ul { margin: 0; padding: 0; font: inherit; list-style: none }
+h1, h2 { font-size: var(--title); font-weight: 520; line-height: 1.12; letter-spacing: -.03em; margin-left: -.035em; text-wrap: balance }
+h1.giant { font-size: min(23vw, 46svh); line-height: .86; letter-spacing: -.055em; margin-left: -.05em; white-space: nowrap }
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 4px }
+svg, canvas { display: block }
+[hidden] { display: none !important }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+::selection { background: var(--ink); color: var(--paper) }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px }
+
+/* A section fills the screen. Black and white sections take turns. */
+section { position: relative; overflow: clip; background: var(--paper); color: var(--ink); padding: calc(41 * var(--u)) var(--m) var(--m); min-height: clamp(600px, 100svh, 60vw) }
+.dark { --ink: #fff; --paper: #000 }
+.dark + .dark { margin-top: -1px }                             /* no hairline between two black sections */
+.fig { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y }
+.head { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; z-index: 2; pointer-events: none }
+.head > * { pointer-events: auto }
+.head p { text-wrap: pretty; grid-column: 1 / -1; margin-top: calc(8 * var(--u)); justify-self: start }
+
+/* Words that change as the scene plays. They share one place, as tall as the longest, so nothing moves */
+.says { display: grid } .says > * { grid-area: 1 / 1; text-wrap: pretty }
+/* Whose work it is, at the bottom of an explainer */
+.from { position: absolute; left: var(--m); right: var(--m); bottom: calc(var(--foot, 0px) + var(--m) * .75); z-index: 2; font-size: var(--small); line-height: 1.25 }
+
+/* Details button, and the note it opens */
+.icon { width: calc(44 * var(--c)); height: calc(44 * var(--c)); display: grid; place-items: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer }
+.icon svg { width: calc(24 * var(--c)); height: calc(24 * var(--c)); fill: currentColor }
+.icon i { width: calc(20 * var(--c)); height: calc(20 * var(--c)); border: calc(2 * var(--c)) solid; border-radius: 50%; font: 700 calc(14 * var(--c))/calc(16 * var(--c)) Akt, sans-serif; text-align: center }
+.note { position: fixed; z-index: 9; inset: auto; margin: 0; border: 0; padding: 14px 16px; width: max-content; max-width: min(400 * var(--c), 100vw - 40px); background: #fff; color: #000; outline: 2px solid #000; font-size: calc(17 * var(--c)); line-height: 1.4; letter-spacing: 0 }
+
+/* The one button of a scene, bottom right. The time slider, bottom left. */
+.act { position: absolute; right: var(--m); bottom: var(--m); z-index: 3; min-width: calc(168 * var(--c)); height: calc(44 * var(--c)); padding: 0 calc(22 * var(--c)); border: 0; border-radius: 0; background: var(--ink); color: var(--paper); font: 520 calc(16 * var(--c))/calc(44 * var(--c)) Akt, sans-serif; letter-spacing: -.005em; white-space: nowrap; cursor: pointer; touch-action: manipulation }
+.act:active { transform: scale(.96) }
+.controls { position: absolute; left: var(--m); bottom: var(--m); z-index: 2; display: grid; grid-template-columns: auto calc(300 * var(--u)); column-gap: 28px; align-items: center; font-size: var(--small); line-height: calc(44 * var(--c)) }
+input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: pan-y }
+input[type=range]::-webkit-slider-runnable-track { height: 2px; background: var(--ink) }
+input[type=range]::-moz-range-track { height: 2px; background: var(--ink) }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -11px; background: var(--ink); border: 0; border-radius: 0 }
+input[type=range]::-moz-range-thumb { width: 24px; height: 24px; background: var(--ink); border: 0; border-radius: 0 }
+
+/* One scene, twice, side by side: the first half black, the second white. Add .flip to swap them. */
+.duel { padding: 0; display: grid; grid-template-columns: 1fr 1fr; --a: #000; --b: #fff }
+.duel.flip { --a: #fff; --b: #000 }
+.side { position: relative; overflow: clip; background: var(--paper); color: var(--ink) }
+.side:nth-child(1) { --paper: var(--a); --ink: var(--b) } .side:nth-child(2) { --paper: var(--b); --ink: var(--a) }
+.side .head { padding: calc(41 * var(--u)) var(--m) 0 }
+.side h3 { position: absolute; left: var(--m); right: var(--m); top: calc(202 * var(--u)); z-index: 1; font-size: var(--small); font-weight: 520 }
+.duel .controls { --ink: var(--b); color: var(--ink) }
+.duel .act { --ink: var(--a); --paper: var(--b) }
+
+/* A list of further things. The whole row is the link. */
+.rows { margin-top: calc(28 * var(--u)); display: grid; gap: calc(6 * var(--c)); font-size: var(--small) }
+.rows a { display: grid; grid-template-columns: 5fr 10fr; column-gap: 32px; padding: calc(8 * var(--c)) 0; text-decoration: none }
+.rows h3 { font-weight: 520; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px }
+.short { min-height: 0; padding-bottom: calc(var(--m) * 1.5) }
+.links { display: flex; align-items: center; margin-left: calc(-10 * var(--c)) }
+
+@media (max-width: 1099.98px) {
+  section { min-height: clamp(600px, 92svh, 760px); padding-top: 28px }
+  .controls { right: var(--m); bottom: calc(var(--m) + 52px); grid-template-columns: auto 1fr }
+  .duel { grid-template-columns: 1fr; min-height: 0; padding: 0 }
+  .side { padding-bottom: clamp(280px, 62vw, 520px) }
+  .side .head { padding-top: 28px } .side h3 { position: relative; inset: auto; padding: calc(12px + 12 * var(--u)) var(--m) 0 }
+  .side:nth-child(2) { padding-bottom: calc(clamp(280px, 62vw, 520px) + 112px) }
+  .duel .controls { --ink: var(--a) }
+  .rows a { grid-template-columns: 1fr }
+}
+@media (forced-colors: active) { canvas, input[type=range] { forced-color-adjust: none } }
+
+/* A video or picture: one frame, no controls. Record it with scripts/record.js. */
+.film .says { font-size: 28px; line-height: 1.24 } .film .from { font-size: 21px }
+.film { overflow: hidden; --m: 43px; --title: 48px; --text: 24px; --small: 25px; --u: 1px }
+.film section { height: 100vh; min-height: 0; padding-top: 33px }
+.film .act, .film .controls, .film .icon { display: none }
+.film .duel { grid-template-columns: 1fr; grid-template-rows: 57fr 43fr; padding: 0 }
+.film .side { padding: 0 } .film .side .head { padding: 33px var(--m) 0 }
+.film .side h3 { position: absolute; padding: 0; top: 146px; left: var(--m) } .film .side:nth-child(2) h3 { top: 26px }
+/* Reels, Shorts and TikTok put their own buttons over the top and bottom, so keep words and figures out of there */
+@media (max-aspect-ratio: 3/5) {
+  .film { --m: 40px; --foot: 170px } .film section { padding-top: 120px } .film .duel { grid-template-rows: 1fr 1fr; padding: 0 }
+  .film .side .head { padding-top: 120px } .film .side h3 { top: 233px }
+}
+@media (min-aspect-ratio: 4/3) { .film .duel { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr } .film .side:nth-child(2) h3 { top: 146px } }
+.bare section { padding: 0 }                                    /* a banner or profile picture: nothing but the drawing */
