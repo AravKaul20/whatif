@@ -187,6 +187,33 @@ In all three, as before, half of the people make way for the robot, 30% stop and
 
 What I expect: the fixes hold up with Timers and Wild. Seekers may be the exception, because they walk straighter, so there is less for the robot to gain from expecting people to make way for each other. Wild should have the most bumps.
 
+**Result, 28 December 2026: not passed. The fixes clearly helped in two of the three crowds, and the rule asked for all three.**
+
+| Crowd | Old robot | New robot | New robot, no reactions |
+| --- | --- | --- | --- |
+| Timers | 2.6%, 9.68 s | **1.7%, 9.43 s** | 2.5%, 10.38 s |
+| Seekers | 4.1%, 9.70 s | **2.5%, 9.50 s** | 4.7%, 10.16 s |
+| Wild | 12.5%, 10.22 s | **6.3%, 9.93 s** | 6.6%, 10.69 s |
+
+The new robot against the others, with 95% ranges:
+
+| Crowd | Against | Change in bumps, points | *p* | Change in time, s | By the rule |
+| --- | --- | --- | --- | --- | --- |
+| Timers | Old robot | −0.9 (−2.1 to 0.3) | 0.20 | −0.25 (−0.34 to −0.15) | **No** |
+| Seekers | Old robot | −1.6 (−3.1 to −0.1) | 0.044 | −0.21 (−0.29 to −0.12) | Yes, only just |
+| Wild | Old robot | −6.2 (−8.3 to −4.1) | under 0.0001 | −0.29 (−0.40 to −0.19) | Yes |
+| Timers | No reactions | −0.8 (−2.0 to 0.4) | 0.26 | −0.95 (−1.07 to −0.82) | No |
+| Seekers | No reactions | −2.2 (−3.8 to −0.7) | 0.008 | −0.67 (−0.77 to −0.56) | Yes |
+| Wild | No reactions | −0.3 (−2.2 to 1.6) | 0.83 | −0.75 (−0.88 to −0.63) | No |
+
+- **It did not fall apart, as the trained models did.** In every crowd the new robot had the fewest bumps of the three and was clearly the fastest.
+- **Why Timers failed the rule:** there was little left to fix. Those people avoid collisions early, and even the old robot hit someone in only 2.6% of crossings. 1,000 crossings are too few to tell a small gain from luck. More were not added afterwards, because adding until it passes would make the rule worthless.
+- **Expecting reactions saves time in every crowd,** 0.7 to 0.95 seconds. It clearly prevents bumps only among the Seekers.
+- **The unpredictable crowd is the hard one:** 6.3%, twice the 3.1% of the usual crowd. Which of its habits causes that was not tested.
+- **The guess beforehand was half wrong.** It expected Timers to pass and Seekers to be the exception. It was the other way round. Wild did have the most bumps.
+
+The ranges were recalculated separately and agree. All four crowds are simulated, and all of them share how people notice the robot and how many make way.
+
 ## Next
 
 - [x] The crossing, the robots and the first check
@@ -194,3 +221,4 @@ What I expect: the fixes hold up with Timers and Wild. Seekers may be the except
 - [x] Make a price for pushing people about, so that the robot does not win by bullying
 - [x] A final test with its rule fixed first, on crossings nobody has used (seeds from 6,000,000)
 - [x] Find out how the remaining bumps happen, and cut them (final test from 3,000,000 and 3,100,000)
+- [x] Test it in three crowds that move by other rules (from 5,000,000, 5,100,000 and 5,200,000)

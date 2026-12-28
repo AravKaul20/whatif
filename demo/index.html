@@ -37,6 +37,9 @@ label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}lab
 <p class="small">Switching plays the same crossing again, with the same people.</p>
 <h3 id="h2">How busy is it?</h3>
 <div class="row" id="busy" role="group" aria-labelledby="h2"><button data-n="60">Busy</button><button data-n="100">Rush hour</button><button data-n="140">Packed</button></div>
+<h3 id="h3">How do people move?</h3>
+<div class="row" id="kind" role="group" aria-labelledby="h3"><button data-n="Crowd">Usual</button><button data-n="Timers">Careful</button><button data-n="Seekers">Gap finders</button><button data-n="Wild">Unpredictable</button></div>
+<p class="small" id="about"></p>
 <div class="row" style="margin-bottom:6px"><button id="fresh">New crowd</button><button id="pause" aria-pressed="false">Pause</button></div>
 <label><input type="checkbox" id="routes" checked>Show the routes it is considering</label>
 <label><input type="checkbox" id="guess">Show where it thinks people will go</label>
@@ -50,6 +53,11 @@ label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}lab
 <p>My first version bumped into someone in 6.9% of the same rush-hour crossings. Most of those people never make way or hadn't noticed the robot, and most had just changed direction, as people do to avoid <em>each other</em>. The robot expected them to walk straight on, so it saw the bump coming too late. Three changes got it down to 3.1%:</p>
 <ul><li>It expects people to make way for each other, not only for the robot.</li><li>It makes a new plan ten times a second instead of three.</li><li>It worries less about bumps two or three seconds away, because its guesses that far ahead are often wrong.</li></ul>
 <p><b>Other ideas didn't work.</b> Keeping more distance made it slower, and it bumped into more people. Watching who makes way didn't help. Neither did charging it for pushing people aside, which was meant to make it more polite.</p>
+<h2 style="margin-top:36px">What if people move differently?</h2>
+<p>I built the robot in one crowd, so it might only suit how that crowd moves. I tested it in three others that follow different rules, without changing it. You can pick them above.</p>
+<div class="scroll" style="max-width:680px;margin-bottom:14px"><table><thead><tr><th>Crowd</th><th>First version bumped someone</th><th>This one did</th></tr></thead><tbody><tr><th scope="row">Usual</th><td>6.9%</td><td>3.1%</td></tr><tr><th scope="row">Careful</th><td>2.6%</td><td>1.7%</td></tr><tr><th scope="row">Gap finders</th><td>4.1%</td><td>2.5%</td></tr><tr><th scope="row">Unpredictable</th><td>12.5%</td><td>6.3%</td></tr></tbody></table></div>
+<p><b>It didn't pass my test, but it didn't fall apart.</b> I had decided beforehand that it must clearly beat the first version in all three new crowds. It did in two. The careful crowd is so good at avoiding collisions that the difference there could be luck. It was faster in all of them.</p>
+<p>Unpredictable people are still hard: it bumps into someone twice as often as in the usual crowd.</p>
 <h2 style="margin-top:36px">How it finds a way</h2>
 <p>Ten times a second, the robot makes up 48 routes for its next three seconds and imagines how the 12 nearest people would respond to each one. It scores every route: far from the goal is bad, close to people is worse, and bumping into someone is worst. Then it makes up new routes near the best eight, twice more, and drives the first tenth of a second of the winner.</p>
 <p>It doesn't know how these people really decide. It has one simple rule: people look ahead to the closest moment and step away from where the robot, or another person, will be. The crowd plays by different rules. Some step aside, some stop and wait, some never give way, and some haven't noticed the robot.</p>
@@ -62,9 +70,11 @@ label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}lab
 <script type="module">
 import { DT, FUTURE, TOUCH } from './mind.js';
 import { World, HALF, MADE_WAY, REACTS, BLIND } from './crossing.js';
+import * as CROWDS from './crowds.js';
 const $ = i => document.getElementById(i), c = $('c'), VIEW = 6.9, EDGE = 6.4;
 const HOW = { reacts: { name: 'React to it', ...REACTS }, blind: { name: 'Just keep walking', ...BLIND } };
-let world, snap, robot = 'reacts', busy = 100, seed = Math.random() * 1e9 | 0, results = {}, last = 0, bank = 0, drag = null, down = null, aim = null, old = null, paused = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ABOUT = { Crowd: 'They keep their distance from anyone near them. The robot was built in this crowd.', Timers: 'They look ahead, and turn early if they would soon bump into someone.', Seekers: 'They walk straight for the clearest gap, and slow down when it closes.', Wild: 'They walk in groups, stop suddenly and change their minds. A few come over to look at the robot.' };
+let world, snap, robot = 'reacts', busy = 100, kind = 'Crowd', seed = Math.random() * 1e9 | 0, results = {}, last = 0, bank = 0, drag = null, down = null, aim = null, old = null, paused = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lim = v => Math.max(-EDGE, Math.min(EDGE, v)), say = (s, bad) => { $('say').textContent = s; $('say').className = bad ? 'hit' : '' };
 const press = (id, n) => document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute('aria-pressed', b.dataset.n === String(n)));
 
@@ -85,7 +95,7 @@ function finish() {
   if (!o) s += ' Switch what it expects to play the same crossing again.'; else if (!r.late && !o.late) { const d = r.t - o.t; s += Math.abs(d) < .15 ? ' Both robots took about as long.' : ` That's ${Math.abs(d).toFixed(1)} seconds ${d < 0 ? 'faster' : 'slower'} than the other robot, which bumped into ${o.bumps ? people(o.bumps) : 'nobody'}.` }
   say(s, n > 0);
 }
-function crowd(from, goal) { seed = seed + 17 | 0; world = new World(seed, busy); world.place(...from); for (let i = 0; i < 10; i++) world.step({}); send(...goal) } // it watches for a second first
+function crowd(from, goal) { seed = seed + 17 | 0; world = new World(seed, busy, CROWDS[kind]); world.place(...from); for (let i = 0; i < 10; i++) world.step({}); send(...goal) } // it watches for a second first
 const again = () => crowd([snap.world.bot.x, snap.world.bot.y], snap.goal);
 
 let prev; const frames = () => prev = new Map(world.crowd.people.map(p => [p.id, [p.x, p.y, p.head]])), at = { x: 0, y: 0, yaw: 0 };
@@ -134,9 +144,10 @@ c.onkeydown = e => {
 c.onblur = () => aim = null;
 $('robots').onclick = e => { const n = e.target.dataset?.n; if (!n || n === robot) return; robot = n; press('robots', n); if (world.trip) { play(true); go(true) } };
 $('busy').onclick = e => { const n = +e.target.dataset?.n; if (!n || n === busy) return; busy = n; press('busy', n); play(true); again() };
+$('kind').onclick = e => { const n = e.target.dataset?.n; if (!n || n === kind) return; kind = n; press('kind', n); $('about').textContent = ABOUT[n]; play(true); again() };
 $('fresh').onclick = () => { play(true); again() }; $('pause').onclick = () => play(paused);
 $('pause').removeAttribute('aria-pressed');
 paint(); new MutationObserver(paint).observe(document.documentElement, { attributes: true }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', paint);
-press('robots', robot); press('busy', busy); play(!paused); crowd([0, -HALF], [0, HALF]); if (paused) say('Press Play to set the crossing in motion, or click where the robot should go.');
+press('robots', robot); press('busy', busy); press('kind', kind); $('about').textContent = ABOUT[kind]; play(!paused); crowd([0, -HALF], [0, HALF]); if (paused) say('Press Play to set the crossing in motion, or click where the robot should go.');
 requestAnimationFrame(t => { last = t; frame(t) });
 </script></body></html>

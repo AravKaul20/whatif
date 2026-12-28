@@ -795,3 +795,7 @@ A new direction, with no trained model. The robot uses a simple rule for how peo
 **Then three fixes more than halved the bumps** (28 December 2026, 2,000 crossings nobody had used, from 3,000,000, 100 people, the page's own code). The robot now expects people to make way for each other, plans every 0.1 s instead of every 0.3 s, and counts bumps far ahead for less. It hit someone in 3.1% of crossings against 6.9% before (−3.8 points, −5.0 to −2.6) and was 0.24 s faster.
 
 **The second question got a no.** Against the same new robot expecting no reactions, bumps fell by 0.8 points, but the range includes zero (−1.8 to 0.2), so that could be luck. The 0.55 s saved is clear. In a packed crowd (600 crossings, 140 people, beside the rule) expecting reactions helped with both: −3.5 points (−6.2 to −1.0) and −0.84 s.
+
+**Not passed: do the fixes hold up in crowds that move by other rules?** (28 December 2026, 1,000 unused crossings in each, from 5,000,000, 5,100,000 and 5,200,000, 100 people, robot unchanged.) The rule asked for clearly fewer bumps than the old robot in all three. People who judge the time to a collision: 1.7% against 2.6% (−0.9 points, −2.1 to 0.3), which could be luck. People who look for gaps: 2.5% against 4.1% (−1.6, −3.1 to −0.1). An unpredictable crowd: 6.3% against 12.5% (−6.2, −8.3 to −4.1). The new robot was 0.2 to 0.3 s faster in each.
+
+Expecting reactions saved 0.7 to 0.95 s in every crowd, and clearly prevented bumps only among the people who look for gaps.

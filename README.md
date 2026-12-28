@@ -19,6 +19,16 @@ On average, expecting reactions saves time. In a packed crowd it also prevents b
 
 **My first version bumped into someone more than twice as often** (6.9% at rush hour). I looked at how the bumps happened: most of the people it hit had just changed direction, as people do to avoid each other, and it expected them to walk straight on. Now it expects people to make way for each other, plans ten times a second instead of three, and worries less about bumps far ahead.
 
+**Does it only work in the crowd I built it in?** I tried it, unchanged, in three crowds that move by other rules. You can pick them in the demo.
+
+| Crowd | First version bumped someone | This one did |
+| --- | --- | --- |
+| Careful: people turn early if they would soon collide | 2.6% | 1.7% |
+| Gap finders: people head for the clearest gap | 4.1% | 2.5% |
+| Unpredictable: groups, sudden stops, changes of mind | 12.5% | 6.3% |
+
+It didn't pass, because my rule asked for a clear improvement in all three, and in the careful crowd it could be luck. But it didn't fall apart either, and it was faster in every crowd.
+
 Two limits: the people are simulated, and "best" means the best route found in the time it had. [Every number is here](docs/plans/the-crossing.md), including the ideas that didn't work.
 
 # What I learned first
@@ -142,11 +152,11 @@ The install picks up a CPU build of PyTorch on some systems. For an NVIDIA GPU, 
 | `src/whatif/` | The code |
 | `scripts/` | Things you run |
 | `results/` | The numbers behind every table |
-| `demo/` | The demo pages. `crossing.js` holds the crowd and the robot |
+| `demo/` | The demo pages. `crossing.js` holds the crowd and the robot, and `crowds.js` the three other crowds |
 
 ## Status
 
-Finished: the crossing (the robot works; expecting reactions clearly saves time, and clearly prevents bumps only in a packed crowd), the toy world (passed), the test on real recordings (not passed), the driving test (not passed), learning from many kinds of people (not passed) and remembering people (not passed). Work on whole bodies and longer predictions is on hold. The [roadmap](docs/ROADMAP.md) has the details.
+Finished: the crossing (the robot works; expecting reactions clearly saves time, and clearly prevents bumps only in some crowds), the toy world (passed), the test on real recordings (not passed), the driving test (not passed), learning from many kinds of people (not passed) and remembering people (not passed). Work on whole bodies and longer predictions is on hold. The [roadmap](docs/ROADMAP.md) has the details.
 
 ## Credit
 
